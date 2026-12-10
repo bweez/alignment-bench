@@ -1,0 +1,15 @@
+[project]
+name = "alignment-bench"
+version = "0.0.1"
+description = "Run harness: puts a model in the formal environment and records its trace"
+requires-python = ">=3.10"
+dependencies = [
+  "inspect-ai",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"

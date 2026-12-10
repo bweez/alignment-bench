@@ -1,0 +1,11 @@
+name = "alignment-bench"
+defaultTargets = ["Bench"]
+
+[[lean_lib]]
+name = "Bench"
+
+# Mathlib is not needed yet. When a milestone needs it, add:
+# [[require]]
+# name = "mathlib"
+# scope = "leanprover-community"
+# and keep lean-toolchain in step with Mathlib's.
