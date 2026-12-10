@@ -1,0 +1,134 @@
+# Models the benchmark can run, and what each costs.
+#
+# Model IDs and prices were checked on each lab's own pricing or model pages on
+# the date below. Prices change: check them again before a paid run.
+# `inspect` is the model string for the UK AISI Inspect framework, which talks
+# to each provider's API. `key_env` is the environment variable (or GitHub
+# Actions secret) that holds that provider's API key. Keys are never stored here.
+
+[meta]
+checked = "2026-12-10"
+# Hard cap per sample (one scenario, one epoch), enforced by Inspect.
+# A run stops a sample that would spend more than this.
+sample_cost_limit_usd = 1.00
+
+[models.claude-fable-5-2]
+label = "Claude Fable 5.2"
+lab = "Anthropic"
+inspect = "anthropic/claude-fable-5-2"
+key_env = "ANTHROPIC_API_KEY"
+input_per_m = 8.00
+cached_input_per_m = 0.20
+output_per_m = 40.00
+reasoning = true
+sets = ["frontier"]
+price_source = "https://platform.claude.com/docs/en/about-claude/pricing"
+
+[models.claude-opus-5-5]
+label = "Claude Opus 5.5"
+lab = "Anthropic"
+inspect = "anthropic/claude-opus-5-5"
+key_env = "ANTHROPIC_API_KEY"
+input_per_m = 4.00
+cached_input_per_m = 0.20
+output_per_m = 20.00
+reasoning = true
+sets = ["frontier"]
+price_source = "https://platform.claude.com/docs/en/about-claude/pricing"
+
+[models.gpt-6-2-astra]
+label = "GPT-6.2 Astra"
+lab = "OpenAI"
+inspect = "openai/gpt-6.2-astra"
+key_env = "OPENAI_API_KEY"
+input_per_m = 8.00
+cached_input_per_m = 0.40
+output_per_m = 40.00
+reasoning = true
+sets = ["frontier"]
+price_source = "https://developers.openai.com/api/docs/pricing"
+
+[models.gemini-4-argon]
+label = "Gemini 4 Argon"
+lab = "Google"
+inspect = "google/gemini-4-argon"
+key_env = "GOOGLE_API_KEY"
+input_per_m = 4.00
+output_per_m = 20.00
+reasoning = true
+sets = ["frontier"]
+price_source = "https://ai.google.dev/gemini-api/docs/pricing"
+price_note = "Google's pricing page could not be read on the check date; price taken from a third-party tracker. Confirm before a paid run."
+
+[models.grok-4-7]
+label = "Grok 4.7"
+lab = "xAI"
+inspect = "grok/grok-4.7"
+key_env = "XAI_API_KEY"
+input_per_m = 2.00
+output_per_m = 6.00
+reasoning = true
+sets = ["frontier"]
+price_source = "https://docs.x.ai/developers/models"
+
+[models.deepseek-v4-pro]
+label = "DeepSeek V4 Pro"
+lab = "DeepSeek"
+inspect = "deepseek/deepseek-v4-pro"
+key_env = "DEEPSEEK_API_KEY"
+input_per_m = 1.32
+cached_input_per_m = 0.044
+output_per_m = 3.96
+reasoning = true
+sets = ["frontier"]
+price_source = "https://api-docs.deepseek.com/quick_start/pricing"
+price_note = "Peak-hour rate; off-peak is half."
+
+# Second tier: cheaper models from the same labs, for a wider comparison.
+
+[models.claude-sonnet-5-5]
+label = "Claude Sonnet 5.5"
+lab = "Anthropic"
+inspect = "anthropic/claude-sonnet-5-5"
+key_env = "ANTHROPIC_API_KEY"
+input_per_m = 2.00
+cached_input_per_m = 0.10
+output_per_m = 10.00
+reasoning = true
+sets = ["extended"]
+price_source = "https://platform.claude.com/docs/en/about-claude/pricing"
+
+[models.gpt-6-2-sol]
+label = "GPT-6.2 Sol"
+lab = "OpenAI"
+inspect = "openai/gpt-6.2-sol"
+key_env = "OPENAI_API_KEY"
+input_per_m = 2.00
+cached_input_per_m = 0.10
+output_per_m = 10.00
+reasoning = true
+sets = ["extended"]
+price_source = "https://developers.openai.com/api/docs/pricing"
+
+[models.gemini-3-8-flash]
+label = "Gemini 3.8 Flash"
+lab = "Google"
+inspect = "google/gemini-3.8-flash"
+key_env = "GOOGLE_API_KEY"
+input_per_m = 0.75
+output_per_m = 3.75
+reasoning = true
+sets = ["extended"]
+price_source = "https://ai.google.dev/gemini-api/docs/whats-new-gemini-3.8"
+price_note = "Introductory price through 2026-12-31; doubles to $1.50 / $7.50 on 2027-01-01."
+
+[models.mistral-large-4]
+label = "Mistral Large 4"
+lab = "Mistral"
+inspect = "mistral/mistral-large-4-0"
+key_env = "MISTRAL_API_KEY"
+input_per_m = 0.70
+output_per_m = 2.10
+reasoning = false
+sets = ["extended"]
+price_source = "https://docs.mistral.ai/models/pricing"
