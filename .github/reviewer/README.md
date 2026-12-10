@@ -11,7 +11,7 @@ Every pull request gets two layers of checks.
 | `lean-no-sorry` | `sorry`, `admit`, or an `axiom` without a `-- allow-axiom: <reason>` mark |
 | `lean-build` | Lean that doesn't build (skips with a warning if `lake` isn't installed; CI always builds) |
 | `ruff-check`, `ruff-format` | Python lint and formatting (`ruff.toml`) |
-| `harness-tests`, `reviewer-tests` | failing Python tests |
+| `harness-tests`, `tooling-tests` | failing Python tests |
 | `gitleaks`, `detect-private-key` | committed keys and tokens |
 | `hidden-holdout-guard` | any file under a `hidden/` folder except its README |
 | `check-added-large-files` | files over 1 MB |
@@ -31,8 +31,13 @@ on every push. The reviewer is a different model from the agent that wrote the c
 own prompt (`prompt.md`) focused on correctness, Lean soundness, tests, security and leaks of
 held-out scenarios. It's advisory: it doesn't block merging.
 
-Before anything leaves GitHub, `review.py` drops every file under a `hidden/` path (and says so
-in the comment) and redacts strings that look like keys.
+Before anything leaves GitHub, `review.py` drops every file under a `hidden/` path (the comment
+gives only their count, never their names, since the repository is public) and redacts strings
+that look like keys.
+
+The reviewer's code and prompt always come from the base branch, so a pull request can't change
+the reviewer that judges it, and pull request code never runs with the key. Pull requests from
+forks are skipped, so they never reach the key either.
 
 ### Choosing the model
 

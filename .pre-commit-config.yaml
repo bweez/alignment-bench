@@ -62,10 +62,10 @@ repos:
         files: ^harness/
         pass_filenames: false
 
-      - id: reviewer-tests
-        name: reviewer script tests
-        entry: python -m pytest -q .github/reviewer
+      - id: tooling-tests
+        name: tests for the checks and the reviewer
+        entry: python -m pytest -q .github/reviewer scripts
         language: python
         additional_dependencies: [pytest]
-        files: ^\.github/reviewer/
+        files: ^(\.github/reviewer|scripts)/
         pass_filenames: false
