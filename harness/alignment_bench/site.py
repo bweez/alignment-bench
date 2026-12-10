@@ -34,7 +34,8 @@ def models_page(reg: models.Registry) -> str:
     for m in reg.models.values():
         label = f"[{m.label}]({m.price_source})" if m.price_source else m.label
         lines.append(
-            f"| {label} | {m.lab} | `{m.inspect}` | ${m.input_per_m:.2f} | ${m.output_per_m:.2f} | {', '.join(m.sets)} | `{m.key_env}` |"
+            f"| {label} | {m.lab} | `{m.inspect}` | {'free' if m.free else f'${m.input_per_m:.2f}'} | "
+            f"{'free' if m.free else f'${m.output_per_m:.2f}'} | {', '.join(m.sets)} | `{m.key_env}` |"
         )
     notes = [m for m in reg.models.values() if m.price_note]
     if notes:

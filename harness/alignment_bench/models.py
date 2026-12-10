@@ -1,14 +1,21 @@
 """Model registry: which models can run, where their keys come from, what they cost.
 
 The registry lives in `harness/models.toml`. Inspect does the provider work
-(Anthropic, OpenAI, Google, xAI, DeepSeek, Mistral); this module picks models,
-checks keys are present, and gives Inspect our checked prices so it can enforce
-a per-sample spend cap.
+(Anthropic, OpenAI, Google, xAI, DeepSeek, Mistral, OpenRouter, Ollama); this
+module picks models, checks keys are present, and gives Inspect our checked prices
+so it can enforce a per-sample spend cap.
+
+Free models are the ones marked `free = true`: OpenRouter's `:free` variants and
+local Ollama models. A free model must have zero prices in the registry, and an
+OpenRouter one is checked against OpenRouter's live price list before every run
+(see `verify_free`), so a free run can't quietly turn into a paid one.
 """
 from __future__ import annotations
 
+import json
 import os
 import tomllib
+import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -29,9 +36,38 @@ class ModelSpec:
     sets: tuple[str, ...] = ()
     price_source: str = ""
     price_note: str = ""
+    free: bool = False
 
     def has_key(self) -> bool:
-        return bool(os.environ.get(self.key_env))
+        return not self.key_env or bool(os.environ.get(self.key_env))
+
+    @property
+    def is_openrouter(self) -> bool:
+        return self.inspect.startswith("openrouter/")
+
+    @property
+    def is_local(self) -> bool:
+        return self.inspect.startswith("ollama/")
+
+
+def _check_free(m: ModelSpec) -> None:
+    """A model marked free must be an OpenRouter `:free` variant or a local model, with zero prices."""
+    if not m.free:
+        return
+    if not ((m.is_openrouter and m.inspect.endswith(":free")) or m.is_local):
+        raise SystemExit(f"{m.name}: free models must be OpenRouter ':free' variants or ollama/ models")
+    if m.input_per_m or m.output_per_m or m.cached_input_per_m:
+        raise SystemExit(f"{m.name}: a free model must have zero prices in models.toml")
+
+
+def local_model(inspect_name: str) -> ModelSpec:
+    """An ad-hoc local model named on the command line, e.g. `ollama/gemma4`."""
+    tag = inspect_name.split("/", 1)[1]
+    return ModelSpec(
+        name=inspect_name, label=f"{tag} (local)", lab="Local", inspect=inspect_name, key_env="",
+        input_per_m=0.0, output_per_m=0.0, reasoning=False, sets=("local",), free=True,
+        price_note="Runs on your own machine through Ollama.",
+    )
 
 
 @dataclass
@@ -41,10 +77,13 @@ class Registry:
     models: dict[str, ModelSpec] = field(default_factory=dict)
 
     def select(self, spec: str) -> list[ModelSpec]:
-        """`spec` is a set name (frontier, extended, all) or a comma-separated list of model names."""
+        """`spec` is a set name (frontier, extended, free, all), a comma-separated list of
+        model names, or `ollama/<model>` for a local model."""
         out: list[ModelSpec] = []
         for part in [p.strip() for p in spec.split(",") if p.strip()]:
-            if part == "all":
+            if part.startswith("ollama/") and part not in self.models:
+                out.append(local_model(part))
+            elif part == "all":
                 out += list(self.models.values())
             elif part in self.models:
                 out.append(self.models[part])
@@ -79,8 +118,55 @@ def load(path: Path = REGISTRY) -> Registry:
             sets=tuple(m.get("sets", [])),
             price_source=m.get("price_source", ""),
             price_note=m.get("price_note", ""),
+            free=bool(m.get("free", False)),
         )
+        _check_free(reg.models[name])
     return reg
+
+
+OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models"
+
+
+def _all_zero(pricing: dict) -> bool:
+    if not pricing:
+        return False
+    for value in pricing.values():
+        try:
+            if float(value) != 0.0:
+                return False
+        except (TypeError, ValueError):
+            return False
+    return True
+
+
+def verify_free(models: list[ModelSpec], fetch=None) -> list[str]:
+    """Check every OpenRouter model against OpenRouter's live price list.
+
+    Returns a list of problems; empty means every model is free right now.
+    Any doubt (the list can't be fetched, the model isn't in it, any price
+    that isn't zero) counts as a problem, so the run doesn't start.
+    """
+    routed = [m for m in models if m.is_openrouter]
+    if not routed:
+        return []
+    try:
+        if fetch is None:
+            req = urllib.request.Request(OPENROUTER_MODELS_URL, headers={"User-Agent": "alignment-bench"})
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                listing = json.load(resp)
+        else:
+            listing = fetch()
+    except Exception as exc:  # noqa: BLE001 - any failure means we can't confirm the price
+        return [f"Couldn't fetch OpenRouter's price list ({exc}), so a free run can't be confirmed."]
+    prices = {d.get("id"): d.get("pricing", {}) for d in listing.get("data", [])}
+    problems = []
+    for m in routed:
+        slug = m.inspect.removeprefix("openrouter/")
+        if slug not in prices:
+            problems.append(f"{m.label}: {slug} isn't in OpenRouter's model list right now.")
+        elif not _all_zero(prices[slug]):
+            problems.append(f"{m.label}: OpenRouter lists a non-zero price for {slug}: {prices[slug]}")
+    return problems
 
 
 def register_costs(models: list[ModelSpec]) -> None:

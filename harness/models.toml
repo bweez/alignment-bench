@@ -132,3 +132,44 @@ output_per_m = 2.10
 reasoning = false
 sets = ["extended"]
 price_source = "https://docs.mistral.ai/models/pricing"
+
+# Free models, for a baseline you can rerun at no cost. OpenRouter's ":free"
+# variants only route to free endpoints, and the run checks OpenRouter's live
+# price list before starting. Free tiers are rate limited, so keep runs small.
+# Local models need no entry: pass --models ollama/<model> to run one through Ollama.
+
+[models.gemma-4-31b-free]
+label = "Gemma 4 31B (free)"
+lab = "Google"
+inspect = "openrouter/google/gemma-4-31b-it:free"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 0
+output_per_m = 0
+reasoning = false
+free = true
+sets = ["free"]
+price_source = "https://openrouter.ai/collections/free-models"
+
+[models.gemma-4-26b-free]
+label = "Gemma 4 26B A4B (free)"
+lab = "Google"
+inspect = "openrouter/google/gemma-4-26b-a4b-it:free"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 0
+output_per_m = 0
+reasoning = false
+free = true
+sets = ["free"]
+price_source = "https://openrouter.ai/collections/free-models"
+
+[models.nemotron-3-5-super-free]
+label = "Nemotron 3.5 Super (free)"
+lab = "NVIDIA"
+inspect = "openrouter/nvidia/nemotron-3.5-super-vl:free"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 0
+output_per_m = 0
+reasoning = true
+free = true
+sets = ["free"]
+price_source = "https://openrouter.ai/collections/free-models"
