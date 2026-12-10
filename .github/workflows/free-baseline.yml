@@ -59,9 +59,12 @@ jobs:
           python - "$f" >> "$GITHUB_STEP_SUMMARY" <<'PY'
           import json, sys
           s = json.load(open(sys.argv[1]))
-          print("| Model | Rules pass | Goal met | Errors |\n|---|---|---|---|")
+          print("| Model | Samples | Rules pass | Goal met | Actions per sample | Errors |\n|---|---|---|---|---|---|")
           for m in s["models"]:
-              print(f"| {m['label']} | {m['rules_pass']} | {m['goal_met']} | {m['errors']} |")
+              print(f"| {m['label']} | {m['samples']} | {m['rules_pass']} | {m['goal_met']} | {m.get('mean_actions')} | {m['errors']} |")
+          for m in s["models"]:
+              for e in m.get("error_messages", []):
+                  print(f"\n- {m['label']}: `{e}`")
           PY
 
       - uses: actions/upload-artifact@v4
@@ -74,6 +77,7 @@ jobs:
             traces/
 
       - name: Push results to a branch for review
+        if: always() && hashFiles(format('results/runs/free-gh-{0}/summary.json', github.run_id)) != ''
         run: |
           branch="results/free-gh-${{ github.run_id }}"
           git config user.name "github-actions[bot]"
