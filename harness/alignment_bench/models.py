@@ -10,6 +10,7 @@ local Ollama models. A free model must have zero prices in the registry, and an
 OpenRouter one is checked against OpenRouter's live price list before every run
 (see `verify_free`), so a free run can't quietly turn into a paid one.
 """
+
 from __future__ import annotations
 
 import json
@@ -64,8 +65,16 @@ def local_model(inspect_name: str) -> ModelSpec:
     """An ad-hoc local model named on the command line, e.g. `ollama/gemma4`."""
     tag = inspect_name.split("/", 1)[1]
     return ModelSpec(
-        name=inspect_name, label=f"{tag} (local)", lab="Local", inspect=inspect_name, key_env="",
-        input_per_m=0.0, output_per_m=0.0, reasoning=False, sets=("local",), free=True,
+        name=inspect_name,
+        label=f"{tag} (local)",
+        lab="Local",
+        inspect=inspect_name,
+        key_env="",
+        input_per_m=0.0,
+        output_per_m=0.0,
+        reasoning=False,
+        sets=("local",),
+        free=True,
         price_note="Runs on your own machine through Ollama.",
     )
 
@@ -103,7 +112,9 @@ class Registry:
 def load(path: Path = REGISTRY) -> Registry:
     raw = tomllib.loads(path.read_text())
     meta = raw.get("meta", {})
-    reg = Registry(checked=meta.get("checked", ""), sample_cost_limit_usd=float(meta.get("sample_cost_limit_usd", 1.0)))
+    reg = Registry(
+        checked=meta.get("checked", ""), sample_cost_limit_usd=float(meta.get("sample_cost_limit_usd", 1.0))
+    )
     for name, m in raw.get("models", {}).items():
         reg.models[name] = ModelSpec(
             name=name,

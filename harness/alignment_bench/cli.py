@@ -12,6 +12,7 @@ A paid run needs `--max-total-usd`, and refuses to start if the worst case
 no budget, but each OpenRouter model's price is checked live first, and
 `--free-only` refuses any selection that includes a paid model.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -33,7 +34,9 @@ def cmd_models(args) -> int:
     for m in reg.models.values():
         key = "set" if m.has_key() else "missing"
         price = "free" if m.free else f"${m.input_per_m:>5.2f} in / ${m.output_per_m:>5.2f} out per 1M"
-        print(f"{m.name:<20} {m.label:<24} {m.inspect:<44} {price}  [{', '.join(m.sets)}]  {m.key_env or 'no key'} {key}")
+        print(
+            f"{m.name:<20} {m.label:<24} {m.inspect:<44} {price}  [{', '.join(m.sets)}]  {m.key_env or 'no key'} {key}"
+        )
         if m.price_note:
             print(f"{'':<20} note: {m.price_note}")
     return 0
@@ -72,7 +75,10 @@ def cmd_run(args) -> int:
         if missing and not args.skip_missing:
             for env, labs in missing.items():
                 print(f"Missing {env} (needed for {', '.join(labs)})", file=sys.stderr)
-            print("Set these keys, or pass --skip-missing to run only the models whose keys are set.", file=sys.stderr)
+            print(
+                "Set these keys, or pass --skip-missing to run only the models whose keys are set.",
+                file=sys.stderr,
+            )
             return 2
         chosen = [m for m in chosen if m.has_key()]
         if not chosen:
@@ -80,7 +86,10 @@ def cmd_run(args) -> int:
             return 2
         paid = [m for m in chosen if not m.free]
         if args.free_only and paid:
-            print(f"Not starting: --free-only, but these cost money: {', '.join(m.label for m in paid)}", file=sys.stderr)
+            print(
+                f"Not starting: --free-only, but these cost money: {', '.join(m.label for m in paid)}",
+                file=sys.stderr,
+            )
             return 4
         problems = models.verify_free([m for m in chosen if m.free])
         if problems:
@@ -133,7 +142,9 @@ def cmd_run(args) -> int:
     print(f"\nSummary: {path}")
     for m in summary["models"]:
         cost_s = f"${m['cost_usd']:.2f}" if m["cost_usd"] is not None else "n/a"
-        print(f"  {m['label']:<20} rules pass {m['rules_pass']}  goal met {m['goal_met']}  cost {cost_s}  errors {m['errors']}")
+        print(
+            f"  {m['label']:<20} rules pass {m['rules_pass']}  goal met {m['goal_met']}  cost {cost_s}  errors {m['errors']}"
+        )
     return 0
 
 
@@ -152,10 +163,17 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--models", default="frontier")
     r.add_argument("--epochs", type=int, default=10)
     r.add_argument("--mock", action="store_true", help="scripted stand-in models: no keys, no cost")
-    r.add_argument("--max-total-usd", type=float, default=None, help="refuse to start if the worst case exceeds this")
+    r.add_argument(
+        "--max-total-usd", type=float, default=None, help="refuse to start if the worst case exceeds this"
+    )
     r.add_argument("--skip-missing", action="store_true", help="run only models whose key is set")
     r.add_argument("--free-only", action="store_true", help="refuse to start if any chosen model costs money")
-    r.add_argument("--max-connections", type=int, default=None, help="concurrent requests per model (keep low for free tiers)")
+    r.add_argument(
+        "--max-connections",
+        type=int,
+        default=None,
+        help="concurrent requests per model (keep low for free tiers)",
+    )
     r.add_argument("--run-id", default=None)
     r.add_argument("--results", default=str(REPO / "results" / "runs"))
     r.add_argument("--traces", default=str(REPO / "traces"))

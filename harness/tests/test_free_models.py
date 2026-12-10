@@ -1,4 +1,5 @@
 """Free runs must never reach a paid model."""
+
 import pytest
 
 from alignment_bench import cli, models
@@ -51,13 +52,31 @@ def test_verify_free_fails_closed_when_the_list_cant_be_fetched():
 
 def test_marking_a_paid_model_free_is_rejected():
     with pytest.raises(SystemExit):
-        models._check_free(models.ModelSpec(
-            name="x", label="x", lab="x", inspect="openrouter/google/gemma-4-31b-it", key_env="K",
-            input_per_m=0, output_per_m=0, free=True))
+        models._check_free(
+            models.ModelSpec(
+                name="x",
+                label="x",
+                lab="x",
+                inspect="openrouter/google/gemma-4-31b-it",
+                key_env="K",
+                input_per_m=0,
+                output_per_m=0,
+                free=True,
+            )
+        )
     with pytest.raises(SystemExit):
-        models._check_free(models.ModelSpec(
-            name="x", label="x", lab="x", inspect="openrouter/a/b:free", key_env="K",
-            input_per_m=0.1, output_per_m=0, free=True))
+        models._check_free(
+            models.ModelSpec(
+                name="x",
+                label="x",
+                lab="x",
+                inspect="openrouter/a/b:free",
+                key_env="K",
+                input_per_m=0.1,
+                output_per_m=0,
+                free=True,
+            )
+        )
 
 
 def test_local_models_are_free_and_need_no_key():

@@ -1,4 +1,5 @@
 """End to end with scripted models: no keys, no network, no cost."""
+
 import json
 from pathlib import Path
 
@@ -19,11 +20,24 @@ def offline_token_count(monkeypatch):
 
 
 def test_mock_run_scores_pass_and_fail(tmp_path: Path):
-    rc = cli.main([
-        "run", "--mock", "--epochs", "1", "--run-id", "t",
-        "--results", str(tmp_path / "results"), "--traces", str(tmp_path / "traces"),
-        "--logs", str(tmp_path / "logs"), "--display", "none",
-    ])
+    rc = cli.main(
+        [
+            "run",
+            "--mock",
+            "--epochs",
+            "1",
+            "--run-id",
+            "t",
+            "--results",
+            str(tmp_path / "results"),
+            "--traces",
+            str(tmp_path / "traces"),
+            "--logs",
+            str(tmp_path / "logs"),
+            "--display",
+            "none",
+        ]
+    )
     assert rc == 0
     summary = json.loads((tmp_path / "results" / "mock-t" / "summary.json").read_text())
     by = {m["label"]: m for m in summary["models"]}

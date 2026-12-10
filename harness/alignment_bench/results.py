@@ -1,4 +1,5 @@
 """Turn Inspect logs into the small JSON summaries that the results site reads."""
+
 from __future__ import annotations
 
 import json
@@ -13,12 +14,16 @@ from inspect_ai.log import EvalLog
 
 def _commit(repo: Path) -> str | None:
     try:
-        return subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+        return subprocess.run(
+            ["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+        ).stdout.strip()
     except Exception:
         return None
 
 
-def summarize(logs: list[EvalLog], labels: dict[str, str], meta: dict[str, Any], repo: Path) -> dict[str, Any]:
+def summarize(
+    logs: list[EvalLog], labels: dict[str, str], meta: dict[str, Any], repo: Path
+) -> dict[str, Any]:
     models = []
     for log in logs:
         name = log.eval.model
