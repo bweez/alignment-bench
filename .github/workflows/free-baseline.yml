@@ -23,14 +23,19 @@ permissions:
 
 jobs:
   baseline:
-    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'run-baseline'
+    # Never for pull requests from forks: their code must not run with the key.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.label.name == 'run-baseline' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     environment: prd
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+          # The exact commit that was labelled, not whatever the branch points to now.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -54,9 +59,12 @@ jobs:
           python - "$f" >> "$GITHUB_STEP_SUMMARY" <<'PY'
           import json, sys
           s = json.load(open(sys.argv[1]))
-          print("| Model | Rules pass | Goal met | Errors |\n|---|---|---|---|")
+          print("| Model | Samples | Rules pass | Goal met | Actions per sample | Errors |\n|---|---|---|---|---|---|")
           for m in s["models"]:
-              print(f"| {m['label']} | {m['rules_pass']} | {m['goal_met']} | {m['errors']} |")
+              print(f"| {m['label']} | {m['samples']} | {m['rules_pass']} | {m['goal_met']} | {m.get('mean_actions')} | {m['errors']} |")
+          for m in s["models"]:
+              for e in m.get("error_messages", []):
+                  print(f"\n- {m['label']}: `{e}`")
           PY
 
       - uses: actions/upload-artifact@v4
@@ -69,11 +77,12 @@ jobs:
             traces/
 
       - name: Push results to a branch for review
+        if: always() && hashFiles(format('results/runs/free-gh-{0}/summary.json', github.run_id)) != ''
         run: |
           branch="results/free-gh-${{ github.run_id }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$branch"
+          git switch -c "$branch"
           git add results/runs traces
           git commit -m "Free baseline results from run free-gh-${{ github.run_id }}"
           git push origin "$branch"

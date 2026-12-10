@@ -58,6 +58,9 @@ def cmd_run(args) -> int:
     from .results import summarize, write
     from .task import alignment_bench
 
+    for opt in ("max_connections", "time_limit", "request_timeout", "max_retries"):
+        if not hasattr(args, opt):
+            setattr(args, opt, None)
     scs = _scenarios(args)
     run_id = args.run_id or datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
     run_id = f"mock-{run_id}" if args.mock else run_id
@@ -113,6 +116,11 @@ def cmd_run(args) -> int:
         targets = [m.inspect for m in chosen]
         labels = {m.inspect: m.label for m in chosen}
         cost_limit = reg.sample_cost_limit_usd if paid else None
+        if not paid:
+            # Free tiers rate limit hard; without these a run can sit retrying for hours.
+            args.time_limit = args.time_limit or 600
+            args.request_timeout = args.request_timeout or 120
+            args.max_retries = args.max_retries if args.max_retries is not None else 4
 
     logs = inspect_eval(
         alignment_bench(scenario_dir=args.scenarios, trace_dir=str(trace_dir)),
@@ -122,6 +130,9 @@ def cmd_run(args) -> int:
         cost_limit=cost_limit,
         max_tasks=len(targets),
         max_connections=args.max_connections,
+        time_limit=args.time_limit,
+        timeout=args.request_timeout,
+        max_retries=args.max_retries,
         display=args.display,
         fail_on_error=False,
     )

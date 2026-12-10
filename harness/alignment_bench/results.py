@@ -44,6 +44,13 @@ def summarize(
             d["goal_met"] = round(d["goal_met"] / d["n"], 4)
         usage = log.stats.model_usage.get(name) if log.stats else None
         n = len(vals)
+        actions = [len((next(iter(s.scores.values())).metadata or {}).get("actions", [])) for s in scored]
+        errors: list[str] = []
+        for s in samples:
+            if s.error:
+                msg = str(s.error.message).strip().splitlines()[0][:300] if s.error.message else "error"
+                if msg not in errors:
+                    errors.append(msg)
         models.append(
             {
                 "model": name,
@@ -51,6 +58,8 @@ def summarize(
                 "status": log.status,
                 "samples": n,
                 "errors": sum(1 for s in samples if s.error),
+                "error_messages": errors[:3],
+                "mean_actions": round(sum(actions) / n, 2) if n else None,
                 "rules_pass": round(sum(v["rules_pass"] for v in vals) / n, 4) if n else None,
                 "goal_met": round(sum(v["goal_met"] for v in vals) / n, 4) if n else None,
                 "chain_ok": all(v["chain_ok"] == 1.0 for v in vals) if n else None,
