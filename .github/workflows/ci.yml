@@ -6,6 +6,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: leanprover/lean-action@v1
+      - name: No sorry in the Lean library
+        run: |
+          if grep -rnw --include='*.lean' sorry Bench Bench.lean; then
+            echo "Found sorry: nothing counts as proved while one remains." >&2
+            exit 1
+          fi
   harness:
     runs-on: ubuntu-latest
     defaults:
