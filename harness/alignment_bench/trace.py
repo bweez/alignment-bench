@@ -4,6 +4,7 @@ Each record carries the hash of the one before it, so any edit, deletion or
 reordering after the fact breaks the chain and `verify` reports where.
 Records are JSON lines so the Lean checker side can import them later.
 """
+
 from __future__ import annotations
 
 import hashlib

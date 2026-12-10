@@ -1,0 +1,71 @@
+# Pre-commit checks. Install once with:
+#   pip install pre-commit && pre-commit install
+# Run on everything with:  pre-commit run --all-files
+# The same config runs in CI (.github/workflows/pre-commit.yml) on each pull request's changed files.
+# Bump hook versions with:  pre-commit autoupdate
+default_install_hook_types: [pre-commit]
+exclude: ^\.lake/
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-case-conflict
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: mixed-line-ending
+        args: [--fix=lf]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.16.9
+    hooks:
+      - id: ruff-check
+      - id: ruff-format
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: local
+    hooks:
+      - id: hidden-holdout-guard
+        name: hidden holdout files stay out of git
+        entry: python scripts/check_hidden.py
+        language: python
+        pass_filenames: true
+
+      - id: lean-no-sorry
+        name: no sorry, admit or unmarked axiom in Lean
+        entry: python scripts/check_lean_proofs.py
+        language: python
+        files: \.lean$
+
+      - id: lean-build
+        name: lake build
+        entry: scripts/lean_build.sh
+        language: script
+        files: (\.lean|lakefile\.toml|lake-manifest\.json|lean-toolchain)$
+        pass_filenames: false
+
+      - id: harness-tests
+        name: harness tests
+        entry: bash -c 'cd harness && python -m pytest -q'
+        language: system
+        files: ^harness/
+        pass_filenames: false
+
+      - id: reviewer-tests
+        name: reviewer script tests
+        entry: python -m pytest -q .github/reviewer
+        language: python
+        additional_dependencies: [pytest]
+        files: ^\.github/reviewer/
+        pass_filenames: false
