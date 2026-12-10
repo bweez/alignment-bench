@@ -100,11 +100,30 @@ def results_page(runs: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
+# Pages kept at the repo root (where readers of the repo expect them) that the
+# site also shows. Copied into docs/ at build time; the copies are gitignored.
+COPIED_PAGES = {
+    "PLAN.md": "plan.md",
+    "METHODOLOGY.md": "design.md",
+    "HIDDEN_LAYER.md": "public-vs-hidden.md",
+    "narrative/README.md": "narrative.md",
+    "CONTRIBUTING.md": "contributing.md",
+}
+
+
+def copy_pages(docs: Path) -> None:
+    for src, dst in COPIED_PAGES.items():
+        path = REPO / src
+        if path.exists():
+            (docs / dst).write_text(path.read_text())
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     include_mock = "--include-mock" in argv
     docs = REPO / "docs"
     (docs / "data").mkdir(parents=True, exist_ok=True)
+    copy_pages(docs)
     (docs / "models.md").write_text(models_page(models.load()))
     runs = load_runs(REPO / "results" / "runs", include_mock)
     (docs / "results.md").write_text(results_page(runs))

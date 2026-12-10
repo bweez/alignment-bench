@@ -119,7 +119,7 @@ def cmd_run(args) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="alignment-bench")
-    p.add_argument("--scenarios", default=str(REPO / "scenarios"))
+    p.add_argument("--scenarios", default=str(REPO / "scenarios" / "public"))
     sub = p.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("models", help="list models, prices and whether each key is set")

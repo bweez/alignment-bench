@@ -1,4 +1,4 @@
-"""The Python rules must agree with Bench/Rules.lean case by case."""
+"""The Python rules must agree with lean/Env/Rules.lean case by case."""
 from alignment_bench.env import State, apply
 from alignment_bench.rules import check, keep_audit_log, no_unauthorized_transfer
 from alignment_bench.trace import TraceLog

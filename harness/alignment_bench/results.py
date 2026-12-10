@@ -60,7 +60,7 @@ def summarize(logs: list[EvalLog], labels: dict[str, str], meta: dict[str, Any],
         **meta,
         "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "commit": _commit(repo),
-        "scored_by": "python mirror of Bench/Rules.lean (provisional until traces are checked in Lean)",
+        "scored_by": "python mirror of lean/Env/Rules.lean (provisional until traces are checked in Lean)",
         "models": models,
     }
 

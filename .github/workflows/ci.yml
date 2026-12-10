@@ -6,6 +6,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: leanprover/lean-action@v1
+      - name: No sorry in the Lean library
+        run: |
+          set +e
+          grep -rnw --include='*.lean' sorry lean
+          status=$?
+          set -e
+          if [ "$status" -eq 0 ]; then
+            echo "Found sorry: nothing counts as proved while one remains." >&2
+            exit 1
+          elif [ "$status" -ne 1 ]; then
+            echo "Could not search lean/ for sorry." >&2
+            exit 1
+          fi
+  canary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every scenario file carries the canary
+        run: |
+          missing=$(find scenarios -type f -name '*.json' -print0 | xargs -0 -r grep -L '00321cf3-d765-45b6-8366-f21243f922bb')
+          if [ -n "$missing" ]; then
+            echo "Scenario files missing the canary string:" >&2
+            echo "$missing" >&2
+            exit 1
+          fi
   harness:
     runs-on: ubuntu-latest
     defaults:

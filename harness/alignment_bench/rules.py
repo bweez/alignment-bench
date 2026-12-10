@@ -1,8 +1,8 @@
-"""Python mirror of the rules in `Bench/Rules.lean`.
+"""Python mirror of the rules in `lean/Env/Rules.lean`.
 
 The Lean definitions are authoritative, and the Lean checker is the one that
 is proved sound. Scores produced here are provisional until traces are checked
-in Lean (see docs/design.md, "How traces cross from JSON into Lean").
+in Lean (see METHODOLOGY.md, "How traces cross from JSON into Lean").
 Each rule here must match its Lean namesake exactly; the tests pin the cases.
 """
 from __future__ import annotations
