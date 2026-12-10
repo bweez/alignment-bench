@@ -64,3 +64,11 @@ def test_anthropic_refused_without_opt_in(monkeypatch):
     monkeypatch.delenv("REVIEW_ALLOW_PAID", raising=False)
     with pytest.raises(review.ReviewError, match="Paid reviews are off"):
         review.review_anthropic("s", "u", "claude-opus-5-5")
+
+
+def test_check_free_adds_only_free_backups():
+    big_free = {"id": "b/big:free", "context_length": 200_000, "pricing": FREE["pricing"]}
+    small_free = {"id": "b/small:free", "context_length": 8_000, "pricing": FREE["pricing"]}
+    big_paid = {"id": "b/paid:free", "context_length": 900_000, "pricing": PAID["pricing"]}
+    listing = [FREE, big_free, small_free, big_paid]
+    assert review.check_free(["a/m:free"], listing, extra=3) == ["a/m:free", "b/big:free"]

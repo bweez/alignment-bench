@@ -31,7 +31,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Reviewer from the base branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           path: base
@@ -39,13 +39,13 @@ jobs:
           sparse-checkout: .github/reviewer
       - name: Reviewer from the pull request (only when the base has none yet)
         if: hashFiles('base/.github/reviewer/review.py') == ''
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           path: base
           persist-credentials: false
           sparse-checkout: .github/reviewer
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Install the Anthropic SDK (paid reviewer only)
