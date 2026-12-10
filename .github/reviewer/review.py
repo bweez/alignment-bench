@@ -31,6 +31,8 @@ DEFAULT_FREE_MODELS = "google/gemma-4-31b-it:free,nvidia/nemotron-3.5-super-vl:f
 DEFAULT_ANTHROPIC_MODEL = "claude-opus-5-5"
 MAX_DIFF_CHARS = 120_000
 MAX_LEAN_CONTEXT_CHARS = 40_000
+MIN_BACKUP_CONTEXT = 64_000
+BACKUP_FREE_MODELS = 3
 OPENROUTER = "https://openrouter.ai/api/v1"
 
 SECRET_PATTERNS = [
@@ -114,8 +116,12 @@ def is_free_listing(model: dict) -> bool:
         return False
 
 
-def check_free(candidates: list[str], listing: list[dict]) -> list[str]:
-    """Keep only candidates that end in ':free' and are listed at $0. Raise if none."""
+def check_free(candidates: list[str], listing: list[dict], extra: int = 0) -> list[str]:
+    """Keep only candidates that end in ':free' and are listed at $0. Raise if none.
+
+    With extra > 0, also append up to that many other free models from the listing (largest
+    context first) as backups for when the named ones are rate limited. They pass the same test.
+    """
     by_id = {m.get("id"): m for m in listing}
     ok = []
     for c in candidates:
@@ -127,6 +133,19 @@ def check_free(candidates: list[str], listing: list[dict]) -> list[str]:
             print(f"Refusing {c}: OpenRouter lists a price for it.")
         else:
             ok.append(c)
+    if extra:
+        backups = sorted(
+            (
+                m
+                for m in listing
+                if str(m.get("id", "")).endswith(":free")
+                and is_free_listing(m)
+                and m.get("id") not in ok
+                and int(m.get("context_length") or 0) >= MIN_BACKUP_CONTEXT
+            ),
+            key=lambda m: -int(m.get("context_length") or 0),
+        )
+        ok += [m["id"] for m in backups[:extra]]
     if not ok:
         raise ReviewError("No free reviewer model is available. Set REVIEW_MODELS to a ':free' model.")
     return ok
@@ -191,7 +210,7 @@ def review_openrouter(system: str, user: str, models: list[str]) -> tuple[str, s
     if not key:
         raise ReviewError("OPENROUTER_API_KEY is not set (it comes from the 'prd' environment).")
     listing = json.loads(http(f"{OPENROUTER}/models", timeout=60)).get("data", [])
-    candidates = check_free(models, listing)
+    candidates = check_free(models, listing, extra=BACKUP_FREE_MODELS)
     headers = {
         "Authorization": f"Bearer {key}",
         "HTTP-Referer": "https://github.com/" + os.environ.get("GITHUB_REPOSITORY", ""),
@@ -206,7 +225,7 @@ def review_openrouter(system: str, user: str, models: list[str]) -> tuple[str, s
                     {"role": "system", "content": system},
                     {"role": "user", "content": user},
                 ],
-                "max_tokens": 4000,
+                "max_tokens": 16000,  # reasoning models spend part of this thinking
                 "provider": {"max_price": {"prompt": 0, "completion": 0, "request": 0}},
                 "usage": {"include": True},
             }
@@ -233,10 +252,11 @@ def review_openrouter(system: str, user: str, models: list[str]) -> tuple[str, s
             served = data.get("model", model)
             if not str(served).endswith(":free") and served != model.removesuffix(":free"):
                 print(f"Note: OpenRouter reports the reply came from {served}.")
-            text = (data["choices"][0]["message"].get("content") or "").strip()
-            if text:
+            choice = data["choices"][0]
+            text = (choice["message"].get("content") or "").strip()
+            if text and choice.get("finish_reason") != "length":
                 return text, f"{model} (free, via OpenRouter)"
-            last_error = f"{model}: empty reply"
+            last_error = f"{model}: {'reply cut off' if text else 'empty reply'}"
             print(last_error)
             break
     if "data policy" in last_error.lower():

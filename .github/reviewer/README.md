@@ -46,7 +46,7 @@ Actions > Variables):
 | `REVIEW_ALLOW_PAID` | unset | must be `true` before any paid model runs |
 
 Free mode only accepts model ids ending in `:free` that OpenRouter's live list prices at $0,
-sends one model per request (no fallback to other models), caps the price at 0, and fails if a
+sends one model per request with no fallback beyond the listed free models (if they're all rate limited it tries up to three other free models from the same live list, which pass the same $0 test), caps the price at 0, and fails if a
 reply reports any cost. The key is `OPENROUTER_API_KEY` in the `prd` environment.
 
 To switch to a paid Claude reviewer later: add `ANTHROPIC_API_KEY` to the `prd` environment, then
