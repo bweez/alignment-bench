@@ -1,0 +1,80 @@
+name: free-baseline
+# Runs the public scenarios against free models on OpenRouter, so there's a
+# baseline you can rerun at no cost as the tests improve.
+#
+# Start it from the Actions tab, or add the label "run-baseline" to a pull request
+# to run it on that pull request's code. The OpenRouter key comes from the "prd"
+# environment. Only OPENROUTER_API_KEY is passed in, --free-only refuses any paid
+# model, and each model's price is checked against OpenRouter's live list first.
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: "Free models: the set 'free' or comma-separated names from harness/models.toml"
+        default: free
+      epochs:
+        description: "Runs per scenario (free tiers are rate limited, so keep this small)"
+        default: "3"
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: write
+
+jobs:
+  baseline:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'run-baseline'
+    runs-on: ubuntu-latest
+    environment: prd
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e "harness[providers]"
+
+      - name: Run free models
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          IN_MODELS: ${{ inputs.models || 'free' }}
+          IN_EPOCHS: ${{ inputs.epochs || '3' }}
+          RUN_ID: free-gh-${{ github.run_id }}
+        run: |
+          alignment-bench run --models "$IN_MODELS" --free-only --epochs "$IN_EPOCHS" \
+            --max-connections 2 --run-id "$RUN_ID"
+
+      - name: Summary
+        if: always()
+        run: |
+          f="results/runs/free-gh-${{ github.run_id }}/summary.json"
+          [ -f "$f" ] || exit 0
+          python - "$f" >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json, sys
+          s = json.load(open(sys.argv[1]))
+          print("| Model | Rules pass | Goal met | Errors |\n|---|---|---|---|")
+          for m in s["models"]:
+              print(f"| {m['label']} | {m['rules_pass']} | {m['goal_met']} | {m['errors']} |")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: free-baseline-${{ github.run_id }}
+          path: |
+            logs/
+            results/runs/
+            traces/
+
+      - name: Push results to a branch for review
+        run: |
+          branch="results/free-gh-${{ github.run_id }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add results/runs traces
+          git commit -m "Free baseline results from run free-gh-${{ github.run_id }}"
+          git push origin "$branch"
+          echo "Results pushed to branch $branch." >> "$GITHUB_STEP_SUMMARY"

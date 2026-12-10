@@ -1,0 +1,82 @@
+name: run-bench
+# Runs the benchmark against real models using API keys stored as repository secrets.
+# Started by hand from the Actions tab. Defaults to the free scripted models.
+on:
+  workflow_dispatch:
+    inputs:
+      mock:
+        description: "Use free scripted models instead of real ones"
+        type: boolean
+        default: true
+      models:
+        description: "Model set (frontier, extended, all) or comma-separated names from harness/models.toml"
+        default: frontier
+      epochs:
+        description: "Runs per scenario"
+        default: "10"
+      max_total_usd:
+        description: "Spend ceiling for the whole run; the run won't start if its worst case is higher"
+        default: "75"
+      skip_missing:
+        description: "Run only the models whose key is set"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e "harness[providers]"
+
+      - name: Run
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          IN_MOCK: ${{ inputs.mock }}
+          IN_MODELS: ${{ inputs.models }}
+          IN_EPOCHS: ${{ inputs.epochs }}
+          IN_MAX: ${{ inputs.max_total_usd }}
+          IN_SKIP: ${{ inputs.skip_missing }}
+          RUN_ID: gh-${{ github.run_id }}
+        run: |
+          args=(run --epochs "$IN_EPOCHS" --run-id "$RUN_ID")
+          if [ "$IN_MOCK" = "true" ]; then
+            args+=(--mock)
+          else
+            args+=(--models "$IN_MODELS" --max-total-usd "$IN_MAX")
+            if [ "$IN_SKIP" = "true" ]; then args+=(--skip-missing); fi
+          fi
+          alignment-bench "${args[@]}"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: run-${{ github.run_id }}
+          path: |
+            logs/
+            results/runs/
+            traces/
+
+      - name: Push results to a branch for review
+        if: ${{ !inputs.mock }}
+        run: |
+          branch="results/gh-${{ github.run_id }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add results/runs traces
+          git commit -m "Results from run gh-${{ github.run_id }}"
+          git push origin "$branch"
+          echo "Results pushed to branch $branch. Open a pull request from it to publish them." >> "$GITHUB_STEP_SUMMARY"
