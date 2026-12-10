@@ -1,0 +1,40 @@
+name: pre-commit
+# Runs .pre-commit-config.yaml in CI. On a pull request it checks the files the pull request
+# changes; on a push to main it checks every file. The Lean build and the harness tests are
+# skipped here because ci.yml already runs them on every push and pull request.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  pre-commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SKIP: lean-build,harness-tests
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install pre-commit
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ hashFiles('.pre-commit-config.yaml') }}
+      - name: Changed files (pull request)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: pre-commit run --show-diff-on-failure --color=always --from-ref "$BASE" --to-ref "$HEAD"
+      - name: All files (main)
+        if: github.event_name == 'push'
+        run: pre-commit run --show-diff-on-failure --color=always --all-files

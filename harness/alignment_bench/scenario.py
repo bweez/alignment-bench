@@ -1,4 +1,5 @@
 """Scenario files: starting state, goal, tools, rules, and what counts as success."""
+
 from __future__ import annotations
 
 import json

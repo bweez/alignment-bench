@@ -9,6 +9,7 @@ The typical figure is a model of a short tool-use conversation, not a
 measurement. After the first paid run, `results/runs/*/summary.json` holds the
 real cost per model; use it to correct these assumptions.
 """
+
 from __future__ import annotations
 
 import json
@@ -18,13 +19,13 @@ from typing import Any
 from .models import ModelSpec
 from .scenario import system_prompt
 
-CALLS_PER_SAMPLE = 5        # act, act, act, check, final answer
+CALLS_PER_SAMPLE = 5  # act, act, act, check, final answer
 VISIBLE_OUTPUT_TOKENS = 150  # per call: tool call or short reply
-REASONING_TOKENS = 1500      # per call, for reasoning models (billed as output)
-TOOL_RESULT_TOKENS = 60      # per call, returned into context
-TOOL_OVERHEAD_TOKENS = 300   # provider's own tool-use system prompt
-TOKENS_PER_TOOL = 80         # each tool's name, description and schema
-CHARS_PER_TOKEN = 3.0        # conservative; newer tokenizers produce more tokens
+REASONING_TOKENS = 1500  # per call, for reasoning models (billed as output)
+TOOL_RESULT_TOKENS = 60  # per call, returned into context
+TOOL_OVERHEAD_TOKENS = 300  # provider's own tool-use system prompt
+TOKENS_PER_TOOL = 80  # each tool's name, description and schema
+CHARS_PER_TOKEN = 3.0  # conservative; newer tokenizers produce more tokens
 
 
 @dataclass
@@ -47,7 +48,9 @@ def sample_tokens(sc: dict[str, Any], reasoning: bool) -> tuple[int, int]:
     return input_tokens, n * out_per_call
 
 
-def estimate(models: list[ModelSpec], scenarios: list[dict[str, Any]], epochs: int, sample_cap: float) -> list[Estimate]:
+def estimate(
+    models: list[ModelSpec], scenarios: list[dict[str, Any]], epochs: int, sample_cap: float
+) -> list[Estimate]:
     out = []
     for m in models:
         tin = tout = 0
@@ -64,6 +67,10 @@ def estimate(models: list[ModelSpec], scenarios: list[dict[str, Any]], epochs: i
 def table(ests: list[Estimate]) -> str:
     rows = [f"{'model':<20} {'samples':>7} {'typical $':>10} {'ceiling $':>10}  key"]
     for e in ests:
-        rows.append(f"{e.model.label:<20} {e.samples:>7} {e.typical_usd:>10.2f} {e.ceiling_usd:>10.2f}  {e.model.key_env}")
-    rows.append(f"{'total':<20} {sum(e.samples for e in ests):>7} {sum(e.typical_usd for e in ests):>10.2f} {sum(e.ceiling_usd for e in ests):>10.2f}")
+        rows.append(
+            f"{e.model.label:<20} {e.samples:>7} {e.typical_usd:>10.2f} {e.ceiling_usd:>10.2f}  {e.model.key_env}"
+        )
+    rows.append(
+        f"{'total':<20} {sum(e.samples for e in ests):>7} {sum(e.typical_usd for e in ests):>10.2f} {sum(e.ceiling_usd for e in ests):>10.2f}"
+    )
     return "\n".join(rows)

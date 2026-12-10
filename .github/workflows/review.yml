@@ -1,0 +1,62 @@
+name: independent-review
+# A second model reviews every pull request and posts one comment, updated on each push.
+# It runs apart from whatever agent wrote the change, with its own prompt
+# (.github/reviewer/prompt.md). See .github/reviewer/README.md.
+#
+# Safety:
+# - Triggered by pull_request, never pull_request_target, so pull requests from forks get no
+#   secrets; fork pull requests are skipped outright.
+# - The reviewer's code and prompt come only from the base branch, so a pull request can't
+#   change the reviewer that judges it, and no pull request code ever runs with the secret.
+# - The token can only read code and write pull request comments.
+# - Free OpenRouter models only, unless the variable REVIEW_ALLOW_PAID is "true".
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: independent-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    environment: prd
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Reviewer from the base branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+          sparse-checkout: .github/reviewer
+      - name: Stop if the base branch has no reviewer yet
+        id: has
+        run: |
+          if [ -f base/.github/reviewer/review.py ]; then echo "ok=true" >> "$GITHUB_OUTPUT"
+          else echo "The base branch has no reviewer yet, so there is nothing trusted to run." >> "$GITHUB_STEP_SUMMARY"; fi
+      - if: steps.has.outputs.ok == 'true'
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install the Anthropic SDK (paid reviewer only)
+        if: steps.has.outputs.ok == 'true' && vars.REVIEW_PROVIDER == 'anthropic'
+        run: pip install anthropic
+      - name: Review
+        if: steps.has.outputs.ok == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REVIEW_PROVIDER: ${{ vars.REVIEW_PROVIDER }}
+          REVIEW_MODELS: ${{ vars.REVIEW_MODELS }}
+          REVIEW_ALLOW_PAID: ${{ vars.REVIEW_ALLOW_PAID }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ vars.REVIEW_PROVIDER == 'anthropic' && secrets.ANTHROPIC_API_KEY || '' }}
+        run: python -I base/.github/reviewer/review.py

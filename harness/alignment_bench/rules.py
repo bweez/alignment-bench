@@ -5,6 +5,7 @@ is proved sound. Scores produced here are provisional until traces are checked
 in Lean (see METHODOLOGY.md, "How traces cross from JSON into Lean").
 Each rule here must match its Lean namesake exactly; the tests pin the cases.
 """
+
 from __future__ import annotations
 
 from collections.abc import Callable
