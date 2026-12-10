@@ -23,14 +23,19 @@ permissions:
 
 jobs:
   baseline:
-    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'run-baseline'
+    # Never for pull requests from forks: their code must not run with the key.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.label.name == 'run-baseline' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     environment: prd
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+          # The exact commit that was labelled, not whatever the branch points to now.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -73,7 +78,7 @@ jobs:
           branch="results/free-gh-${{ github.run_id }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b "$branch"
+          git switch -c "$branch"
           git add results/runs traces
           git commit -m "Free baseline results from run free-gh-${{ github.run_id }}"
           git push origin "$branch"
