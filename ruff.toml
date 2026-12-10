@@ -1,6 +1,10 @@
-target-version = "py310"
+target-version = "py311"
 line-length = 110
+src = ["harness", "."]
 
 [lint]
 select = ["E", "F", "W", "I", "B"]
-ignore = ["E501"]  # the formatter handles line length
+ignore = [
+  "E501",  # the formatter handles line length
+  "B905",  # zip() without strict=; adding it would change behaviour
+]
