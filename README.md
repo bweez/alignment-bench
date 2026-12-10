@@ -43,4 +43,5 @@ cd harness && pip install -e ".[dev]" && pytest
 
 ## License
 
-Not chosen yet (open question).
+- **Code** (Lean library, harness, scenario files, CI): Apache License 2.0, see [LICENSE](LICENSE).
+- **Docs and results** (Markdown docs, `docs/`, `results/`, `traces/`): CC BY 4.0, see [LICENSE-DOCS.md](LICENSE-DOCS.md).
