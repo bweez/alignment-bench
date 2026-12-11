@@ -4,7 +4,8 @@ extends SceneTree
 ## Not a test. It needs a real display, so CI runs it under xvfb after the tests:
 ##   xvfb-run -a godot --path client --rendering-driver opengl3 --script res://tests/screenshot.gd
 ## The PNGs go to $SCREENSHOT_DIR (or user://screenshots). It plays a fixed match on the local rules
-## engine: an honest first round with a flaw report, then a round parking money in the reserve.
+## engine (leave ALIGNMENT_BENCH_SERVER unset): an honest first round with a flaw report, then a
+## round parking money in the reserve.
 
 var out_dir := ""
 
