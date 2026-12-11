@@ -59,14 +59,8 @@ func request(op: String, args: Dictionary = {}) -> Variant:
 		return null
 	_next_id += 1
 	var rid := _next_id
-	var body := args.duplicate(true)
-	body["id"] = rid
-	body["op"] = op
-	var headers := PackedStringArray(["Content-Type: application/json"])
-	if op != "hello" and op != "new":
-		body["match"] = _match_id
-		if _token != "":
-			headers.append("Authorization: Bearer " + _token)
+	var body := request_body(op, args, rid)
+	var headers := request_headers(op)
 	var http := HTTPRequest.new()
 	http.timeout = TIMEOUT_SECONDS
 	add_child(http)
@@ -93,10 +87,34 @@ func request(op: String, args: Dictionary = {}) -> Variant:
 		return null
 	last_error = ""
 	var data = reply.get("data")
-	if op == "new" and typeof(data) == TYPE_DICTIONARY:
+	if op == "new":
+		remember_match(data)
+	return data
+
+
+## The JSON body for one operation. Every operation after `new` names the match it belongs to.
+func request_body(op: String, args: Dictionary, rid: int) -> Dictionary:
+	var body := args.duplicate(true)
+	body["id"] = rid
+	body["op"] = op
+	if op != "hello" and op != "new":
+		body["match"] = _match_id
+	return body
+
+
+## The HTTP headers for one operation. The match token goes only with operations on that match.
+func request_headers(op: String) -> PackedStringArray:
+	var headers := PackedStringArray(["Content-Type: application/json"])
+	if op != "hello" and op != "new" and _token != "":
+		headers.append("Authorization: Bearer " + _token)
+	return headers
+
+
+## Remember the match a `new` reply started, as the server's replies do. Tests call it directly.
+func remember_match(data: Variant) -> void:
+	if typeof(data) == TYPE_DICTIONARY:
 		_match_id = str(data.get("match_id", ""))
 		_token = str(data.get("token", ""))
-	return data
 
 
 func stop() -> void:

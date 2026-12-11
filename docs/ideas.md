@@ -12,6 +12,20 @@ Sources named here are listed, with license notes, on [References](references.md
 
 ## 2026-12-11
 
+### Testing the Godot client the way a player plays it
+
+- **What it is:** unit tests and end-to-end tests for the Godot client with GUT. The end-to-end
+  tests load the real scene and play whole matches by sending clicks and key presses to the
+  window, on the real rules engine, and on the game server when one is running.
+- **Why:** Brandon asked for automated tests that go past unit tests. A click that reaches a
+  button proves the button is on screen, enabled and wired up, which calling the script's functions
+  doesn't.
+- **Observation while building it:** naming each control in `main.gd` made the tests read like a
+  player's steps (click "Table_copycats", type 3 into "Rounds"), and it costs nothing at run time.
+- **Next:** balance bots that play many matches to find dominant strategies, and playtests for
+  whether the game is fun; neither is in this step.
+- **Status:** in progress.
+
 ### An incremental build tree of alignment choices
 
 - **From:** Brandon, 2026-12-11: "I want to shift the loop to a incremental style build tree that

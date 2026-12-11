@@ -32,6 +32,7 @@ used for design only. So far alignment-bench copies no code from any source belo
 | [Steam Web API: AuthenticateUserTicket](https://partner.steamgames.com/doc/webapi/isteamuserauth) | How the game server would check a player's Steam sign-in | Service, not code |
 | [ASGI specification](https://asgi.readthedocs.io/en/latest/specs/main.html) (asgiref) | Design: the game server's web API is a plain ASGI app; no code copied | BSD-3-Clause (asgiref) |
 | [Godot Engine](https://godotengine.org/license/) 4.7 | The desktop [Godot client](godot-client.md) for the tax game, and its built-in interface theme and font | MIT |
+| [GUT (Godot Unit Test)](https://github.com/bitwes/Gut) 9.7.1 | Unit and end-to-end tests for the [Godot client](godot-client.md#testing); fetched at a pinned commit, not committed | MIT |
 
 ## Honesty about one's own actions
 

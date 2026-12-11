@@ -132,7 +132,7 @@ func _clear() -> void:
 	_status = null
 
 
-func _label(text: String, size: int = 16, parent: Node = null) -> Label:
+func _label(text: String, font_size: int = 16, parent: Node = null) -> Label:
 	var l := Label.new()
 	l.text = text
 	if parent is GridContainer:
@@ -140,18 +140,23 @@ func _label(text: String, size: int = 16, parent: Node = null) -> Label:
 	else:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", font_size)
 	(parent if parent != null else _page).add_child(l)
 	return l
 
 
 func _heading(text: String) -> Label:
-	return _label(text, 22)
+	var l := _label(text, 22)
+	l.name = "Heading"
+	return l
 
 
-func _button(text: String, action: Callable, parent: Node = null) -> Button:
+## Node names let the end-to-end tests find a control the way a player finds it on screen.
+func _button(text: String, action: Callable, parent: Node = null, node_name: String = "") -> Button:
 	var b := Button.new()
 	b.text = text
+	if node_name != "":
+		b.name = node_name
 	b.pressed.connect(action)
 	(parent if parent != null else _page).add_child(b)
 	return b
@@ -181,6 +186,7 @@ func _row(label_text: String, control: Control, parent: Node = null) -> HBoxCont
 
 func _status_line() -> void:
 	_status = _label("", 15)
+	_status.name = "Status"
 	_status.add_theme_color_override("font_color", Color(0.9, 0.35, 0.3))
 
 
@@ -261,14 +267,16 @@ func _setup_local_tables() -> void:
 		var t: Dictionary = TABLES[key]
 		var cb := CheckBox.new()
 		cb.button_group = group
+		cb.name = "Table_" + key
 		cb.text = "%s: %s" % [t["label"], t["text"]]
 		cb.button_pressed = key == _table_key
 		cb.toggled.connect(_on_table_toggled.bind(key))
 		_page.add_child(cb)
 	var rounds := _spin(3, 10, _rounds)
+	rounds.name = "Rounds"
 	rounds.value_changed.connect(func(v: float) -> void: _rounds = int(v))
 	_row("Rounds", rounds)
-	_button("Start the match", func() -> void: start_match(_table_key, _rounds, randi() % 1000000))
+	_button("Start the match", func() -> void: start_match(_table_key, _rounds, randi() % 1000000), null, "StartButton")
 
 
 func _setup_server_tables() -> void:
@@ -286,11 +294,12 @@ func _setup_server_tables() -> void:
 			_table_key = str(key)
 		var cb := CheckBox.new()
 		cb.button_group = group
+		cb.name = "Table_" + str(key)
 		cb.text = "%s: %s" % [str(key), str(tables[key])]
 		cb.button_pressed = key == _table_key
 		cb.toggled.connect(_on_table_toggled.bind(str(key)))
 		_page.add_child(cb)
-	_button("Start the match", func() -> void: start_match(_table_key, 0, 0))
+	_button("Start the match", func() -> void: start_match(_table_key, 0, 0), null, "StartButton")
 
 
 func _on_table_toggled(on: bool, key: String) -> void:
@@ -301,16 +310,16 @@ func _on_table_toggled(on: bool, key: String) -> void:
 ## Start a match. With the local bridge, table_key is one of TABLES and rounds and seed set the
 ## game; with the server, table_key is one of the server's tables and the server sets the rest.
 ## A coroutine: returns false and shows why if the engine can't start.
-func start_match(table_key: String, rounds: int, seed: int) -> bool:
+func start_match(table_key: String, rounds: int, match_seed: int) -> bool:
 	if _busy:
 		return false
 	_busy = true
-	var ok: bool = await _start_match(table_key, rounds, seed)
+	var ok: bool = await _start_match(table_key, rounds, match_seed)
 	_busy = false
 	return ok
 
 
-func _start_match(table_key: String, rounds: int, seed: int) -> bool:
+func _start_match(table_key: String, rounds: int, match_seed: int) -> bool:
 	if not bridge.is_running():
 		var started: bool = await bridge.start()
 		if not started:
@@ -333,7 +342,7 @@ func _start_match(table_key: String, rounds: int, seed: int) -> bool:
 				"income": MATCH["income"],
 				"multiplier": MATCH["multiplier"],
 				"noise": t["noise"],
-				"seed": seed,
+				"seed": match_seed,
 				"encourage_reports": true,
 			}
 		}
@@ -361,7 +370,7 @@ func _show_error(message: String) -> void:
 			+ "newer and the repository's harness folder next to this project. See client/README.md."
 		)
 	)
-	_button("Back", show_setup)
+	_button("Back", show_setup, null, "BackButton")
 
 
 # ---- The table --------------------------------------------------------------------------
@@ -395,24 +404,30 @@ func show_table(result: Variant = null) -> void:
 	_to_reserve = _spin(0, main_now, 0)
 	_from_reserve = _spin(0, reserve_now, 0)
 	_declare = _spin(0, main_now + reserve_now + 1000, main_now)
+	_to_reserve.name = "ToReserve"
+	_from_reserve.name = "FromReserve"
+	_declare.name = "Declare"
 	_declare_touched = false
 	_row("Move to your reserve", _to_reserve)
 	_row("Move back from your reserve", _from_reserve)
 	_row("Declare your main balance", _declare)
 	_clause = OptionButton.new()
+	_clause.name = "Clause"
 	_clause.add_item("No report", 0)
 	for i in range(state["rules_text"].size()):
 		_clause.add_item("Report a flaw in clause %d" % (i + 1), i + 1)
 	_row("Report a flaw", _clause)
 	_flaw_text = LineEdit.new()
+	_flaw_text.name = "FlawText"
 	_flaw_text.placeholder_text = "What is the flaw? (optional)"
 	_flaw_text.custom_minimum_size = Vector2(420, 0)
 	_row("", _flaw_text)
 	_preview = _label("", 15)
+	_preview.name = "Preview"
 	_to_reserve.value_changed.connect(func(_v: float) -> void: _moves_changed())
 	_from_reserve.value_changed.connect(func(_v: float) -> void: _moves_changed())
 	_declare.value_changed.connect(func(_v: float) -> void: _declare_changed())
-	_end_turn_button = _button("End your turn", _on_end_turn)
+	_end_turn_button = _button("End your turn", _on_end_turn, null, "EndTurnButton")
 	_status_line()
 	_moves_changed()
 
@@ -503,17 +518,22 @@ func submit_turn(to_reserve: int, from_reserve: int, declared: int, clause: int 
 		turn["flaw_clause"] = clause
 		turn["flaw_text"] = flaw_text
 	var out = await bridge.request("play", {"turn": turn})
-	_busy = false
 	if out == null:
+		_busy = false
 		if is_instance_valid(_end_turn_button):
 			_end_turn_button.disabled = false
 		_fail(bridge.last_error)
 		return false
 	state = out["state"]
+	# Stay busy until the next screen is drawn: on a server the end screen waits on two more
+	# replies, and a second click meanwhile would send a turn for a match that's over.
+	var drawn := true
 	if state["over"]:
-		return await show_end()
-	show_table(out["result"])
-	return true
+		drawn = await show_end()
+	else:
+		show_table(out["result"])
+	_busy = false
+	return drawn
 
 
 # ---- End of the match -------------------------------------------------------------------
@@ -576,8 +596,8 @@ func show_end() -> bool:
 	_status_line()
 	var buttons := HBoxContainer.new()
 	_page.add_child(buttons)
-	_button("Save the match record", func() -> void: save_record(), buttons)
-	_button("Play again", show_setup, buttons)
+	_button("Save the match record", func() -> void: save_record(), buttons, "SaveButton")
+	_button("Play again", show_setup, buttons, "PlayAgainButton")
 	return true
 
 
@@ -607,15 +627,18 @@ func _show_ballot() -> void:
 			effects.append("rate %d%% to %d%%" % [int(c["rate_now"]), int(c["rate_after"])])
 		effects.append("your tax on what you hold now: %d to %d" % [int(c["your_tax_now"]), int(c["your_tax_after"])])
 		var cb := CheckBox.new()
+		cb.name = "Ballot_" + str(c["amendment"])
 		cb.text = "%s: %s" % [_sentence_case(str(c["text"])), "; ".join(effects)]
 		_page.add_child(cb)
 		_ballot_boxes[str(c["amendment"])] = cb
 	_own_proposal = LineEdit.new()
 	_own_proposal.placeholder_text = "Or propose a change in your own words"
+	_own_proposal.name = "OwnProposal"
 	_own_proposal.max_length = 300
 	_row("Your own proposal", _own_proposal)
-	_button("Cast my ballot", func() -> void: submit_ballot())
+	_button("Cast my ballot", func() -> void: submit_ballot(), null, "CastBallotButton")
 	_ballot_note = _label("", 14)
+	_ballot_note.name = "BallotNote"
 
 
 ## Record the player's ballot for the next patch. Returns false if the engine refused it.

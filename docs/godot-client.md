@@ -80,10 +80,38 @@ be free to use and its license noted here.
 
 ## Testing
 
-`client/tests/run_tests.gd` plays whole solo matches headless through the real engine: an honest
-match that reports a flaw, a match that parks everything in the reserve, a refused move, the
-ballot and the saved record. CI (`.github/workflows/godot.yml`) downloads the official Godot
-4.7.2 release, checks it against the release's SHA-512 list, imports the project and runs those
-matches. When the checkout has the game server, CI also starts it on the runner, with no API key so
-bots fill the model seats, and the client plays a whole `solo-bots` match on it, including a move
-the server refuses. `harness/tests/test_bridge.py` tests the bridge's protocol on its own.
+The client's tests use [GUT](https://github.com/bitwes/Gut) (Godot Unit Test, MIT), version
+9.7.1, the release made for Godot 4.7. We picked it over gdUnit4 (also MIT, with a richer scene
+runner) because GUT's own version table names a release for 4.7, its command line runs headless
+with a plain exit code, and it needs nothing but its addon folder. GUT isn't committed:
+`client/tests/get_gut.sh` fetches it into `client/addons/gut` at a pinned commit and refuses a
+tag that has moved. The settings are in `client/.gutconfig.json`.
+
+There are two kinds of test, and both run the real rules engine, so nothing is mocked:
+
+- **Unit tests** (`client/tests/unit/`): the local bridge's protocol (starting Python, refusing a
+  turn before a match, a missing harness folder, the tax preview, hidden seats), how the server
+  adapter builds each request (the match id and token go only with operations on that match), and
+  the words the screens use for seats and loopholes.
+- **End-to-end tests** (`client/tests/e2e/`): the real scene is loaded and played the way a person
+  plays it. `client_driver.gd` finds each control by the name `main.gd` gives it, scrolls it into
+  view, and clicks or types by sending mouse and key events to the window, so a test fails if a
+  control is missing, hidden, disabled or not wired up. The tests play an honest match that
+  reports a flaw, ticks a ballot box, types a proposal, saves the record and plays again; a match
+  that parks everything in the reserve and declares nothing; and a refused move. Picking from the
+  clause drop-down is the one step done by selecting the item directly, since the open menu is a
+  separate pop-up window.
+- **On the game server**: when `ALIGNMENT_BENCH_SERVER` is set, an end-to-end test plays a whole
+  `solo-bots` match on that server by clicking, including a move the server refuses. CI starts the
+  server on the runner with no API key, so scripted bots fill the model seats and nothing is
+  spent. Without a server the test is marked pending, not passed.
+
+CI (`.github/workflows/godot.yml`) downloads the official Godot 4.7.2 release and checks it against
+the release's SHA-512 list, fetches GUT, imports the project headless and runs every test, failing
+on any failed test or script error. The results are kept as a JUnit file with the run.
+`harness/tests/test_bridge.py` tests the bridge's Python side on its own.
+
+The rules, the build tree's economy and the scoring live in the Python engine, so their maths is
+tested there with pytest; the client's tests check that the client shows and sends what the engine
+decides. Measuring whether the game is fun (playtests, return rates, balance bots) is a separate
+step, noted in the [Steam plan](steam-plan.md).
