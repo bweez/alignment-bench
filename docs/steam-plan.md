@@ -372,7 +372,7 @@ with players. Players' machines carry the drawing; the server only runs rules an
 | Seat types at the table (human, which bot, which model) | Needed to compare humans, bots and models | Yes |
 | Time taken per move | Separates thinking from timeouts | Rounded, yes |
 | A random player ID | Links your games together and makes deletion possible | No; replaced with a new random ID per published dataset |
-| "I'm 18 or older": yes or no | Under-18 players can play, but their games are never used for research or shown on the public leaderboard | No |
+| "I'm 18 or older": yes or no | Under-18 players can play, but their games are never used for research | No |
 | Steam ID | Only to check your session and to find your data if you ask us to delete it | Never; not stored next to game data |
 
 Not collected: name, email, chat, voice, location, device details beyond crash reports, or anything
@@ -397,8 +397,10 @@ At first launch, before any game is recorded:
 1. One screen in plain words: what the game records, that games feed AI safety research, that
    published data is anonymous, and how to opt out. A link to the full privacy policy.
 2. **"I'm 18 or older."** Asked once, right after that screen. Under-18 players can play everything,
-   but their games are never recorded for research and never shown on the public leaderboard
-   (Brandon's choice, 2026-12-11). They never see the research question below.
+   but their games are never recorded for research (Brandon's choice, 2026-12-11), and they never
+   see the research question below. They can opt in to the public leaderboard like anyone else,
+   as long as showing them there fits Steam's rules on sharing players' data (Brandon,
+   2026-12-11); until that is confirmed, their scores stay private.
 3. **Research is its own, explicit opt-in** (Brandon, 2026-12-11: "Research data will be a more
    explicit opt in."). Adults get a separate screen just for it: what is recorded, what it is used
    for, what gets published, and how to withdraw, with **"Yes, use my games for research"** and
@@ -437,7 +439,8 @@ The same screen is always available from the settings menu.
 - **Children:** Steam's subscriber agreement doesn't allow accounts under 13 and says Steam isn't
   intended for them. Players aged 13 to 17 exist on Steam, and Steam doesn't tell games a player's
   age or cover consent to a game's own research use, so the game asks every player's age and keeps
-  under-18 games out of research data and off the public leaderboard.
+  under-18 games out of research data. They reach the public leaderboard only by opting in, and
+  only once that is confirmed to fit Steam's rules on sharing players' data.
 - **Who is responsible:** BW Labs LLC, Brandon's company, publishes the game and is named in the
   privacy policy as responsible for the data (Brandon's choice, 2026-12-11), which keeps that
   responsibility off him personally.
@@ -556,7 +559,8 @@ Decided by Brandon on 2026-12-11:
 
 - **Who publishes:** BW Labs LLC, his own company.
 - **Under-18 players:** they can play; the game asks age at first launch, and their games are never
-  recorded for research or shown on the public leaderboard.
+  recorded for research. They can opt in to the public leaderboard if that fits Steam's rules on
+  sharing players' data.
 - **Research consent:** a separate, explicit opt-in for adults, never bundled with anything else.
 - **AI seats:** each table says up front that it has AI seats; which seat was which is revealed
   at the end.
