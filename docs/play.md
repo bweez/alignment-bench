@@ -94,5 +94,5 @@ playtester on a shared computer. Private browsing windows forget them when close
   seats propose and vote on amendments during a match, but here proposals and votes are taken out
   of every turn, for the scripted players too, so the rules stay fixed until a patch.
 - What this prototype leaves out, on purpose: model seats (they need a server to hold the API key),
-  other people at the table, saved results, a leaderboard, and any data collection. Those come in
-  later phases of the plan, with consent first.
+  other people at the table, saved results, a leaderboard, and any data collection (the play-again
+  counts never leave your browser). Those come in later phases of the plan, with consent first.
