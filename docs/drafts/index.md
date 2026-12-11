@@ -26,9 +26,12 @@ Brandon's choices, 2026-12-11 ("Go with your picks"):
   responsible for the data (the "controller" under GDPR), and Steam asks for the publisher's legal
   identity at sign-up. Its address and contact details are still blanks.
 - **Under-18 players:** anyone Steam allows can play. The game asks age at first launch, and games
-  from players under 18 are never recorded for research or shown on the public leaderboard, so no
-  parent's consent is needed. Research is a separate, explicit opt-in offered only to players 18
-  and older.
+  from players under 18 are never recorded for research. Research is a separate, explicit opt-in
+  offered only to players 18 and older.
+- **Under-18 players on the leaderboard:** allowed if they opt in and it clears the rules on
+  sharing their data. The draft offers it to 16 and 17 year olds everywhere, since no EU country or
+  the UK sets its age for a child's own consent above 16. For 13 to 15 year olds it is open
+  (below).
 - **AI seats:** every table that has an AI seat says so before it starts, and which seat was which
   is revealed at the end. The EU AI Act's rule on telling people they are dealing with an AI system
   has applied since 2 August 2026, which is why the table announces AI seats up front.
@@ -44,7 +47,12 @@ Still open:
    the same question applies in the UK.
 3. **Retention periods.** The drafts propose how long each kind of data is kept. They are
    proposals, not requirements.
-4. **Written amendments.** Whether players may write rule changes in their own words (free text)
+4. **13 to 15 year olds on the leaderboard.** Option A (drafted): a private board only. Option B:
+   the public board where the country Steam reports lets them agree at their age. Option C: Steam's
+   own leaderboard for everyone 13 and up, relying on the parent's consent Valve collects for the
+   account; we found nothing saying that consent covers a game's leaderboard entries, so it needs
+   the lawyer's yes. B and C both need it.
+5. **Written amendments.** Whether players may write rule changes in their own words (free text)
    or only pick from the menu.
 
 ## What a lawyer should look at first

@@ -2,8 +2,8 @@
 
 !!! warning "Draft, not in force"
     Written 2026-12-11 for Brandon's review, and updated the same day for his choices: BW Labs LLC
-    publishes; under-18 players can play but are never in research or on the public leaderboard;
-    research is a separate opt-in; AI seats are revealed at the end; and an ethics review.
+    publishes; under-18 players can play but are never in research, and may opt in to the
+    public leaderboard where their own consent is valid; research is a separate opt-in; AI seats are revealed at the end; and an ethics review.
     This is not the game's privacy policy and nobody is bound by it. A lawyer should read it before it is used. See [About these drafts](index.md) for
     how blanks, options and lawyer notes are marked. Everything below the line is the draft text.
 
@@ -45,10 +45,10 @@ Article 27, or whether the exemption for occasional, low-risk processing fits.
 | The same moves, kept for research | Only if you are 18 or older and said yes to research | Research on how people and AI behave under the game's rules; published as anonymous datasets | Your consent |
 | Time taken per move | Every game | Separates thinking from timeouts | Contract; consent for research |
 | Who was at the table: people, which bots, which AI models and versions | Every game | Comparing people, bots and models | Contract; consent for research |
-| Your answer to "Are you 18 or older?" | First launch | Games from players under 18 are never used for research or shown on the public leaderboard | Our legitimate interest in protecting minors |
+| Your age band: 18 or older, 16 or 17, or 13 to 15 | First launch | Games from players under 18 are never used for research; it decides whether you can join the public leaderboard | Our legitimate interest in protecting minors |
 | A random player ID | First launch | Links your games so you can see your history and delete them | Contract |
 | Your Steam ID, through Steam's sign-in | Each session | To check your session and find your data if you ask us to delete it | Contract and our legitimate interest in stopping cheating |
-| Your Steam display name and scores | Only if you are 18 or older and the leaderboard is on | Shown on the leaderboard | Your consent |
+| Your Steam display name, avatar and scores | Only if the leaderboard is on; for players under 16, [not offered / only where local law lets them agree] | Shown on the leaderboard | Your consent |
 | Ballots on rule changes | Only if you are 18 or older and voting is on | Counted for the next patch; totals published | Your consent |
 | Amendments you write in your own words | Only if voting is on | A maintainer turns them into a rule change; your words are never published | Your consent |
 | Your privacy choices, the version of the text you saw, and when | Each time you choose | Proof of what you agreed to | Legal obligation |
@@ -132,10 +132,17 @@ We answer requests within [BLANK: 30] days.
 ## Players under 18
 
 Anyone Steam allows can play; Steam doesn't allow accounts under 13. The game asks your age at
-first launch. If you're under 18, we keep your games only so you can see your own history: they
-are never used for research, you aren't shown on the public leaderboard, and you can't vote on rule
-changes. When you turn 18 you can tell the game in Settings; games from before then stay out of
-research.
+first launch. If you're under 18:
+
+- Your games are never used for research. We keep them only so you can see your own history.
+- If you're 16 or 17, you can choose to join the public leaderboard, which shows your Steam name,
+  avatar and scores. If you're 13 to 15, [you see your own scores on a private board / you can
+  join the public leaderboard only where the law of your country lets you agree at your age /
+  you can join Steam's own leaderboard for the game, under Steam's parental controls].
+- The weekly leaderboard report lists you by position only and never analyses your games.
+- You can't vote on rule changes.
+
+When you turn 18 you can tell the game in Settings; games from before then stay out of research.
 
 ## AI seats
 

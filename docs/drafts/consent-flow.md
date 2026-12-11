@@ -5,9 +5,10 @@
     data yet. See [About these drafts](index.md) for how blanks are marked.
 
 Brandon's choices, 2026-12-11: BW Labs LLC publishes; anyone Steam allows can play, but games from
-players under 18 are never recorded for research or shown on the public leaderboard; research is
-its own, explicit opt-in for players 18 and older; and seats are revealed at the end, with every
-table that has an AI seat saying so before it starts.
+players under 18 are never recorded for research; under-18 players may join the public leaderboard
+if they opt in and the rules allow it; research is its own, explicit opt-in for players 18 and
+older; and seats are revealed at the end, with every table that has an AI seat saying so before it
+starts.
 
 This page has the words players see, in order, and the rules the game's code has to follow so the
 words stay true. The data it describes is the table in the plan's
@@ -34,9 +35,9 @@ they are what makes the consent valid anywhere else too.
 6. **Each choice is recorded with the consent text's version and the time.** When the text
    changes in a way that matters, players are asked again; until they answer, nothing new is used
    under the changed text.
-7. **The age question comes first** and is asked once. A "No" means the game never records that
-   player for research, never shows them on the public leaderboard, and doesn't offer ballots. See
-   [Players under 18](#players-under-18).
+7. **The age question comes first** and is asked once. An answer under 18 means the game never
+   records that player for research and doesn't offer ballots, and offers the public leaderboard
+   only where they can agree to it themselves. See [Players under 18](#players-under-18).
 8. **The full privacy policy is one tap away** from every screen below.
 
 ## Screen 1: first launch
@@ -58,7 +59,7 @@ display at default text size.
 
 Then the choices, on the same screen:
 
-> **Are you 18 or older?** ( ) Yes ( ) No
+> **How old are you?** ( ) 18 or older ( ) 16 or 17 ( ) 13 to 15
 >
 > [ ] **Put me on the leaderboard.** Your Steam name and scores will be visible to other players.
 >
@@ -66,10 +67,15 @@ Then the choices, on the same screen:
 >
 > [Continue]
 
-A "No" to the age question hides the leaderboard and ballot choices and shows: "You can play
-everything. Because you're under 18, your games are never used for research and you won't appear
-on the public leaderboard; you'll see your own scores on a private board." The game then skips
-Screen 2.
+An answer under 18 hides the ballot choice and shows: "You can play everything. Because you're
+under 18, your games are never used for research." Then:
+
+- **16 or 17:** the leaderboard choice stays, with the line "Only your Steam name, avatar and
+  scores are shown."
+- **13 to 15:** the leaderboard choice is replaced by "You'll see your own scores on a private
+  board." (Option B below would offer the public board where local law lets them agree.)
+
+Under-18 players skip Screen 2.
 
 ## Screen 2: research (18 and older only)
 
@@ -150,9 +156,10 @@ Always one tap from the main menu. Each switch takes effect at once.
 >
 > Consent text version [N], agreed on [date].
 
-For a player who said they are under 18, the first three switches are replaced by "Your games
-aren't used for research and you're not on the public leaderboard because you're under 18", and
-an "I've turned 18" button.
+For a player who said they are under 18, the research and ballot switches are replaced by "Your
+games aren't used for research because you're under 18", and an "I've turned 18" button. The
+leaderboard switch stays for players who can opt in to it, as in
+[Players under 18](#players-under-18).
 
 ## Turning research off
 
@@ -187,36 +194,83 @@ The plan's promise is stronger than the law: GDPR lets researchers refuse erasur
 ## Players under 18
 
 Brandon, 2026-12-11: anyone Steam allows can play, and research is a separate, more explicit
-opt-in. So players aged 13 to 17 play every mode, and the game asks their age so it can keep them
-out of the parts that rest on consent.
+opt-in. Under-18 players may be on the public leaderboard if they opt in and it clears the rules on
+sharing their data. So players aged 13 to 17 play every mode, and the game asks their age so it can
+keep them out of research and offer the leaderboard only where they can agree to it themselves.
 
 - **Research:** never. Their games are kept only for their own history, and the research
   screen isn't shown.
-- **Leaderboard:** never public. They see a private board with their own scores.
-- **Ballots:** not offered. Ballots rest on consent like the leaderboard.
+- **Leaderboard:** opt-in, off by default, as for adults, where their own consent is valid:
+  - **16 or 17:** offered everywhere. The highest age the EU allows a country to set for a child's
+    own consent to an online service is 16, and the UK's is 13.
+  - **13 to 15:** Option A (drafted): not offered; they see a private board with their own scores.
+    Option B: offered only where the country Steam reports for the player sets its age at or below
+    theirs (for example 13 in Belgium, Denmark, Sweden and the UK; 14 in Austria, Italy and Spain;
+    15 in France and Greece; 16 in Germany, Ireland and the Netherlands), with the private board
+    everywhere else. Option B needs the lawyer's yes and a country table kept current.
+    Option C: offered to everyone 13 and up, relying on Steam's own parental consent; see
+    [Relying on Steam's parental consent](#relying-on-steams-parental-consent). Needs the
+    lawyer's yes.
+  - **What it shows:** the Steam name and avatar, which Valve already makes public for every
+    account, and the scores. No extra details or replays are attached to their entries.
+  - **Weekly assessment:** a minor on a public board is listed by position only. Their games are
+    never replayed or broken down in the weekly report, because that analysis is research.
+- **Ballots:** not offered. Ballots rest on consent, and drafting them for minors can wait.
 - **Turning 18:** Settings > Privacy has "I've turned 18", which asks the age question again and
   then offers Screen 2. Games played before then stay out of research for good.
 
-**What Steam does and doesn't cover.** Steam doesn't allow accounts under 13 and says Steam isn't
-intended for children under 13. Its parental controls let a parent lock games and features, and a
-game can ask whether a lock is on, but Steam doesn't tell a game a player's age. Steam's own
-agreement covers Steam's own data, not data the game collects for research, so that consent is
-ours to get. Leaving under-18 players out of everything that rests on consent means no parent's
-consent is needed: GDPR Article 8 asks for one, below a country's age for online services (16 by
-default, no lower than 13), only where processing rests on the child's consent, and the US
-exemption for benign behavioral interventions covers adults only.
+**What Steam does and doesn't cover.** Steam doesn't allow accounts under 13. Valve's privacy
+policy says that where local law sets a higher age of consent, Valve gets a parent's consent before
+creating the account, so Steam does guard its own data. That consent covers Valve's processing, not
+ours: a game's leaderboard entry is written by our server and is our choice to publish. Steam's
+leaderboard documentation sets no rule about minors, and its parental controls let a parent lock
+games and features, which a game can check, but Steam doesn't tell a game a player's age. So the
+game asks, and where a minor's own consent wouldn't be valid, it doesn't ask for it. GDPR Article 8
+asks for a parent's consent only where processing rests on the child's consent below the country's
+age, and the US exemption for benign behavioral interventions covers adults only, which is why
+research stays closed to minors.
+
+### Relying on Steam's parental consent
+
+Brandon, 2026-12-11: "I imagine steam gathers the parents consent for things like that related to
+kid accounts." Option C would put opted-in under-18 players only on Steam's own leaderboards,
+hosted by Steam, shown under Steam's privacy terms and inside Steam Families' controls, and rely on
+the consent Valve collects for the account. What we found, checked 2026-12-11:
+
+- **What Valve collects.** Valve's privacy policy says that where local law sets a higher age of
+  consent than 13, Valve gets a parent's consent before creating the account and collecting its
+  data. That consent is for Valve's own processing.
+- **What a parent controls.** Steam Families lets a parent choose which games a child account can
+  play, set playtime limits, approve purchases, and filter mature store and community content.
+  None of the sources we read mention leaderboards or data a game collects. A parent allowing this
+  game would be agreeing that their child plays it, not to anything about the game's data.
+- **What a game learns.** Nothing about age or child accounts. A game can check whether a parental
+  lock is on and whether a feature is blocked.
+- **Who writes the entry.** The plan uses Steam's trusted leaderboards, where only our server can
+  write scores. So even on a Steam-hosted board, publishing a minor's score is our server's act,
+  and the consent for it is ours to get. Letting the client write scores would make it the
+  player's own act through Steam, but would lose the plan's protection against cheating.
+
+So Option C has a gap: Valve's parental consent covers Valve, and we found nothing saying it covers
+a game's leaderboard entries. Options A and B don't depend on it.
 
 **Lawyer:**
 
-- Whether a self-declared age is enough, given that a minor can answer "Yes". The ICO asks game
+- Whether a self-declared age is enough, given that a minor can claim to be older. The ICO asks game
   makers to discourage false age declarations, so the question is asked once, neutrally, and
   neither answer earns anything in the game.
 - That running the game for 13 to 17 year olds, and keeping their own game history, can rest on
   contract or legitimate interest rather than consent in each EU country, since some countries
   limit when a minor can enter a contract.
 - The UK's Children's code, which applies to games likely to be used by under-18 players: high
-  privacy by default, no nudging, and a data protection impact assessment. With every choice off,
-  research and the public board closed to them, the draft already leans that way.
+  privacy by default, no nudging, and a data protection impact assessment. With every choice off by
+  default and research closed to them, the draft already leans that way. Whether a public
+  leaderboard entry for a 16 or 17 year old fits the code's default settings standard.
+- Option C: whether Valve's parental consent, Steam Families' controls, or a Steam-hosted board
+  written by our server can cover a 13 to 15 year old's public leaderboard entry (the draft
+  assumes not).
+- Option B for 13 to 15 year olds: whether the country Steam reports is a fair basis for the age
+  rule, and keeping the table current.
 
 ## What this page doesn't cover
 
@@ -244,5 +298,15 @@ Checked 2026-12-11.
   and the [Children's code](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services)
 - [Steam Subscriber Agreement](https://store.steampowered.com/agreement), accounts 13 and over (revised
   September 10, 2026)
+- Valve, [Steam Privacy Policy](https://store.steampowered.com/privacy_agreement/), sections 5.4
+  (what is public and what developers receive) and 7 (parental consent where local law requires it)
+- Steamworks [leaderboards](https://partner.steamgames.com/doc/features/leaderboards): trusted
+  writes, entry contents; nothing on minors
+- Steam Families: [Game Developer, 19 March 2024](https://www.gamedeveloper.com/business/valve-launches-steam-families-to-unite-player-libraries-and-parent-controls)
+  and [Internet Matters](https://www.internetmatters.org/parental-controls/gaming-consoles/steam/)
+  (updated July 2026); Steam's own [Families FAQ](https://help.steampowered.com/faqs/view/054C-3167-DD7F-49D4)
+  didn't load for us
+- Ages for a child's own consent by country: [GDPR Local](https://gdprlocal.com/digital-age-of-consent-under-the-gdpr/)
+  (updated 15 October 2026), a secondary source to confirm
 - Steam parental settings in a game: [Facepunch.Steamworks wiki](https://wiki.facepunch.com/steamworks/SteamParental),
   a third-party library's page; it lists lock and block-list checks and nothing that returns age
