@@ -12,20 +12,34 @@ Sources named here are listed, with license notes, on [References](references.md
 
 ## 2026-12-11
 
+### Chiptune sound and music for the Godot client
+
+- **What it is:** ten sound effects (click, coin, tax, share, loophole, flaw, start, reveal,
+  refused, ballot) and an eight-bar music loop, all synthesised by a script in the repo, with a mute
+  button and volume sliders.
+- **Why:** Brandon asked "what can we do for sound and music? Are there any free libraries we can
+  use copywrite free?", then "Add sound and music".
+- **Choice:** synthesised in the repo rather than taken from a library, for the same reasons as the
+  art: no license question for Steam, readable diffs, one style. Free libraries stay an option for
+  later, limited to CC0 or credit-only licenses checked on each file's page.
+- **Status:** in progress. See [Godot client: Sound and music](godot-client.md#sound-and-music).
+- **Next:** a second tune for the end screen, sounds for the build tree's upgrades, and a settings
+  screen.
+
 ### Pixel art for the Godot client
 
-- **What it is:** a 16-colour palette and 15 sprites of 16 by 16 pixels (money, the reserve, the
+- **What it is:** a 16-colour palette and 18 sprites of 16 by 16 pixels (money, the reserve, the
   pot, the tax form, a flaw flag, the audit magnifier, a person, a bot, an AI model, a hidden seat,
-  honest and loophole badges, and compute, tokens and power for the build tree), with round
+  honest and loophole badges, sound controls, and compute, tokens and power for the build tree), with round
   feedback: income and tax float up, the reserve flashes when a loophole is used.
 - **Why:** Brandon asked for "graphics and pixel art. Something simple we can build on to make it
   more fun and engaging."
 - **Choice:** the art is drawn in the repo as letter grids by a script, not taken from an asset
   pack, so there's no license question for Steam, every change is a readable diff, and the style
   stays in one palette. Swapping in an artist's PNGs later only means keeping the names.
-- **Status:** in progress. See [Godot client: Pixel art](godot-client.md#pixel-art).
+- **Status:** built ([#37](https://github.com/bweez/alignment-bench/pull/37)). See [Godot client: Pixel art](godot-client.md#pixel-art).
 - **Next:** sprites for build tree upgrades once the resources loop reaches the client; animated
-  seats (a bot "thinking" while the server waits on a model); sound.
+  seats (a bot "thinking" while the server waits on a model).
 
 ### Testing the Godot client the way a player plays it
 

@@ -8,6 +8,8 @@ extends GutTest
 
 const MainScene = preload("res://main.tscn")
 const WINDOW := Vector2(1100, 800)
+## The tests keep their sound settings apart from a player's, and start each client from defaults.
+const TEST_SETTINGS := "user://gut-settings.cfg"
 
 var main: Control
 var view: SubViewport
@@ -17,6 +19,8 @@ var view: SubViewport
 ## 64 by 64 pixels, so the client gets a SubViewport at the project's window size, and every
 ## click and key press goes to that viewport.
 func open_client(server_url: String = "") -> void:
+	OS.set_environment("ALIGNMENT_BENCH_SETTINGS", TEST_SETTINGS)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 	view = SubViewport.new()
 	view.size = Vector2i(WINDOW)
 	view.gui_embed_subwindows = true
