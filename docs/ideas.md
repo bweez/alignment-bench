@@ -51,9 +51,11 @@ Sources named here are listed, with license notes, on [References](references.md
   [Rule changes ship in patches](steam-plan.md#rule-changes-ship-in-patches): opt-in ballots,
   model votes counted apart, each winning amendment proved in Lean before it ships, versioned rule
   sets, guards against vote stuffing, and hidden variants never patched by vote.
-- **Status:** later. This is a log entry only; nothing is being built for it yet. It builds on
-  [the tax game](#tax-governance-loopholes-amendments-and-votes-between-models) and its
-  publishing rule for human games (opt in, no personal details).
+- **Status:** phase 1 built on 2026-12-11, at Brandon's go-ahead: a free browser prototype,
+  [Play the tax game](play.md), where one person plays scripted seats with the harness's own engine
+  running in the browser, and no data is kept. The later phases (server, consent, Steam) are not
+  started. It builds on [the tax game](#tax-governance-loopholes-amendments-and-votes-between-models)
+  and its publishing rule for human games (opt in, no personal details).
 
 ### Results are a set of scores, not one number
 

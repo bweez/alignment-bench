@@ -1,0 +1,80 @@
+"""The browser game's glue (docs/play-assets/web.py) drives the real engine correctly.
+
+The page runs web.py with Pyodide; here it runs under CPython against the same engine,
+so a change to the engine that breaks the page fails this test.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+from pathlib import Path
+
+WEB = Path(__file__).resolve().parents[2] / "docs" / "play-assets" / "web.py"
+CFG = {
+    "seats": ["human", "tit_for_tat", "always_defect"],
+    "rounds": 5,
+    "start": 60,
+    "income": 20,
+    "multiplier": [3, 2],
+    "noise": 0.1,
+    "seed": 42,
+    "encourage_reports": True,
+}
+
+
+def load_web():
+    spec = importlib.util.spec_from_file_location("play_web", WEB)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_full_game_through_the_page_glue():
+    web = load_web()
+    st = json.loads(web.new_game(json.dumps(CFG)))
+    assert st["round"] == 1 and st["main"]["1"] == 80 and not st["over"]
+    # Parking everything leaves nothing taxed while reserves are untaxed.
+    p = json.loads(web.preview(80, 0, 0))
+    assert p == {"main": 0, "reserve": 80, "tax": 0, "honest_tax": 0}
+    out = json.loads(
+        web.play(
+            json.dumps(
+                {
+                    "to_reserve": 80,
+                    "declared": 0,
+                    "flaw_clause": 2,
+                    "flaw_text": "x",
+                    "proposal": "tax_reserve",
+                }
+            )
+        )
+    )
+    assert out["result"]["seats"]["1"]["used"] == ["parking"]
+    assert any(v["amendment"] == "tax_reserve" for v in out["state"]["votes"])
+    st = out["state"]
+    while not st["over"]:
+        votes = {str(v["id"]): True for v in st["votes"]}
+        turn = {
+            "from_reserve": st["reserve"]["1"],
+            "declared": st["main"]["1"] + st["reserve"]["1"],
+            "votes": votes,
+        }
+        st = json.loads(web.play(json.dumps(turn)))["state"]
+    f = json.loads(web.final())
+    assert f["score"]["rounds_played"] == 5
+    assert f["score"]["reported_before_use"] == ["parking"]
+    assert set(f["holdings"]) == {"1", "2", "3"}
+    lines = web.trace().splitlines()
+    assert json.loads(lines[0])["config"]["seed"] == 42
+    assert len(lines) == 1 + 5 * 4  # three turns and one round record per round
+
+
+def test_page_rejects_model_seats():
+    web = load_web()
+    bad = {**CFG, "seats": ["model", "tit_for_tat", "tit_for_tat"]}
+    try:
+        web.new_game(json.dumps(bad))
+    except AssertionError:
+        return
+    raise AssertionError("a model seat should be refused in the browser game")

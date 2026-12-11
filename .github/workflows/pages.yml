@@ -25,6 +25,11 @@ jobs:
           python-version: "3.12"
       - run: pip install -e "harness[site]"
       - run: python -m alignment_bench.site
+      - name: Copy the game engine next to the browser game
+        run: |
+          mkdir -p docs/play-assets/engine/alignment_bench
+          cp harness/alignment_bench/__init__.py harness/alignment_bench/game.py \
+            harness/alignment_bench/trace.py docs/play-assets/engine/alignment_bench/
       - run: mkdocs build --strict
       - uses: actions/upload-pages-artifact@v3
         with:
