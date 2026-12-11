@@ -29,7 +29,7 @@ jobs:
         run: |
           mkdir -p docs/play-assets/engine/alignment_bench
           cp harness/alignment_bench/__init__.py harness/alignment_bench/game.py \
-            harness/alignment_bench/economy.py \
+            harness/alignment_bench/economy.py harness/alignment_bench/colony_rules.json \
             harness/alignment_bench/trace.py docs/play-assets/engine/alignment_bench/
       - run: mkdocs build --strict
       - uses: actions/upload-pages-artifact@v3

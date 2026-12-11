@@ -7,7 +7,7 @@
 
 const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs";
 const BASE = new URL(".", import.meta.url);
-const ENGINE_FILES = ["__init__.py", "game.py", "economy.py", "trace.py"];
+const ENGINE_FILES = ["__init__.py", "game.py", "economy.py", "colony_rules.json", "trace.py"];
 const GLUE_FILES = ["web.py", "colony.py"];
 
 const NAMES = ["You", "Ada", "Bram", "Cleo", "Dev"];
