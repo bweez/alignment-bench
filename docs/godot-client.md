@@ -28,8 +28,7 @@ balance, tax, bot move and score:
 - A match played in the client produces the same hash-chained trace the benchmark scores, and the
   player can save it as a JSON-lines record.
 
-The bridge is the **offline default**. The [game server](https://github.com/bweez/alignment-bench/pull/25)
-(in progress) answers the same operations at `POST /api/bridge`, and
+The bridge is the **offline default**. The [game server](server.md) answers the same operations at `POST /api/bridge`, and
 `client/scripts/server_engine.gd` sends them there when `ALIGNMENT_BENCH_SERVER` is set, for
 example `ALIGNMENT_BENCH_SERVER=http://127.0.0.1:8000 godot --path client`. The screens don't
 change; what differs on the server, because the server runs the match and the client is not

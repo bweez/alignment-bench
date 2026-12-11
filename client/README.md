@@ -15,7 +15,7 @@ The client starts the harness's rules engine (`python3 -m alignment_bench.bridge
 `ALIGNMENT_BENCH_PYTHON` to use another Python, and `ALIGNMENT_BENCH_HARNESS` if the harness
 folder is somewhere else.
 
-To play on the game server ([PR #25](https://github.com/bweez/alignment-bench/pull/25)) instead, start it (`alignment-bench serve`) and
+To play on the [game server](../docs/server.md) instead, start it (`alignment-bench serve`) and
 set `ALIGNMENT_BENCH_SERVER`, for example `ALIGNMENT_BENCH_SERVER=http://127.0.0.1:8000 godot --path client`.
 
 **Test it headless** (what CI runs, in `.github/workflows/godot.yml`):
