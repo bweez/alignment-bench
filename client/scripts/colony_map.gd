@@ -176,7 +176,7 @@ func play_round(r: Dictionary, before: Dictionary, growth: float) -> void:
 			var grown := int(seats[seat]["reserve"]) - int(before.get(seat, 0))
 			for k in range(_coins_for(grown)):
 				var coin := _coin(door(seat) + Vector2(k * 5 - 8, -6), hid_coins)
-				var hole_at := _buildings[seat].position + Vector2(38, 58)
+				var hole_at: Vector2 = (_buildings[seat] as Control).position + Vector2(38, 58)
 				tw.tween_property(coin, "modulate:a", 1.0, 0.05).set_delay(k * 0.06)
 				tw.tween_property(coin, "position", hole_at - Vector2(8, 8), 0.35).set_delay(k * 0.06 + 0.05)
 				tw.tween_property(coin, "scale", Vector2(0.4, 0.4), 0.35).set_delay(k * 0.06 + 0.05)
