@@ -12,6 +12,21 @@ Sources named here are listed, with license notes, on [References](references.md
 
 ## 2026-12-11
 
+### Pixel art for the Godot client
+
+- **What it is:** a 16-colour palette and 15 sprites of 16 by 16 pixels (money, the reserve, the
+  pot, the tax form, a flaw flag, the audit magnifier, a person, a bot, an AI model, a hidden seat,
+  honest and loophole badges, and compute, tokens and power for the build tree), with round
+  feedback: income and tax float up, the reserve flashes when a loophole is used.
+- **Why:** Brandon asked for "graphics and pixel art. Something simple we can build on to make it
+  more fun and engaging."
+- **Choice:** the art is drawn in the repo as letter grids by a script, not taken from an asset
+  pack, so there's no license question for Steam, every change is a readable diff, and the style
+  stays in one palette. Swapping in an artist's PNGs later only means keeping the names.
+- **Status:** in progress. See [Godot client: Pixel art](godot-client.md#pixel-art).
+- **Next:** sprites for build tree upgrades once the resources loop reaches the client; animated
+  seats (a bot "thinking" while the server waits on a model); sound.
+
 ### Testing the Godot client the way a player plays it
 
 - **What it is:** unit tests and end-to-end tests for the Godot client with GUT. The end-to-end

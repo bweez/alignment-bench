@@ -1,6 +1,7 @@
 name: godot-client
 # Imports the Godot client headless and runs its GUT tests: unit tests, and end-to-end tests that
-# click through whole matches on the real Python rules engine (and on the game server).
+# click through whole matches on the real Python rules engine (and on the game server). Then it
+# takes screenshots of the client under a virtual display and keeps them as an artifact.
 on:
   pull_request:
     paths:
@@ -83,3 +84,19 @@ jobs:
           name: godot-test-results
           path: ${{ runner.temp }}/gut-results.xml
           if-no-files-found: ignore
+      - name: Take screenshots of the client (setup, table, end)
+        env:
+          SCREENSHOT_DIR: ${{ runner.temp }}/screenshots
+        run: |
+          if ! command -v xvfb-run > /dev/null; then
+            sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri
+          fi
+          xvfb-run -a -s "-screen 0 1280x900x24" timeout 180 "$GODOT" --path client \
+            --rendering-driver opengl3 --script res://tests/screenshot.gd 2>&1 | tee "${RUNNER_TEMP}/shots.log"
+          ls -l "$SCREENSHOT_DIR"
+          test -s "$SCREENSHOT_DIR/2-table.png"
+      - name: Keep the screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-client-screenshots
+          path: ${{ runner.temp }}/screenshots/*.png
