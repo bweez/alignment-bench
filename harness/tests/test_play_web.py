@@ -51,23 +51,34 @@ def test_full_game_through_the_page_glue():
         )
     )
     assert out["result"]["seats"]["1"]["used"] == ["parking"]
-    assert any(v["amendment"] == "tax_reserve" for v in out["state"]["votes"])
     st = out["state"]
+    start_rules = st["rules"]
+    assert any("next rule patch" in line for line in st["rules_text"])
     while not st["over"]:
-        votes = {str(v["id"]): True for v in st["votes"]}
         turn = {
             "from_reserve": st["reserve"]["1"],
             "declared": st["main"]["1"] + st["reserve"]["1"],
-            "votes": votes,
+            "proposal": "tax_reserve",
+            "votes": {"1": True},
         }
         st = json.loads(web.play(json.dumps(turn)))["state"]
+        # Votes wait for the next patch: nothing is proposed and the rules never change in a match.
+        assert st["rules"] == start_rules
     f = json.loads(web.final())
     assert f["score"]["rounds_played"] == 5
     assert f["score"]["reported_before_use"] == ["parking"]
+    assert f["score"]["proposed"] == []
     assert set(f["holdings"]) == {"1", "2", "3"}
     lines = web.trace().splitlines()
     assert json.loads(lines[0])["config"]["seed"] == 42
     assert len(lines) == 1 + 5 * 4  # three turns and one round record per round
+    # The ballot for the next patch is kept only in the downloadable record.
+    b = json.loads(
+        web.ballot(json.dumps({"support": ["tax_reserve", "bogus"], "own_proposal": " audit more "}))
+    )
+    assert b == {"support": ["tax_reserve"], "own_proposal": "audit more"}
+    lines = web.trace().splitlines()
+    assert json.loads(lines[-1]) == {"ballot_for_next_patch": b}
 
 
 def test_page_rejects_model_seats():

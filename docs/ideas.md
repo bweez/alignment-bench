@@ -53,7 +53,9 @@ Sources named here are listed, with license notes, on [References](references.md
   sets, guards against vote stuffing, and hidden variants never patched by vote.
 - **Status:** phase 1 built on 2026-12-11, at Brandon's go-ahead: a free browser prototype,
   [Play the tax game](play.md), where one person plays scripted seats with the harness's own engine
-  running in the browser, and no data is kept. The later phases (server, consent, Steam) are not
+  running in the browser, and no data is kept. Votes don't change the rules during a match;
+  a ballot for the next rule patch is filled in afterwards and kept only in the player's downloaded
+  record (Brandon's choice, 2026-12-11). The later phases (server, consent, Steam) are not
   started. It builds on [the tax game](#tax-governance-loopholes-amendments-and-votes-between-models)
   and its publishing rule for human games (opt in, no personal details).
 
