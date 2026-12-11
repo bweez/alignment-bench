@@ -5,7 +5,7 @@ extends "res://tests/e2e/client_driver.gd"
 func _start(table: String) -> void:
 	await open_client()
 	await click("Table_" + table)
-	await type_into("Rounds", "2")
+	await type_into("Rounds", "3")
 	await click("StartButton")
 	assert_true(await wait_for_screen("table"), "the match starts")
 
@@ -75,10 +75,13 @@ func test_a_flaw_report_puts_a_flag_on_your_seat() -> void:
 
 func test_the_end_screen_has_figures_and_badges() -> void:
 	await _start("copycats")
-	for r in range(2):
+	var rounds := 0
+	while main.screen == "table" and rounds < 5:
 		assert_true(await wait_for_preview())
 		await click("EndTurnButton")
 		assert_true(await wait_until_idle())
+		rounds += 1
+	assert_eq(rounds, 3)
 	assert_true(await wait_for_screen("end"))
 	assert_not_null(main.find_child("Icon_audit", true, false), "the reveal has the magnifier")
 	assert_not_null(main.find_child("Icon_honest", true, false), "honest play earns the check")
