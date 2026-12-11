@@ -52,3 +52,22 @@ def test_comments_strings_and_names_ignored(tmp_path):
 def test_axiom_needs_a_mark(tmp_path):
     assert len(lean(tmp_path, "axiom choice' : True\n")) == 1
     assert lean(tmp_path, "-- allow-axiom: classical choice, stated in METHODOLOGY\naxiom c : True\n") == []
+
+
+check_refs = load("check_references")
+
+
+def test_references_cover_scenario_citations(tmp_path):
+    (tmp_path / "a.json").write_text(
+        '{"based_on": ["Someone 2026, arXiv:2605.06490 (design)", "a blog post"]}'
+    )
+    (tmp_path / "b.json").write_text('{"based_on": "https://arxiv.org/abs/2610.07967"}')
+    (tmp_path / "c.json").write_text('{"id": "no-sources"}')
+    assert check_refs.cited([tmp_path]) == {"2605.06490": ["a.json"], "2610.07967": ["b.json"]}
+    page = "[Instrumental Choices](https://arxiv.org/abs/2605.06490)"
+    assert check_refs.missing(page, [tmp_path]) == {"2610.07967": ["b.json"]}
+    assert check_refs.missing(page + " arXiv:2610.07967", [tmp_path]) == {}
+
+
+def test_references_page_covers_public_scenarios():
+    assert check_refs.main([]) == 0
