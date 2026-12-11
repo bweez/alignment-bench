@@ -20,8 +20,9 @@
 .tg-form fieldset { border: 1px solid var(--md-default-fg-color--lightest); border-radius: 0.3em; }
 .tg-check { display: flex !important; gap: 0.5em; align-items: baseline; }
 .tg-preview { margin: 0; }
-.tg-table { border-collapse: collapse; }
-.tg-table th, .tg-table td { padding: 0.3em 0.8em; border-bottom: 1px solid var(--md-default-fg-color--lightest);
+/* Keep wide registers inside the page column; scroll sideways if they still don't fit. */
+.tg-table { border-collapse: collapse; display: block; max-width: 100%; overflow-x: auto; }
+.tg-table th, .tg-table td { padding: 0.3em 0.6em; border-bottom: 1px solid var(--md-default-fg-color--lightest);
   text-align: left; vertical-align: top; }
 .tg-actions { display: flex; flex-wrap: wrap; gap: 0.6em; margin-top: 1em; }
 .tg-row { display: flex; flex-wrap: wrap; gap: 0.5em; align-items: end; }
