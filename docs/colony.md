@@ -6,6 +6,9 @@ Brandon asked to break the plan into tasks and start working them. You can
 [play it in the browser](play.md) against scripted colonists. It is a separate table: the
 [classic tax table](design.md) and its benchmark scores don't change.
 
+A redesign around an incremental [build tree](steam-plan.md#build-tree-proposal) is proposed, not
+built; this page describes the version that plays today.
+
 - **Engine:** `harness/alignment_bench/economy.py`, tested by `harness/tests/test_economy.py`.
 - **Rules in Lean:** `lean/Game/Economy.lean`, with the proofs listed [below](#what-the-lean-rules-prove).
 - **Browser glue:** `docs/play-assets/colony.py` and `colony.js`, tested by
