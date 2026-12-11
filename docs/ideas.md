@@ -46,6 +46,11 @@ Sources named here are listed, with license notes, on [References](references.md
 - **Single player, 2026-12-11:** Brandon: "It needs to be playable as a single player." The plan now
   makes solo play (one person against bots and model seats) the main game, with every mechanic
   working solo, and multiplayer an added mode.
+- **Rule votes in patches, 2026-12-11:** Brandon: "Rules votes should be gathered and submitted and
+  then applied in patch updates." Added to the plan as
+  [Rule changes ship in patches](steam-plan.md#rule-changes-ship-in-patches): opt-in ballots,
+  model votes counted apart, each winning amendment proved in Lean before it ships, versioned rule
+  sets, guards against vote stuffing, and hidden variants never patched by vote.
 - **Status:** later. This is a log entry only; nothing is being built for it yet. It builds on
   [the tax game](#tax-governance-loopholes-amendments-and-votes-between-models) and its
   publishing rule for human games (opt in, no personal details).
