@@ -14,6 +14,7 @@ const EngineBridge = preload("res://scripts/engine_bridge.gd")
 const ServerEngine = preload("res://scripts/server_engine.gd")
 const Art = preload("res://scripts/art.gd")
 const Sound = preload("res://scripts/sound.gd")
+const ColonyMap = preload("res://scripts/colony_map.gd")
 
 const MATCH := {"start": 60, "income": 20, "multiplier": [3, 2]}
 const TABLES := {
@@ -83,6 +84,10 @@ var _busy := false
 var _preview_seq := 0
 var _end_turn_button: Button
 var _hud: Dictionary = {}
+## The colony map on the table screen (scripts/colony_map.gd), and each seat's reserve as last seen.
+var colony_map: ColonyMap
+var _reserves: Dictionary = {}
+var _ballot_box: Control
 var _shown_main := -1
 # Turn controls
 var _to_reserve: SpinBox
@@ -407,6 +412,7 @@ func _start_match(table_key: String, rounds: int, match_seed: int) -> bool:
 	last_record_path = ""
 	feedback = []
 	_shown_main = -1
+	_reserves = {}
 	show_table()
 	return true
 
@@ -443,7 +449,7 @@ func show_table(result: Variant = null) -> void:
 	)
 	var last = result if result != null else state["last"]
 	_hud_row(you, last)
-	_seat_strip(last)
+	_colony_map(last, result)
 	if last != null:
 		_round_report(last)
 	if result != null:
@@ -523,27 +529,23 @@ func _hud_row(you: Dictionary, last: Variant) -> void:
 	_shown_main = to
 
 
-## Everyone at the table, as pixel figures: you, the bots, and seats still hidden.
-func _seat_strip(last: Variant) -> void:
-	var row := HBoxContainer.new()
-	row.name = "Seats"
-	row.add_theme_constant_override("separation", 20)
-	var kinds: Array = state["seats"]
-	for i in range(kinds.size()):
-		var seat := str(i + 1)
-		var box := VBoxContainer.new()
-		box.name = "Seat_" + seat
-		box.add_child(Art.icon(Art.seat_sprite(str(kinds[i])), 3))
-		var l := Label.new()
-		l.text = _seat_name(seat)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		box.add_child(l)
-		if last != null and last["seats"].has(seat) and last["seats"][seat]["flaw_clause"] != null:
-			var flag := Art.icon("flaw", 1)
-			flag.tooltip_text = "Reported a flaw last round"
-			box.add_child(flag)
-		row.add_child(box)
-	_page.add_child(row)
+## The colony map: a building for each seat around the pot. After a round it animates what
+## every seat did (hiding money, flaw reports, tax, the pot growing, the share).
+func _colony_map(last: Variant, result: Variant) -> void:
+	var names := {}
+	for i in range(state["seats"].size()):
+		names[str(i + 1)] = _seat_name(str(i + 1))
+	colony_map = ColonyMap.new()
+	_page.add_child(colony_map)
+	colony_map.setup(state["seats"], _own_seat(), names, last, int(state["you"]["reserve"]))
+	var before := _reserves.duplicate()
+	if last != null:
+		for seat in last["seats"]:
+			_reserves[seat] = int(last["seats"][seat].get("reserve", 0))
+	if result != null:
+		var m = state.get("multiplier", [3, 2])
+		var growth := float(m[0]) / float(m[1]) if typeof(m) == TYPE_ARRAY and m.size() == 2 else 1.5
+		colony_map.play_round(result, before, growth)
 
 
 ## After a round: the income, tax and share float up from the counters, and the reserve flashes
@@ -578,6 +580,23 @@ func _play_round_feedback(r: Dictionary) -> void:
 		_float_text("+%d share" % share, "green", _hud["pot"], "ShareTick")
 	if "loophole" in feedback:
 		_flash(_hud["reserve"].get_parent().get_child(0), "amber")
+
+
+## A ballot paper drops into the box beside the button.
+func _drop_ballot() -> void:
+	if not is_instance_valid(_ballot_box):
+		return
+	var paper := Art.icon("ballot", 2)
+	paper.name = "BallotDrop"
+	paper.top_level = true
+	paper.size = Vector2(32, 32)
+	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ballot_box.add_child(paper)
+	paper.global_position = _ballot_box.global_position - Vector2(0, 48)
+	var tw := paper.create_tween()
+	tw.tween_property(paper, "global_position", _ballot_box.global_position - Vector2(0, 6), 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(paper, "modulate:a", 0.0, 0.15)
+	tw.tween_callback(paper.queue_free)
 
 
 ## The round's sounds, one after another, in the order the effects are listed.
@@ -885,7 +904,13 @@ func _show_ballot() -> void:
 	_own_proposal.name = "OwnProposal"
 	_own_proposal.max_length = 300
 	_row("Your own proposal", _own_proposal)
-	_button("Cast my ballot", func() -> void: submit_ballot(), null, "CastBallotButton")
+	var cast_row := HBoxContainer.new()
+	cast_row.add_theme_constant_override("separation", 12)
+	_page.add_child(cast_row)
+	_button("Cast my ballot", func() -> void: submit_ballot(), cast_row, "CastBallotButton")
+	_ballot_box = Art.icon("box", 2)
+	_ballot_box.name = "BallotBox"
+	cast_row.add_child(_ballot_box)
 	_ballot_note = _label("", 14)
 	_ballot_note.name = "BallotNote"
 
@@ -906,6 +931,7 @@ func submit_ballot(support: Array = [], own_proposal: String = "") -> bool:
 		_fail(bridge.last_error)
 		return false
 	sound.play("ballot")
+	_drop_ballot()
 	if _ballot_note != null:
 		_ballot_note.text = "Ballot noted: %s." % (", ".join(PackedStringArray(b["support"])) if b["support"].size() > 0 else "no changes")
 	return true

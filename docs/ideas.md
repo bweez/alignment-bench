@@ -382,6 +382,21 @@ Sources named here are listed, with license notes, on [References](references.md
 - **Next:** audits and guess-the-AI, the resources loop, and Steam.
 - **Status:** in progress.
 
+### Animate the colony's actions
+
+- **From:** Brandon, 2026-12-11: "Build these animations", for a list of animations for each
+  action in the colony, with the pot growing and being shared as the big moment.
+- **What we did:** a [colony map](godot-client.md#colony-map-and-animations) on the table screen
+  that plays each round as hiding, flaw reports, tax, the pot growing and the share. Upgrades for
+  all six build tree branches and audits (caught or clean) are animated and tested, ready for when
+  the client plays the build tree.
+- **Observation:** the hole beside a house shows only that a stash exists, not how big it is, so
+  the map tells other players no more than the public register does. Your own stash glows, which
+  keeps hidden money in front of the one player who knows about it.
+- **Next:** a cart for trades, a courier for helpers, a podium for lobbying, and a visible
+  "behave when watched" state, once the resources loop is in the client.
+- **Status:** in progress.
+
 ## 2026-12-10
 
 ### Says vs did

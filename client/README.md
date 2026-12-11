@@ -34,7 +34,8 @@ of the three screens (needs a display): `godot --path client --script res://test
 `python3 client/art/make_art.py` after editing them. The screens look sprites up by name through
 `scripts/art.gd`. **The sound** is chiptune made by `audio/make_audio.py` (run it after changing a
 sound or the tune); the screens play sounds by name through `scripts/sound.gd`, and the speaker in
-the top right mutes them. See
+the top right mutes them. **The colony map** (`scripts/colony_map.gd`) animates each round, and has
+upgrade and audit animations ready for the build tree. See
 [the docs page](../docs/godot-client.md#testing) for what each test covers.
 
 With the local bridge nothing is sent anywhere, and nothing is kept unless the player saves a match record, which goes

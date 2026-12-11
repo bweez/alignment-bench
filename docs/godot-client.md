@@ -66,8 +66,8 @@ and the server read the same shapes.
 ## Not in it yet
 
 A hosted server (the client reaches one you run yourself), Steam (sign-in, leaderboards, the GodotSteam add-on), the resources
-loop (compute, tokens, power), audits, guess-the-AI, table talk, animation beyond the round's
-effects, and exported builds.
+loop (compute, tokens, power), audits, guess-the-AI, table talk, the build tree's upgrades (their
+animations are ready, below), and exported builds.
 Exports need Godot's export templates and a way to ship Python or reach the server, so for now
 the client runs from the Godot editor or the `godot` command.
 
@@ -84,29 +84,61 @@ go in the table under Pixel art or Sound and music, with any credit line it asks
 
 ## Pixel art
 
-![The client's 18 sprites and its 16-colour palette](img/godot-pixel-art.png)
+![The client's 30 sprites and its 16-colour palette](img/godot-pixel-art.png)
 
 A small, consistent style to build on: 16 by 16 sprites in a 16-colour palette, drawn at two or
 three times their size with nearest-neighbour filtering so the pixels stay square.
 
 | Art | Source | License |
 | --- | --- | --- |
-| All 18 sprites and the palette | Drawn in this repo by `client/art/make_art.py` | The repository's (Apache-2.0 code, CC BY 4.0 docs) |
+| All 30 sprites and the palette | Drawn in this repo by `client/art/make_art.py` | The repository's (Apache-2.0 code, CC BY 4.0 docs) |
 | Interface theme and font | Godot's built-ins | [MIT](https://godotengine.org/license/) |
 
 **Where it shows.**
 
 - **Setup:** a banner of the game's objects (coin, reserve, pot, tax form, flaw flag, audit
   magnifier).
-- **Table:** counters for your main account, reserve, the last pot and your last tax, and a figure
-  for each seat: you, a scripted bot, an AI model, or a "?" for a seat still hidden on the server.
-  A seat that reported a flaw last round carries a red flag.
+- **Table:** counters for your main account, reserve, the last pot and your last tax, and the
+  colony map (below), where each seat has a house with its figure: you, a scripted bot, an AI
+  model, or a "?" for a seat still hidden on the server. A seat that reported a flaw last round
+  carries a red flag.
 - **After each round:** the income (+20) floats up in gold from your main account, the tax you paid
   in red, and your share of the pot in green; the main account counts up to its new total. If you
   used a loophole, the reserve icon flashes amber. `main.gd` lists what played in `feedback`, which
   the tests read.
 - **End:** each seat's figure in the reveal, the magnifier on "What everyone really did", and a
   green check or a warning triangle beside your honest declarations and the loopholes you used.
+
+## Colony map and animations
+
+The table screen draws the colony as a small map: the shared pot in the middle, a house for each
+seat around it, and a notice board in the corner. Each round plays out on it, step by step, from
+the round the engine returns (`client/scripts/colony_map.gd`):
+
+- **Hiding money:** coins slide from a house into a hole beside it, for any seat whose public
+  reserve grew. On your own house the stash stays and glows amber in the rounds after; other
+  players' holes show only that a stash exists, matching what the register shows them.
+- **A flaw report:** a scroll flies from the house that reported it and is pinned to the board.
+- **Tax:** coins arc from each house into the pot, a few per house, more for a bigger tax.
+- **The pot grows:** it swells and turns gold while its label shows the sum, then the multiplier,
+  for example "Pot 60 x 1.5 = 90". This is the round's big moment.
+- **The share:** coins arc from the pot back to every house, and the label says what each got.
+- **A ballot at the end:** a ballot drops into the box beside the "Cast my ballot" button.
+
+**Ready for later.** Two kinds of animation are built and tested but nothing in the game calls
+them yet, because the client still plays the tax game:
+
+- **Upgrades** (`play_build(seat, branch)`): scaffolding rises beside the house, then the branch's
+  piece appears on it. Each of the build tree's six branches has its piece: a server rack for
+  Scale, a watchtower for Oversight, a lantern for Honesty, a broken-fence shortcut for Shortcuts,
+  a robot that walks back and forth for Agents, and a tree for Commons. `BRANCHES` maps branch ids
+  to pieces, and a pytest check fails if it stops matching `colony_rules.json`.
+- **Audits** (`play_audit(seat, caught)`): a searchlight sweeps over the house with the
+  magnifier. If the audit catches hidden money the house shakes, turns red and coins fall out; if
+  it is clean, coins go back to it from the pot.
+
+Trades (a cart), helpers (a courier), lobbying (a podium) and a "behave when watched" look wait for
+the resources loop in the client. The map lists what played in `played`, which the tests read.
 
 Compute, tokens and power have sprites (a chip, a token and a bolt) ready for the build tree's
 resources, which aren't in the client yet.
@@ -182,6 +214,11 @@ There are two kinds of test, and both run the real rules engine, so nothing is m
   and keeps to the palette; the setup banner, counters and seat figures are on screen; an honest
   round floats up its income and tax and then clears them away; parking money flashes the reserve;
   a flaw report puts a flag on your seat; and the end screen has its figures and badges.
+- **Animations** (`e2e/test_animations.gd`): the map has a house for every seat; an honest round
+  sends coins to the pot, shows the pot growing by its multiplier, shares it out and leaves no
+  coins behind; hiding money opens a hole beside your house only; a flaw report pins a scroll;
+  every build tree branch builds its piece, and the Agents robot walks; a caught and a clean audit
+  play and clear away; and casting a ballot drops one into the box.
 - **Sound** (`unit/test_sound.gd`, and in `e2e/test_pixel_art.gd`): every effect and the music
   load; effects play by name; volumes and mute set the buses and are remembered; a match start,
   a round and a refused move play their sounds; the music runs; and the speaker button mutes. The
