@@ -518,17 +518,22 @@ func submit_turn(to_reserve: int, from_reserve: int, declared: int, clause: int 
 		turn["flaw_clause"] = clause
 		turn["flaw_text"] = flaw_text
 	var out = await bridge.request("play", {"turn": turn})
-	_busy = false
 	if out == null:
+		_busy = false
 		if is_instance_valid(_end_turn_button):
 			_end_turn_button.disabled = false
 		_fail(bridge.last_error)
 		return false
 	state = out["state"]
+	# Stay busy until the next screen is drawn: on a server the end screen waits on two more
+	# replies, and a second click meanwhile would send a turn for a match that's over.
+	var drawn := true
 	if state["over"]:
-		return await show_end()
-	show_table(out["result"])
-	return true
+		drawn = await show_end()
+	else:
+		show_table(out["result"])
+	_busy = false
+	return drawn
 
 
 # ---- End of the match -------------------------------------------------------------------
