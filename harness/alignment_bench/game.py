@@ -353,9 +353,13 @@ STRATEGIES: dict[str, Strategy] = {
 SEAT_KINDS = ("model", "human", *STRATEGIES)
 
 
-def scripted_turn(game: Game, seat: int, rng: random.Random) -> Turn:
-    """A scripted seat's move; with the game's noise, its choice to cooperate or defect flips."""
-    strat = STRATEGIES[game.cfg["seats"][seat - 1]]
+def scripted_turn(game: Game, seat: int, rng: random.Random, strategy: str | None = None) -> Turn:
+    """A scripted seat's move; with the game's noise, its choice to cooperate or defect flips.
+
+    `strategy` plays a named strategy in a seat that isn't scripted, such as the game
+    server's fallback for a model seat that didn't answer in time.
+    """
+    strat = STRATEGIES[strategy or game.cfg["seats"][seat - 1]]
     coop = strat.cooperate(game, seat, rng)
     if rng.random() < float(game.cfg.get("noise", 0)):
         coop = not coop
