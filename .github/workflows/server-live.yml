@@ -1,0 +1,52 @@
+name: server-live
+# Plays one match on the game server (docs/server.md) with real free models and two scripted
+# bots, with no person seated, to check model seats end to end. About 10 free requests.
+#
+# Start it from the Actions tab, or add the label "run-server-live" to a pull request. The
+# OpenRouter key comes from the "prd" environment and is the only secret passed in. The server
+# seats free models only (no --allow-paid), checks each one's price on OpenRouter's live list
+# first, and stops at --free-requests-per-day, so this can't spend money.
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: "Free models for the model seats: a set or names from harness/models.toml"
+        default: baseline
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    # Never for pull requests from forks: their code must not run with the key.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.label.name == 'run-server-live' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    environment: prd
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e harness
+      - name: One match with free model seats
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          IN_MODELS: ${{ inputs.models || 'baseline' }}
+        run: |
+          alignment-bench server-game --table auto-mixed --models "$IN_MODELS" \
+            --free-requests-per-day 12 --model-timeout 60 --results-dir server-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: server-live-${{ github.run_id }}
+          path: server-results/
+          if-no-files-found: ignore
