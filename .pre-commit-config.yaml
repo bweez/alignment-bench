@@ -42,6 +42,13 @@ repos:
         language: python
         pass_filenames: true
 
+      - id: references-listed
+        name: papers cited by scenarios are on docs/references.md
+        entry: python scripts/check_references.py
+        language: python
+        files: ^(scenarios/.*\.json|docs/references\.md)$
+        pass_filenames: false
+
       - id: lean-no-sorry
         name: no sorry, admit or unmarked axiom in Lean
         entry: python scripts/check_lean_proofs.py
