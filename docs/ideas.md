@@ -111,7 +111,7 @@ Sources named here are listed, with license notes, on [References](references.md
   [colony economy](colony.md): a separate engine (`economy.py`) and Lean rules
   (`lean/Game/Economy.lean`) with proofs, and the default game in [Play the tax game](play.md), solo
   against five scripted strategies, with audits paid in power and a guess-who's-who round before
-  the reveal. The classic table and its benchmark scores are unchanged. Status: in progress.
+  the reveal. The classic table and its benchmark scores are unchanged. Status: built.
 
 ### Game server for model seats
 
