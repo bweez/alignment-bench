@@ -373,6 +373,10 @@ with players. Players' machines carry the drawing; the server only runs rules an
 
 ## Data and consent
 
+Drafts of the consent screens, the privacy policy and the ethics review application, written to
+these decisions, are on the [Drafts](drafts/index.md) pages. They are not in force, and a lawyer
+should read the policy and the consent text before either is used.
+
 ### What we collect, and why
 
 | Data | Why | Published? |

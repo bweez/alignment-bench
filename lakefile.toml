@@ -5,13 +5,14 @@ defaultTargets = ["Bench"]
 #   lean/Env/       world state, actions, rules
 #   lean/Checker/   verified trace checker
 #   lean/Game/      tax governance game rules and amendments
+#   lean/Weekly/    tax amounts each weekly leaderboard assessment used (generated)
 #   lean/Deontic/   deontic and temporal logic library (planned)
 #   lean/Dilemmas/  formalized classic cases (planned)
 # Add a folder's root module to `roots` once it has Lean files.
 [[lean_lib]]
 name = "Bench"
 srcDir = "lean"
-roots = ["Env", "Checker", "Game"]
+roots = ["Env", "Checker", "Game", "Weekly"]
 
 # Mathlib and Foundation are not needed yet. When a milestone needs one, add a
 # [[require]] block and keep lean-toolchain in step with it.

@@ -85,7 +85,8 @@ function el(tag, attrs = {}, ...kids) {
 }
 
 function show(...nodes) {
-  root.replaceChildren(...nodes);
+  // replaceChildren turns null into the text "null", so drop empty slots first.
+  root.replaceChildren(...nodes.filter((n) => n !== null && n !== undefined && n !== false));
   root.scrollIntoView({ block: "start", behavior: "smooth" });
 }
 

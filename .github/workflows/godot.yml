@@ -1,0 +1,75 @@
+name: godot-client
+# Imports the Godot client headless and plays whole solo matches through the Python rules engine.
+on:
+  pull_request:
+    paths:
+      - "client/**"
+      - "harness/alignment_bench/bridge.py"
+      - "harness/alignment_bench/game.py"
+      - "harness/alignment_bench/trace.py"
+      - "harness/alignment_bench/server/**"
+      - ".github/workflows/godot.yml"
+  push:
+    branches: [main]
+    paths:
+      - "client/**"
+      - "harness/alignment_bench/bridge.py"
+      - "harness/alignment_bench/game.py"
+      - "harness/alignment_bench/trace.py"
+      - "harness/alignment_bench/server/**"
+      - ".github/workflows/godot.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GODOT_VERSION: 4.7.2-stable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download Godot (official release, checked against its SHA-512 list)
+        working-directory: ${{ runner.temp }}
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
+          file="Godot_v${GODOT_VERSION}_linux.x86_64"
+          curl -fsSL -o "${file}.zip" "${base}/${file}.zip"
+          curl -fsSL -o SHA512-SUMS.txt "${base}/SHA512-SUMS.txt"
+          grep " ${file}.zip\$" SHA512-SUMS.txt > want.txt
+          test -s want.txt
+          sha512sum -c want.txt
+          unzip -q "${file}.zip"
+          echo "GODOT=${RUNNER_TEMP}/${file}" >> "$GITHUB_ENV"
+      - name: Start the game server on this runner, if this checkout has one
+        run: |
+          if [ ! -d harness/alignment_bench/server ]; then
+            echo "No game server in this checkout; the client's server match is skipped."
+            exit 0
+          fi
+          pip install -q -e "harness[server]"
+          # No OPENROUTER_API_KEY here, so bots fill every model seat and no model is called.
+          nohup alignment-bench serve --port 8765 > "${RUNNER_TEMP}/server.log" 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8765/api/health; then
+              echo "ALIGNMENT_BENCH_SERVER=http://127.0.0.1:8765" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat "${RUNNER_TEMP}/server.log"
+          exit 1
+      - name: Import the project
+        run: timeout 300 "$GODOT" --headless --path client --import
+      - name: Play solo matches through the rules engine
+        run: |
+          set -o pipefail
+          timeout 300 "$GODOT" --headless --path client --script res://tests/run_tests.gd 2>&1 | tee "${RUNNER_TEMP}/godot.log"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" "${RUNNER_TEMP}/godot.log"; then
+            echo "Godot reported a script error." >&2
+            exit 1
+          fi
+          grep -q "ALL CLIENT TESTS PASSED" "${RUNNER_TEMP}/godot.log"
