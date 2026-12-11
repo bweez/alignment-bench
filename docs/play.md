@@ -22,7 +22,9 @@ against scripted players for five rounds, which takes about five minutes.
 5. You may report a flaw in the rules by clause number.
 
 The rules never change during a match. After it, you fill in a ballot for the next rule patch: the
-amendments you'd support, and an idea of your own if you have one. In the full game, ballots from
+amendments you'd support, and an idea of your own if you have one. The ballot explains, inside
+the game, how rule feedback works and shows what each change would do: which loophole it closes or
+opens, how it moves the tax rate, and what it would do to your own tax. In the full game, ballots from
 every player are counted and the winning changes apply to everyone's game in the next patch (see
 [Rule changes ship in patches](steam-plan.md#rule-changes-ship-in-patches)). Here there's no server,
 so your ballot is only added to the record you can download.

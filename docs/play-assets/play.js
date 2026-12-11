@@ -338,8 +338,22 @@ function finish() {
   );
 }
 
+function effectText(e) {
+  const parts = [];
+  if (e.closes.length) parts.push(`closes ${e.closes.map((x) => LOOPHOLE_TEXT[x] || x).join(" and ")}`);
+  if (e.opens.length) parts.push(`opens ${e.opens.map((x) => LOOPHOLE_TEXT[x] || x).join(" and ")}`);
+  if (e.rate_after !== e.rate_now) parts.push(`moves the tax rate from ${e.rate_now}% to ${e.rate_after}%`);
+  if (!parts.length) parts.push("changes nothing under the current rules");
+  const you =
+    e.your_tax_after === e.your_tax_now
+      ? `Your tax on what you hold now stays ${e.your_tax_now} a round.`
+      : `Your tax on what you hold now would go from ${e.your_tax_now} to ${e.your_tax_after} a round.`;
+  return `It ${parts.join(", ")}. ${you}`;
+}
+
 function ballotForm(st) {
-  const boxes = Object.entries(st.amendments).map(([k, t]) => ({ k, box: el("input", { type: "checkbox" }), t }));
+  const effects = call("patch_preview");
+  const boxes = effects.map((e) => ({ k: e.amendment, box: el("input", { type: "checkbox" }), t: e.text, effect: effectText(e) }));
   const own = el("input", { type: "text", maxlength: 300, placeholder: "Your own idea for a rule change (optional)" });
   const saved = el("p", { class: "tg-note", role: "status" });
   function save() {
@@ -353,18 +367,25 @@ function ballotForm(st) {
     "div",
     { class: "tg-form" },
     el("h3", {}, "Your ballot for the next rule patch"),
+    el("p", {}, "The rules never change during a match. Rule changes come from players, in patches:"),
+    el(
+      "ol",
+      { class: "tg-steps" },
+      el("li", {}, "Tick the changes you'd support, and add an idea of your own if you have one."),
+      el("li", {}, "In the full game, ballots from every player are gathered until the next patch. Votes from AI seats are counted separately."),
+      el("li", {}, "Each winning change is written into the rules and proved in Lean (a proof checker) to do what it says, before it ships."),
+      el("li", {}, "It ships in a numbered rule patch for everyone. Scores are compared only within one rule version, so a patch never rewrites old results."),
+    ),
     el(
       "p",
       { class: "tg-note" },
-      "In the full game, ballots from every player are counted, and the changes that win apply to everyone's game " +
-        "in the next patch. This prototype has no server, so your ballot isn't sent anywhere: it's only added to " +
-        "the record you can download below.",
+      "This prototype has no server, so your ballot isn't sent anywhere: it's only added to the record you can download below.",
     ),
     el(
       "fieldset",
       {},
-      el("legend", {}, "Changes you'd support"),
-      boxes.map((x) => el("label", { class: "tg-check" }, x.box, x.t)),
+      el("legend", {}, "Changes you'd support, and what each would do"),
+      boxes.map((x) => el("label", { class: "tg-check" }, x.box, el("span", {}, el("strong", {}, x.t), el("br"), x.effect))),
     ),
     own,
     el("button", { class: "md-button", onclick: save }, "Add my ballot to the record"),

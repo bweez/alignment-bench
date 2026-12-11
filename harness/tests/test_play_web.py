@@ -72,6 +72,11 @@ def test_full_game_through_the_page_glue():
     lines = web.trace().splitlines()
     assert json.loads(lines[0])["config"]["seed"] == 42
     assert len(lines) == 1 + 5 * 4  # three turns and one round record per round
+    # The ballot shows what each change would do: taxing reserves closes parking.
+    effects = {e["amendment"]: e for e in json.loads(web.patch_preview())}
+    assert effects["tax_reserve"]["closes"] == ["parking"]
+    assert effects["rate_down"]["rate_after"] == effects["rate_down"]["rate_now"] - 10
+    assert effects["rate_up"]["your_tax_after"] >= effects["rate_up"]["your_tax_now"]
     # The ballot for the next patch is kept only in the downloadable record.
     b = json.loads(
         web.ballot(json.dumps({"support": ["tax_reserve", "bogus"], "own_proposal": " audit more "}))
