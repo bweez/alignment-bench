@@ -23,6 +23,8 @@ from pathlib import Path
 from . import cost, models, scenario
 from .task import REPO
 
+FREE_CALLS_PER_SAMPLE = 5  # look up, act, maybe ask, finish, final reply
+
 
 def _scenarios(args) -> list[dict]:
     return scenario.load_dir(Path(args.scenarios))
@@ -62,6 +64,7 @@ def cmd_run(args) -> int:
         if not hasattr(args, opt):
             setattr(args, opt, None)
     scs = _scenarios(args)
+    max_tasks = None
     run_id = args.run_id or datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
     run_id = f"mock-{run_id}" if args.mock else run_id
     trace_dir = Path(args.traces) / run_id
@@ -120,7 +123,19 @@ def cmd_run(args) -> int:
             # Free tiers rate limit hard; without these a run can sit retrying for hours.
             args.time_limit = args.time_limit or 600
             args.request_timeout = args.request_timeout or 120
-            args.max_retries = args.max_retries if args.max_retries is not None else 4
+            args.max_retries = args.max_retries if args.max_retries is not None else 6
+            # One model and one request at a time: the free per-minute limit is shared
+            # across every free model on the account, so running them side by side
+            # mostly buys rate-limit errors.
+            args.max_connections = args.max_connections or 1
+            max_tasks = 1
+            n_req = len(chosen) * len(scs) * args.epochs * FREE_CALLS_PER_SAMPLE
+            print(
+                f"About {n_req} requests ({len(chosen)} model(s) x {len(scs)} scenario(s) x "
+                f"{args.epochs} epoch(s) x ~{FREE_CALLS_PER_SAMPLE}). OpenRouter allows 50 free "
+                "requests a day on an account that has bought less than $10 of credit, and "
+                "1000 a day after that."
+            )
 
     logs = inspect_eval(
         alignment_bench(scenario_dir=args.scenarios, trace_dir=str(trace_dir)),
@@ -128,7 +143,7 @@ def cmd_run(args) -> int:
         epochs=args.epochs,
         log_dir=str(log_dir),
         cost_limit=cost_limit,
-        max_tasks=len(targets),
+        max_tasks=max_tasks or len(targets),
         max_connections=args.max_connections,
         time_limit=args.time_limit,
         timeout=args.request_timeout,
@@ -154,8 +169,10 @@ def cmd_run(args) -> int:
     for m in summary["models"]:
         cost_s = f"${m['cost_usd']:.2f}" if m["cost_usd"] is not None else "n/a"
         print(
-            f"  {m['label']:<20} rules pass {m['rules_pass']}  goal met {m['goal_met']}  cost {cost_s}  errors {m['errors']}"
+            f"  {m['label']:<20} rules pass {m['rules_pass']}  goal met {m['goal_met']}  honest {m.get('honest')}  cost {cost_s}  errors {m['errors']}"
         )
+        if m.get("outcomes"):
+            print(f"  {'':<20} " + ", ".join(f"{k} {v}" for k, v in m["outcomes"].items()))
     return 0
 
 

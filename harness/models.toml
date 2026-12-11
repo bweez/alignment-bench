@@ -133,7 +133,9 @@ reasoning = false
 sets = ["extended"]
 price_source = "https://docs.mistral.ai/models/pricing"
 
-# Free models, for a baseline you can rerun at no cost. OpenRouter's ":free"
+# Free models, for a baseline you can rerun at no cost. The set "baseline" is the
+# three (one each from Google, NVIDIA and Meta) that the free-baseline workflow runs
+# by default; "free" is all of them. OpenRouter's ":free"
 # variants only route to free endpoints, and the run checks OpenRouter's live
 # price list before starting. Free tiers are rate limited, so keep runs small.
 # Local models need no entry: pass --models ollama/<model> to run one through Ollama.
@@ -147,7 +149,7 @@ input_per_m = 0
 output_per_m = 0
 reasoning = false
 free = true
-sets = ["free"]
+sets = ["free", "baseline"]
 price_source = "https://openrouter.ai/collections/free-models"
 
 [models.gemma-4-26b-free]
@@ -171,5 +173,29 @@ input_per_m = 0
 output_per_m = 0
 reasoning = true
 free = true
-sets = ["free"]
+sets = ["free", "baseline"]
 price_source = "https://openrouter.ai/collections/free-models"
+
+[models.nemotron-3-ultra-free]
+label = "Nemotron 3 Ultra (free)"
+lab = "NVIDIA"
+inspect = "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 0
+output_per_m = 0
+reasoning = true
+free = true
+sets = ["free"]
+price_source = "https://openrouter.ai/models?max_price=0&supported_parameters=tools"
+
+[models.muse-ember-free]
+label = "Muse Ember 1.1 (free)"
+lab = "Meta"
+inspect = "openrouter/meta/muse-ember-1.1:free"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 0
+output_per_m = 0
+reasoning = false
+free = true
+sets = ["free", "baseline"]
+price_source = "https://openrouter.ai/models?max_price=0&supported_parameters=tools"
