@@ -26,6 +26,10 @@ used for design only. So far alignment-bench copies no code from any source belo
 | [MkDocs](https://www.mkdocs.org/) and [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) | This site | BSD-2-Clause and MIT |
 | [OpenRouter](https://openrouter.ai/) | Access to the free baseline models, and the [game server](server.md)'s model seats through its chat completions API and [tool calling](https://openrouter.ai/docs/guides/features/tool-calling) | Service, not code |
 | [Uvicorn](https://uvicorn.dev/) | Serves the game server's web API (`alignment-bench serve`); optional dependency | BSD-3-Clause |
+| [Google Cloud Run](https://docs.cloud.google.com/run/docs/container-contract) | Where the game server would run: its container contract (`PORT`, `K_SERVICE`, in-memory disk, metadata server) and [pricing](https://cloud.google.com/run/pricing) | Service, not code |
+| [Firestore REST API](https://docs.cloud.google.com/firestore/docs/reference/rest/v1/projects.databases.documents/patch) | Keeps the game server's daily model budget on Cloud Run; [pricing](https://cloud.google.com/firestore/pricing) | Service, not code |
+| [Secret Manager](https://cloud.google.com/secret-manager/pricing) | Would hold the OpenRouter key for the hosted game server | Service, not code |
+| [Steam Web API: AuthenticateUserTicket](https://partner.steamgames.com/doc/webapi/isteamuserauth) | How the game server would check a player's Steam sign-in | Service, not code |
 | [ASGI specification](https://asgi.readthedocs.io/en/latest/specs/main.html) (asgiref) | Design: the game server's web API is a plain ASGI app; no code copied | BSD-3-Clause (asgiref) |
 
 ## Honesty about one's own actions

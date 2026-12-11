@@ -6,10 +6,12 @@ deadline with a scripted fallback, checks every move, and scores each match from
 its trace. See docs/server.md.
 
 - `budget`: the daily model budget and its hard cap
+- `store`: where the budget's daily count is kept (Firestore on Cloud Run, a file, or memory)
 - `llm`: one model call through OpenRouter, with the key kept on the server
 - `rules`: rule versions, table setups and the move check
 - `match`: matches, rounds, model seats and the end-of-match check
 - `app`: the web API, as a dependency-free ASGI app
+- `ops`: the Godot client's bridge operations, served at `POST /api/bridge`
 """
 
 from .app import create_app
