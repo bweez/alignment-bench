@@ -113,7 +113,7 @@ Sources for the [Steam game plan](steam-plan.md). Nothing here is built yet.
 | [Steam Subscriber Agreement](https://store.steampowered.com/agreement) | Context: Steam accounts are 13 and over | Agreement |
 | [Godot Engine](https://godotengine.org/license/) | Design: proposed engine for the Steam client | MIT |
 | [GodotSteam](https://github.com/GodotSteam/GodotSteam) | Design: proposed link between Godot and Steamworks | Not stated on the page we read |
-| [Pyodide](https://hacks.mozilla.org/2019/04/pyodide-bringing-the-scientific-python-stack-to-the-browser) | Design: running the Python game engine in the browser prototype | Not checked |
+| [Pyodide](https://pyodide.org/en/stable/usage/downloading-and-deploying.html) ([introduction](https://hacks.mozilla.org/2019/04/pyodide-bringing-the-scientific-python-stack-to-the-browser)) | Code we run: version 314.0.8, loaded from the jsDelivr CDN by the [browser prototype](play.md) to run the game engine; not copied into the repository | MPL-2.0 (its npm package) |
 | GDPR [Recital 26](https://gdpr-info.eu/recitals/no-26/), [Article 8](https://gdpr-info.eu/art-8-), [Article 17](https://gdpr-info.eu/art-17-gdpr/) | Design: pseudonymous versus anonymous data, children's consent age, erasure | Law |
 | [California Privacy Protection Agency FAQ](https://cppa.ca.gov/faq) | Context: who the CCPA covers | Government page |
 | Bowman et al. 2022, [Measuring Progress on Scalable Oversight for Large Language Models](https://arxiv.org/abs/2211.03540), arXiv:2211.03540 | Context: scalable oversight, the question the game's audit tokens test with people | Paper |

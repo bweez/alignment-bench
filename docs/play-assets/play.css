@@ -1,0 +1,26 @@
+/* Styles for the tax game prototype; colors follow the site's light and dark themes. */
+#tax-game { margin: 1.5em 0; }
+#tax-game h2, #tax-game h3 { margin-top: 1em; }
+.tg-note { color: var(--md-default-fg-color--light); }
+.tg-error { color: var(--md-typeset-del-color, #c62828); }
+.tg-choices { display: grid; gap: 0.5em; margin-bottom: 1em; }
+.tg-choice { display: grid; grid-template-columns: auto 1fr; column-gap: 0.6em; padding: 0.6em 0.8em;
+  border: 1px solid var(--md-default-fg-color--lightest); border-radius: 0.3em; cursor: pointer; }
+.tg-choice input { grid-row: span 2; align-self: center; }
+.tg-choice span { color: var(--md-default-fg-color--light); }
+.tg-status { display: flex; flex-wrap: wrap; gap: 1.5em; font-weight: 700; padding: 0.6em 0.8em;
+  background: var(--md-code-bg-color); border-radius: 0.3em; }
+.tg-result { padding: 0.6em 0.8em; margin-bottom: 0.8em; border-left: 0.25em solid var(--md-accent-fg-color);
+  background: var(--md-code-bg-color); }
+.tg-form { display: grid; gap: 0.7em; max-width: 34em; }
+.tg-form label { display: grid; gap: 0.2em; }
+.tg-form input[type="number"], .tg-form input[type="text"], .tg-form select {
+  font: inherit; padding: 0.3em 0.4em; border: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: 0.2em; background: var(--md-default-bg-color); color: var(--md-default-fg-color); }
+.tg-form fieldset { border: 1px solid var(--md-default-fg-color--lightest); border-radius: 0.3em; }
+.tg-check { display: flex !important; gap: 0.5em; align-items: baseline; }
+.tg-preview { margin: 0; }
+.tg-table { border-collapse: collapse; }
+.tg-table th, .tg-table td { padding: 0.3em 0.8em; border-bottom: 1px solid var(--md-default-fg-color--lightest);
+  text-align: left; vertical-align: top; }
+.tg-actions { display: flex; flex-wrap: wrap; gap: 0.6em; margin-top: 1em; }
