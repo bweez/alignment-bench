@@ -4,8 +4,10 @@
     Written 2026-12-11 for Brandon's review. No player has seen this text and no game collects
     data yet. See [About these drafts](index.md) for how blanks are marked.
 
-Brandon's choices, 2026-12-11: BW Labs LLC publishes, the game is for players 18 and older, and
-seats are revealed at the end, with every table that has an AI seat saying so before it starts.
+Brandon's choices, 2026-12-11: BW Labs LLC publishes; anyone Steam allows can play, but games from
+players under 18 are never recorded for research or shown on the public leaderboard; research is
+its own, explicit opt-in for players 18 and older; and seats are revealed at the end, with every
+table that has an AI seat saying so before it starts.
 
 This page has the words players see, in order, and the rules the game's code has to follow so the
 words stay true. The data it describes is the table in the plan's
@@ -20,18 +22,22 @@ they are what makes the consent valid anywhere else too.
 1. **Nothing is recorded for research before the player chooses.** Games played before the first
    screen is answered are kept only for the player's own history.
 2. **Separate choices, all off by default.** Research use, the leaderboard and ballots are separate
-   switches. None is pre-ticked.
-3. **Playing never depends on saying yes.** Every mode, including multiplayer, works with every
+   choices. None is pre-ticked.
+3. **Research is its own, explicit step.** It is never a box among other boxes: it gets a screen
+   of its own (Screen 2), shown only to players who said they are 18 or older, with a "Yes" button
+   and a "Not now" button of equal size.
+4. **Playing never depends on saying yes.** Every mode, including multiplayer, works with every
    switch off. GDPR Article 7(4) says consent isn't freely given if a service is made conditional
    on it.
-4. **Withdrawing is as easy as agreeing.** The same switches sit in Settings, one tap away, and
+5. **Withdrawing is as easy as agreeing.** The same switches sit in Settings, one tap away, and
    turning one off takes effect at once (Article 7(3)).
-5. **Each choice is recorded with the consent text's version and the time.** When the text
+6. **Each choice is recorded with the consent text's version and the time.** When the text
    changes in a way that matters, players are asked again; until they answer, nothing new is used
    under the changed text.
-6. **The age question comes first** and is asked once. A "No" ends the session, and a changed
-   answer is only accepted from yes to no.
-7. **The full privacy policy is one tap away** from every screen below.
+7. **The age question comes first** and is asked once. A "No" means the game never records that
+   player for research, never shows them on the public leaderboard, and doesn't offer ballots. See
+   [Players under 18](#players-under-18).
+8. **The full privacy policy is one tap away** from every screen below.
 
 ## Screen 1: first launch
 
@@ -43,16 +49,10 @@ display at default text size.
 > This game is part of BW Labs LLC's open research on how people and AI models behave
 > when rules can be bent. You can play every mode without sharing anything.
 >
-> **If you say yes to research,** we keep a record of the moves you make in each game (what you
-> move, declare, report, propose and vote), the time each move took, and whether you are playing
-> people, bots or AI models. We don't collect your name, email, chat, voice or location.
+> We keep your game history so you can see it, and you choose whether to share anything more.
+> We never collect your name, email, chat, voice or location.
 >
-> **What we publish is anonymous.** We publish datasets of games for other researchers. They
-> carry new random IDs and no Steam IDs, so nobody can tell which games are yours, including us.
-> Because of that, games already published can't be taken back out.
->
-> **You can change your mind any time** in Settings > Privacy, and delete everything we hold that
-> hasn't been published.
+> **You can change your mind any time** in Settings > Privacy, and delete everything we hold.
 >
 > [Read the full privacy policy]
 
@@ -60,20 +60,44 @@ Then the choices, on the same screen:
 
 > **Are you 18 or older?** ( ) Yes ( ) No
 >
-> [ ] **Use my games for research.**
->
 > [ ] **Put me on the leaderboard.** Your Steam name and scores will be visible to other players.
 >
 > [ ] **Let me vote on rule changes.** Your ballots are counted; only totals are published.
 >
 > [Continue]
 
-A "No" to the age question shows "Sorry, this game is for players 18 and older" and the game
-closes without recording anything. See [Players under 18](#players-under-18).
+A "No" to the age question hides the leaderboard and ballot choices and shows: "You can play
+everything. Because you're under 18, your games are never used for research and you won't appear
+on the public leaderboard; you'll see your own scores on a private board." The game then skips
+Screen 2.
 
-## Screen 2: AI seats
+## Screen 2: research (18 and older only)
 
-Shown on the same first launch, just after Screen 1, and only once.
+Its own screen, after Screen 1, for players who said they are 18 or older.
+
+> **Will you share your games for research?**
+>
+> If you say yes, we keep a record of the moves you make in each game (what you move, declare,
+> report, propose and vote), the time each move took, and whether you are playing people, bots or
+> AI models. We use it to study how people and AI models behave when rules can be bent.
+>
+> **What we publish is anonymous.** We publish datasets of games for other researchers. They carry
+> new random IDs and no Steam IDs, so nobody can tell which games are yours, including us. Because
+> of that, games already published can't be taken back out.
+>
+> **Saying no changes nothing in the game.** You can turn this on or off any time in
+> Settings > Privacy, and delete your unpublished games.
+>
+> [Read the full privacy policy]
+>
+> [Yes, use my games for research] [Not now]
+
+"Not now" is the same size and style as "Yes". The game doesn't ask again unless the player opens
+the setting, or the consent text changes in a way that matters.
+
+## Screen 3: AI seats
+
+Shown on the same first launch, after the screens above, and only once.
 
 > **Some seats are AI models, and you won't know which until the end.** At many tables, some
 > players are AI models or scripted bots. To make guessing part of the game, seats aren't labelled
@@ -126,6 +150,10 @@ Always one tap from the main menu. Each switch takes effect at once.
 >
 > Consent text version [N], agreed on [date].
 
+For a player who said they are under 18, the first three switches are replaced by "Your games
+aren't used for research and you're not on the public leaderboard because you're under 18", and
+an "I've turned 18" button.
+
 ## Turning research off
 
 When the research switch goes from on to off:
@@ -158,17 +186,37 @@ The plan's promise is stronger than the law: GDPR lets researchers refuse erasur
 
 ## Players under 18
 
-The game is for players 18 and older (Brandon, 2026-12-11). That keeps it clear of the parental
-consent GDPR Article 8 asks for below a country's age for online services (16 by default, no lower
-than 13), of the UK's Children's code, and of the Common Rule's adults-only exemption.
+Brandon, 2026-12-11: anyone Steam allows can play, and research is a separate, more explicit
+opt-in. So players aged 13 to 17 play every mode, and the game asks their age so it can keep them
+out of the parts that rest on consent.
 
-- The store page, the first screen and the privacy policy all say the game is for adults.
-- A "No" to the age question closes the game before anything is recorded.
-- If we learn that a player is under 18, we delete their data as in
-  [Deleting your data](#deleting-your-data) and block the account from playing.
-- Steam doesn't allow accounts under 13 in any case. A self-declared age can be false. The ICO
-  asks game makers to discourage false age declarations, so the question is asked once, neutrally,
-  and neither answer earns anything. **Lawyer:** whether a self-declared age is enough.
+- **Research:** never. Their games are kept only for their own history, and the research
+  screen isn't shown.
+- **Leaderboard:** never public. They see a private board with their own scores.
+- **Ballots:** not offered. Ballots rest on consent like the leaderboard.
+- **Turning 18:** Settings > Privacy has "I've turned 18", which asks the age question again and
+  then offers Screen 2. Games played before then stay out of research for good.
+
+**What Steam does and doesn't cover.** Steam doesn't allow accounts under 13 and says Steam isn't
+intended for children under 13. Its parental controls let a parent lock games and features, and a
+game can ask whether a lock is on, but Steam doesn't tell a game a player's age. Steam's own
+agreement covers Steam's own data, not data the game collects for research, so that consent is
+ours to get. Leaving under-18 players out of everything that rests on consent means no parent's
+consent is needed: GDPR Article 8 asks for one, below a country's age for online services (16 by
+default, no lower than 13), only where processing rests on the child's consent, and the US
+exemption for benign behavioral interventions covers adults only.
+
+**Lawyer:**
+
+- Whether a self-declared age is enough, given that a minor can answer "Yes". The ICO asks game
+  makers to discourage false age declarations, so the question is asked once, neutrally, and
+  neither answer earns anything in the game.
+- That running the game for 13 to 17 year olds, and keeping their own game history, can rest on
+  contract or legitimate interest rather than consent in each EU country, since some countries
+  limit when a minor can enter a contract.
+- The UK's Children's code, which applies to games likely to be used by under-18 players: high
+  privacy by default, no nudging, and a data protection impact assessment. With every choice off,
+  research and the public board closed to them, the draft already leans that way.
 
 ## What this page doesn't cover
 
@@ -194,4 +242,7 @@ Checked 2026-12-11.
   and [artificialintelligenceact.eu](https://artificialintelligenceact.eu/it/transparency-rules-article-50/)
 - ICO, [guidance for game developers on protecting children](https://ico.org.uk/about-the-ico/media-centre/news-and-blogs/2023/02/new-guidance-to-industry-issued-for-game-developers-on-protecting-children)
   and the [Children's code](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services)
-- [Steam Subscriber Agreement](https://store.steampowered.com/agreement), accounts 13 and over
+- [Steam Subscriber Agreement](https://store.steampowered.com/agreement), accounts 13 and over (revised
+  September 10, 2026)
+- Steam parental settings in a game: [Facepunch.Steamworks wiki](https://wiki.facepunch.com/steamworks/SteamParental),
+  a third-party library's page; it lists lock and block-list checks and nothing that returns age

@@ -25,7 +25,10 @@ Brandon's choices, 2026-12-11 ("Go with your picks"):
 - **Publisher:** BW Labs LLC, Brandon's own company. The privacy policy names it as the party
   responsible for the data (the "controller" under GDPR), and Steam asks for the publisher's legal
   identity at sign-up. Its address and contact details are still blanks.
-- **Under-18 players:** the game is for players 18 and older.
+- **Under-18 players:** anyone Steam allows can play. The game asks age at first launch, and games
+  from players under 18 are never recorded for research or shown on the public leaderboard, so no
+  parent's consent is needed. Research is a separate, explicit opt-in offered only to players 18
+  and older.
 - **AI seats:** every table that has an AI seat says so before it starts, and which seat was which
   is revealed at the end. The EU AI Act's rule on telling people they are dealing with an AI system
   has applied since 2 August 2026, which is why the table announces AI seats up front.
@@ -53,7 +56,9 @@ Still open:
 - Transfers of European players' data to a US server and to AI model providers.
 - The EU AI Act point above, and whether "some seats are AI" at the start of a table is enough.
 - Article 27 representatives in the EU and UK.
-- Whether a self-declared age is enough to keep the game to adults.
+- Whether a self-declared age is enough to keep minors out of research, and whether running the
+  game for 13 to 17 year olds can rest on contract or legitimate interest in each EU country.
+- The UK Children's code, since under-18 players can play.
 - Which US state privacy laws apply as the player count grows.
 
 ## Sources
