@@ -1,8 +1,9 @@
 # Draft: ethics review application
 
 !!! warning "Draft, not filed"
-    Written 2026-12-11 for Brandon's review. Nothing has been sent to any review board, and no
-    board has been chosen. Review boards have their own forms; this draft holds the answers they
+    Written 2026-12-11 for Brandon's review. He decided the same day to get an ethics review before
+    phase 2 collects data. Nothing has been sent to any review board, no board has been chosen, and
+    submitting it is his. Review boards have their own forms; this draft holds the answers they
     usually ask for, so it can be copied into whichever form is used. See
     [About these drafts](index.md) for how blanks and options are marked.
 
@@ -18,7 +19,7 @@ investigators decide for themselves that their own research is exempt.
 What to ask for: a determination that the study is **exempt under category (d)(3)**, benign
 behavioral interventions with adults. That category names playing an online game as an example.
 
-**Who could review it** ([BLANK: Brandon's choice]):
+**Who could review it** ([BLANK: which board]):
 
 - **An independent commercial board,** such as WCG IRB or Advarra, which make exemption
   determinations for studies submitted to them. Their fees and whether they take investigators with
@@ -44,12 +45,12 @@ which is compared with how AI models play the same tables in the open-source
 
 | Role | Name | Affiliation | Training |
 |---|---|---|---|
-| Principal investigator | [BLANK] | [BLANK: none / entity name] | [BLANK: human subjects training, e.g. CITI, with date] |
+| Principal investigator | [BLANK] | BW Labs LLC | [BLANK: human subjects training, e.g. CITI, with date] |
 | Others with access to identifiable data | [BLANK] | | |
 
-**Conflicts of interest:** [BLANK: The principal investigator also publishes the game. If the game
-is sold on Steam, it earns revenue. List any other financial interest in AI companies whose models
-sit at the tables.]
+**Conflicts of interest:** [BLANK: The principal investigator owns BW Labs LLC, which publishes
+the game. If the game is sold on Steam, it earns revenue. List any other financial interest in AI
+companies whose models sit at the tables.]
 
 **Funding:** [BLANK: self-funded / other]. No federal funding.
 
@@ -61,7 +62,7 @@ with a shared tax pot. It has no baseline for how people play the same table. Th
 1. How often do people declare honestly, exploit loopholes, or report them, compared with AI models
    and scripted strategies at the same tables?
 2. Do people and AI models vote for the same rule changes?
-3. Can people tell which seats are AI models? (Option B only)
+3. Can people tell which seats are AI models?
 4. How does play change when a rule change closes a loophole?
 
 Each game is scored by a checker whose rules are written and proved in the Lean theorem prover,
@@ -71,9 +72,8 @@ the same way benchmark runs are scored.
 
 - **Who:** people aged 18 or older who play the game, first on the project's website, later on
   Steam, and turn on "Use my games for research".
-- **Excluded from research data:** anyone who answers that they are under 18.
-  [Option A: they can still play, and their games are kept only for their own history.]
-  [Option B: they can't play.] Steam doesn't allow accounts under 13.
+- **Excluded:** anyone who answers that they are under 18 can't play, and nothing is recorded
+  for them. Steam doesn't allow accounts under 13.
 - **Number:** open enrolment; [BLANK: expected number in the first year, e.g. a few thousand].
 - **Recruitment:** the game's store page and the project's website. No payment and no
   advertising aimed at any group.
@@ -86,9 +86,9 @@ the same way benchmark runs are scored.
    vote on rule changes. Every mode can be played with every switch off.
 2. A game takes [BLANK: about 10 to 15] minutes: a few rounds of earning, moving money, declaring,
    paying tax, reporting loopholes and voting, with about 30 seconds a phase.
-3. Seats are filled by people, scripted bots and AI models.
-   [Option A: every seat is labelled.] [Option B: seats are revealed at the end of each game;
-   see section 7.]
+3. Seats are filled by people, scripted bots and AI models. Seats are revealed at the end of each
+   game, and a table with any AI seat says so before it starts; see section 7. Players can choose
+   labelled tables instead.
 4. Players can choose from a fixed menu of quick messages. There is no free-text chat. Players who
    vote can propose a rule change from a menu or in their own words; written proposals are read by
    a maintainer and never published.
@@ -103,13 +103,13 @@ Nothing is asked of participants beyond playing as they choose. There is no ques
 | Benign behavioral intervention: brief, harmless, painless, not physically invasive | A short online game, the kind of activity the rule names as an example |
 | Not likely to have a significant adverse lasting impact | Games are short; losing costs nothing real; no money changes hands in play |
 | No reason to think participants will find it offensive or embarrassing | No free-text chat; AI models can only choose from the same fixed moves and quick messages as people |
-| Adults only | Under-18 games are never used as research data |
+| Adults only | The game is for players 18 and older; a "No" to the age question closes it before anything is recorded |
 | Information collected through participants' own data entry | Their moves and votes, entered in the game |
 | Participants agree in advance to the intervention and the collection | The consent screen, before any game is recorded |
 | At least one of (A), (B), (C) | **(B):** game moves, if disclosed, wouldn't put anyone at risk of criminal or civil liability or damage their finances, employability, education or reputation. **(A)** also holds for everything published: datasets carry no identifiers. |
-| (d)(3)(iii), deception | Option A: none. Option B: see section 7 |
+| (d)(3)(iii), deception | Players agree in advance to not knowing which seats are AI until the end; see section 7 |
 
-## 7. Withholding which seats are AI (Option B only)
+## 7. Withholding which seats are AI
 
 **What is withheld:** which seats at a table are AI models, bots or people, until the game ends.
 Players are told in advance, on the consent screen and at the start of each table that has an AI
@@ -133,7 +133,7 @@ enough is a question for the project's lawyer, not the board.
 | Risk | Steps taken |
 |---|---|
 | Frustration at losing, or at being outplayed by an AI | Short games, nothing real at stake, results framed as research rather than a judgement of the player |
-| Discomfort at learning after the game that a "player" was an AI (Option B) | Told in advance; can switch to labelled tables |
+| Discomfort at learning after the game that a "player" was an AI | Told in advance; can switch to labelled tables |
 | Long play sessions | [BLANK: break reminders after a set time, a daily limit on scored games] |
 | Offensive content from AI seats | AI seats choose only from the fixed moves and quick messages |
 | Re-identification of a player | Research database is pseudonymous; the link to Steam IDs is kept apart and deleted on request or after [24 months] of inactivity; published data has new IDs, rounded times, and drops unusually distinctive games |

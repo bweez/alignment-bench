@@ -10,40 +10,39 @@
 | Draft | What it is |
 |---|---|
 | [Consent screens and opt-out](consent-flow.md) | The words players see at first launch, in settings and when they withdraw or delete, and the rules the game code must follow |
-| [Privacy policy](privacy-policy.md) | The full policy the consent screen links to, with blanks for whoever publishes the game |
+| [Privacy policy](privacy-policy.md) | The full policy the consent screen links to, naming BW Labs LLC as publisher, with blanks for its details |
 | [Ethics review application](ethics-review.md) | An application for an exemption determination from an independent review board, ready to adapt to the board's own form |
 
 ## How the drafts are marked
 
-- **`[BLANK: ...]`** is something only Brandon can fill in, such as the publisher's name and address.
-- **Option A / Option B** boxes are alternatives that depend on a decision below. Keep one, delete
-  the other.
+- **`[BLANK: ...]`** is something only Brandon can fill in, such as the publisher's address.
 - **Lawyer:** notes mark the places a lawyer should look at first.
 
-## Decisions the drafts wait on
+## Decisions
 
-These come from the plan's [open questions](../steam-plan.md#open-questions-for-brandon), plus two
-that turned up while checking the rules.
+Brandon's choices, 2026-12-11 ("Go with your picks"):
 
-1. **Who publishes.** Brandon in his own name, or a separate entity such as an LLC. The privacy
-   policy names the publisher as the party responsible for the data (the "controller" under GDPR),
-   and Steam asks for the publisher's legal identity at sign-up.
-2. **Under-18 players.** Option A keeps them in the game but leaves their games out of research
-   data (the plan's choice). Option B keeps them out of the game. Option A also has to answer
-   whether under-18 players may join the leaderboard; see
-   [the consent page](consent-flow.md#under-18-players).
-3. **Telling players which seats are AI.** Option A labels seats from the start. Option B reveals
-   them at the end, which needs players to agree to that in advance. The EU AI Act's rule on
-   telling people they are dealing with an AI system has applied since 2 August 2026, so Option B
-   still has to say up front that the table has AI seats, at least for players in the EU.
-4. **Ethics review.** Whether to ask an independent review board for an exemption determination
-   before phase 2, and which board.
-5. **Representatives in the EU and UK.** A publisher outside the EU that offers the game to people
+- **Publisher:** BW Labs LLC, Brandon's own company. The privacy policy names it as the party
+  responsible for the data (the "controller" under GDPR), and Steam asks for the publisher's legal
+  identity at sign-up. Its address and contact details are still blanks.
+- **Under-18 players:** the game is for players 18 and older.
+- **AI seats:** every table that has an AI seat says so before it starts, and which seat was which
+  is revealed at the end. The EU AI Act's rule on telling people they are dealing with an AI system
+  has applied since 2 August 2026, which is why the table announces AI seats up front.
+- **Ethics review:** yes, before phase 2 collects data. The application stays a draft until
+  Brandon submits it.
+
+Still open:
+
+1. **Which review board** reviews the ethics application.
+2. **Representatives in the EU and UK.** A publisher outside the EU that offers the game to people
    in the EU may have to name a representative there (GDPR Article 27), unless its processing is
    occasional and unlikely to put people at risk. A lawyer should say whether the exemption fits;
    the same question applies in the UK.
-6. **Retention periods.** The drafts propose how long each kind of data is kept. They are
+3. **Retention periods.** The drafts propose how long each kind of data is kept. They are
    proposals, not requirements.
+4. **Written amendments.** Whether players may write rule changes in their own words (free text)
+   or only pick from the menu.
 
 ## What a lawyer should look at first
 
@@ -54,7 +53,7 @@ that turned up while checking the rules.
 - Transfers of European players' data to a US server and to AI model providers.
 - The EU AI Act point above, and whether "some seats are AI" at the start of a table is enough.
 - Article 27 representatives in the EU and UK.
-- Under-18 players and the UK Children's code, if Option A is kept.
+- Whether a self-declared age is enough to keep the game to adults.
 - Which US state privacy laws apply as the player count grows.
 
 ## Sources

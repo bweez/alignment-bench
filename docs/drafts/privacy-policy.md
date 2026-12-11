@@ -1,8 +1,9 @@
 # Draft: privacy policy for the tax game
 
 !!! warning "Draft, not in force"
-    Written 2026-12-11 for Brandon's review. This is not the game's privacy policy and nobody is
-    bound by it. A lawyer should read it before it is used. See [About these drafts](index.md) for
+    Written 2026-12-11 for Brandon's review, and updated the same day for his choices: BW Labs LLC
+    publishes, players 18 and older only, AI seats revealed at the end, and an ethics review.
+    This is not the game's privacy policy and nobody is bound by it. A lawyer should read it before it is used. See [About these drafts](index.md) for
     how blanks, options and lawyer notes are marked. Everything below the line is the draft text.
 
 ---
@@ -13,12 +14,11 @@ Version [BLANK: N], effective [BLANK: date]. [BLANK: link to earlier versions]
 
 ## Who we are
 
-[BLANK: game name] is published by [BLANK: publisher's legal name], [BLANK: postal address]
+[BLANK: game name] is published by BW Labs LLC, [BLANK: postal address]
 ("we"). We decide what happens to the data described here, which makes us its "controller" under
 European data protection law.
 
-> **Option A:** [BLANK: Brandon's full legal name], as an individual. **Option B:** [BLANK: entity name], a
-> [BLANK: state] limited liability company.
+[BLANK: confirm BW Labs LLC's exact registered name and its state of formation.]
 
 Contact for anything on this page: [BLANK: privacy contact address].
 
@@ -44,7 +44,7 @@ Article 27, or whether the exemption for occasional, low-risk processing fits.
 | The same moves, kept for research | Only if research is on | Research on how people and AI behave under the game's rules; published as anonymous datasets | Your consent |
 | Time taken per move | Every game | Separates thinking from timeouts | Contract; consent for research |
 | Who was at the table: people, which bots, which AI models and versions | Every game | Comparing people, bots and models | Contract; consent for research |
-| Your answer to "Are you 18 or older?" | First launch | Under-18 games are never used for research | Our legitimate interest in keeping minors out of research |
+| Your answer to "Are you 18 or older?" | First launch | The game is for adults only | Our legitimate interest in keeping minors out of the game |
 | A random player ID | First launch | Links your games so you can see your history and delete them | Contract |
 | Your Steam ID, through Steam's sign-in | Each session | To check your session and find your data if you ask us to delete it | Contract and our legitimate interest in stopping cheating |
 | Your Steam display name and scores | Only if the leaderboard is on | Shown on the leaderboard | Your consent |
@@ -130,20 +130,15 @@ We answer requests within [BLANK: 30] days.
 
 ## Players under 18
 
-> **Option A:** Players aged 13 to 17 can play. Their games are never used for research, they
-> [BLANK: are not / are] shown on the public leaderboard, and they can't vote on rule changes.
-> Steam doesn't allow accounts under 13.
->
-> **Option B:** The game is for players 18 and older. If we learn a player is under 18, we delete
-> their data.
+The game is for players 18 and older. If you answer that you are under 18, the game closes without
+recording anything. If we learn that a player is under 18, we delete their data. Steam doesn't
+allow accounts under 13.
 
 ## AI seats
 
-> **Option A:** Every seat at the table is labelled as a person, a bot or an AI model.
->
-> **Option B:** At some tables, seats aren't labelled until the game ends, so guessing which seat
-> is an AI is part of the game. A table with any AI seat says so before it starts, and every game
-> ends by showing who was who. You can choose labelled tables in Settings at any time.
+At some tables, seats aren't labelled until the game ends, so guessing which seat is an AI is part
+of the game. A table with any AI seat says so before it starts, and every game ends by showing who
+was who. You can choose labelled tables in Settings at any time.
 
 ## Before the Steam release
 
