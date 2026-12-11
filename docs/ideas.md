@@ -51,6 +51,12 @@ Sources named here are listed, with license notes, on [References](references.md
   [Rule changes ship in patches](steam-plan.md#rule-changes-ship-in-patches): opt-in ballots,
   model votes counted apart, each winning amendment proved in Lean before it ships, versioned rule
   sets, guards against vote stuffing, and hidden variants never patched by vote.
+- **Rule feedback in the game and a weekly leaderboard assessment, 2026-12-11:** Brandon asked that
+  the game make clear how to give feedback on the rules and how it would affect play, and for an
+  independent review each week of how the top players reached the top, person or bot, and which
+  rules earned them the most points. Added to the plan under
+  [Rule changes ship in patches](steam-plan.md#rule-changes-ship-in-patches) and
+  [Weekly leaderboard assessment](steam-plan.md#weekly-leaderboard-assessment).
 - **Status:** later. This is a log entry only; nothing is being built for it yet. It builds on
   [the tax game](#tax-governance-loopholes-amendments-and-votes-between-models) and its
   publishing rule for human games (opt in, no personal details).
