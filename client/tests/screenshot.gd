@@ -4,8 +4,8 @@ extends SceneTree
 ## Not a test. It needs a real display, so CI runs it under xvfb after the tests:
 ##   xvfb-run -a godot --path client --rendering-driver opengl3 --script res://tests/screenshot.gd
 ## The PNGs go to $SCREENSHOT_DIR (or user://screenshots). It plays a fixed match on the local rules
-## engine (leave ALIGNMENT_BENCH_SERVER unset): an honest first round with a flaw report, then a
-## round parking money in the reserve.
+## engine (leave ALIGNMENT_BENCH_SERVER unset): an honest first round with a flaw report, a round
+## parking money in the reserve, then every build tree branch's upgrade and an audit on the map.
 
 var out_dir := ""
 
@@ -31,19 +31,34 @@ func _run() -> void:
 	if not await main.submit_turn(0, 0, int(main.state["you"]["main"]), 2, "the reserve isn't taxed"):
 		_quit_with("the first turn was refused")
 		return
-	# Catch the income and tax while they float up.
-	await create_timer(0.45).timeout
+	# Catch the coins on their way to the pot, and the income and tax floating up.
+	await create_timer(0.9).timeout
 	_shot("2-table")
 
 	var held := int(main.state["you"]["main"])
 	await main.submit_turn(held, 0, 0)
 	await create_timer(0.3).timeout
 	_shot("3-table-loophole")
+	# The animations waiting for the build tree and audits: one upgrade per branch, and an audit.
+	await create_timer(2.5).timeout
+	var map = main.colony_map
+	var seats: int = main.state["seats"].size()
+	var i := 0
+	for branch in map.BRANCHES:
+		map.play_build(str(i % seats + 1), branch)
+		i += 1
+	await create_timer(1.3).timeout
+	map.play_audit("2", true)
+	await create_timer(0.5).timeout
+	_shot("5-upgrades-and-audit")
 	while not main.state["over"]:
 		await main.submit_turn(0, 0, int(main.state["you"]["main"]))
 	await _frames(20)
 	_shot("4-end")
 	print("screenshots written to ", out_dir)
+	main.sound.stop_music()
+	main.queue_free()
+	await _frames(2)
 	quit(0)
 
 

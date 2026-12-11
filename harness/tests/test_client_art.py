@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -38,3 +39,13 @@ def test_the_client_names_every_sprite_it_has() -> None:
     art_gd = (ROOT / "client" / "scripts" / "art.gd").read_text()
     for name in _make_art().SPRITES:
         assert f'"{name}"' in art_gd, f"art.gd's SPRITES lacks {name}"
+
+
+def test_the_colony_map_has_a_piece_for_every_build_tree_branch() -> None:
+    rules = json.loads((ROOT / "harness" / "alignment_bench" / "colony_rules.json").read_text())
+    colony_map = (ROOT / "client" / "scripts" / "colony_map.gd").read_text()
+    sprites = _make_art().SPRITES
+    block = colony_map.split("const BRANCHES := {", 1)[1].split("}", 1)[0]
+    pieces = dict(re.findall(r'"(\w+)": "(\w+)"', block))
+    assert set(pieces) == set(rules["branches"]), "colony_map.gd's BRANCHES should match the build tree"
+    assert set(pieces.values()) <= set(sprites), "every branch's piece is a sprite"
