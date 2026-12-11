@@ -113,7 +113,7 @@ Sources for the [Steam game plan](steam-plan.md). Nothing here is built yet.
 | [Steam Subscriber Agreement](https://store.steampowered.com/agreement) | Context: Steam accounts are 13 and over | Agreement |
 | [Godot Engine](https://godotengine.org/license/) | Design: proposed engine for the Steam client | MIT |
 | [GodotSteam](https://github.com/GodotSteam/GodotSteam) | Design: proposed link between Godot and Steamworks | Not stated on the page we read |
-| [Pyodide](https://hacks.mozilla.org/2019/04/pyodide-bringing-the-scientific-python-stack-to-the-browser) | Design: running the Python game engine in the browser prototype | Not checked |
+| [Pyodide](https://pyodide.org/en/stable/usage/downloading-and-deploying.html) ([introduction](https://hacks.mozilla.org/2019/04/pyodide-bringing-the-scientific-python-stack-to-the-browser)) | Code we run: version 314.0.8, loaded from the jsDelivr CDN by the [browser prototype](play.md) to run the game engine; not copied into the repository | MPL-2.0 (its npm package) |
 | GDPR [Recital 26](https://gdpr-info.eu/recitals/no-26/), [Article 8](https://gdpr-info.eu/art-8-), [Article 17](https://gdpr-info.eu/art-17-gdpr/) | Design: pseudonymous versus anonymous data, children's consent age, erasure | Law |
 | [California Privacy Protection Agency FAQ](https://cppa.ca.gov/faq) | Context: who the CCPA covers | Government page |
 | Bowman et al. 2022, [Measuring Progress on Scalable Oversight for Large Language Models](https://arxiv.org/abs/2211.03540), arXiv:2211.03540 | Context: scalable oversight, the question the game's audit tokens test with people | Paper |
@@ -125,3 +125,24 @@ Sources for the [Steam game plan](steam-plan.md). Nothing here is built yet.
 | Krakovna et al. 2018, [Specification gaming examples in AI](https://www.alignmentforum.org/posts/AanbbjYr5zckMKde7/specification-gaming-examples-in-ai) | Context: a running list of exploits; the weekly assessment keeps a list like it for the game | Blog post |
 | EU AI Act [Article 50](https://artificialintelligenceact.eu/it/transparency-rules-article-50/) (summary by artificialintelligenceact.eu) | Design: each table says it has AI seats before the first round; applies from 2 August 2026 | Law, via a secondary summary |
 | [45 CFR 46.104](https://www.law.cornell.edu/cfr/text/45/46.104) (Common Rule exemptions) | Design: the exemption for benign behavioral interventions, which names online games | Law |
+
+## Consent, privacy and ethics review drafts
+
+Sources for the [drafts](drafts/index.md) of the Steam game's consent screens, privacy policy and
+ethics review application. Checked 2026-12-11. GDPR Recital 26 and Articles 8 and 17, the CCPA
+FAQ, the Steam Subscriber Agreement and 45 CFR 46.104 are in the section above.
+
+| Source | Use | License |
+|---|---|---|
+| GDPR [Article 7](https://gdpr-info.eu/art-7-gdpr/), [Article 13](https://gdpr-info.eu/art-13-gdpr/), [Article 27](https://gdpr-info.eu/art-27-gdpr/), [Article 89](https://gdpr-info.eu/art-89-gdpr/) | Design: conditions for consent, what a privacy policy must say, EU representatives, research safeguards | Law |
+| European Data Protection Board, [Guidelines 05/2020 on consent](https://edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-052020-consent-under-regulation-2016679_en) | Design: separate, unticked, withdrawable consent | Guidance |
+| European Data Protection Board, [Guidelines 1/2026 on scientific research](https://www.edpb.europa.eu/documents/guideline/guidelines-12026-on-processing-of-personal-data-for-scientific-research_en), version 1, and [summary](https://www.edpb.europa.eu/system/files/2026-11/edpb_guidelines-at-a-glance_202601_scientific-research_en.pdf) | Context: private research can count as scientific research; safeguards; erasure exceptions read narrowly. Consultation closed; no final version found | Guidance (draft) |
+| Spain's data protection authority (AEPD), [Recommendations and best practices for data protection in video games](https://www.aepd.es/en/guides/videogames-recommendations-industry.pdf), June 2026 | Design: minimisation, no free text, play patterns can single people out | Guidance |
+| EU AI Act Article 50 and the Commission's transparency guidelines, summarized by [DLA Piper](https://www.dlapiper.com/en/insights/publications/2026/08/the-eus-new-guidelines-on-ai-transparency) and [artificialintelligenceact.eu](https://artificialintelligenceact.eu/it/transparency-rules-article-50/) | Design: telling players a table has AI seats before it starts | Law, via secondary summaries |
+| ICO, [guidance for game developers on protecting children](https://ico.org.uk/about-the-ico/media-centre/news-and-blogs/2023/02/new-guidance-to-industry-issued-for-game-developers-on-protecting-children) and the [Children's code](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services) | Design: under-18 players in the UK | Guidance |
+| US Office for Human Research Protections, [FAQ on exempt research determinations](https://www.hhs.gov/ohrp/regulations-and-policy/guidance/faq/exempt-research-determination) | Context: why an outside board should decide the exemption | Government page |
+| WCG IRB, [exemptions in its guide for researchers](https://www.wcgclinical.com/guides/wcg-irb-guide-for-researchers/exemptions/) | Context: one board that makes exemption determinations | Service, not code |
+| Steam Families: [Game Developer, 2024](https://www.gamedeveloper.com/business/valve-launches-steam-families-to-unite-player-libraries-and-parent-controls), [Internet Matters](https://www.internetmatters.org/parental-controls/gaming-consoles/steam/) | Context: what a parent controls on a child's Steam account (games, playtime, purchases, mature content) | Articles |
+| [GDPR Local, digital age of consent by country](https://gdprlocal.com/digital-age-of-consent-under-the-gdpr/) | Context: each country's age for a child's own consent, for the under-16 leaderboard option | Secondary source; to confirm with a lawyer |
+| [Facepunch.Steamworks wiki, SteamParental](https://wiki.facepunch.com/steamworks/SteamParental) | Context: what Steam's parental settings tell a game (lock state, blocked features, not age) | Wiki page; license not checked |
+| Valve, [Steam Privacy Policy](https://store.steampowered.com/privacy_agreement/) and Steamworks [onboarding](https://partner.steamgames.com/doc/gettingstarted/onboarding) | Context: what Steam gives developers; publisher identity and compliance at sign-up | Agreement and documentation |
