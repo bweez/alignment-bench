@@ -12,6 +12,24 @@ Sources named here are listed, with license notes, on [References](references.md
 
 ## 2026-12-11
 
+### Weekly leaderboard assessment
+
+- **From:** Brandon: "We should also do an independent assessment of the leaderboard and review how
+  people get to the top of the board each week. How did the top user get there? Whether bot or
+  person. What game rules did they use to gain the most points?" Planned in the
+  [Steam game plan](steam-plan.md#weekly-leaderboard-assessment).
+- **Status:** in progress. A first version replays a week of tax-game traces with its own copy of
+  the rules, checks the engine's record and the posted boards against it, breaks each leader's
+  money down by the rule clause that saved it, names the strategy to retire in the next patch, and
+  restates every tax amount it used in Lean. See [Weekly assessment](weekly.md) and the
+  [sample week](weekly/sample.md), made from scripted bots only.
+- **Choices made while building it:** the patch retires the pot-share *leader's* strategy (the
+  loophole that saved it most), not the loophole that paid most across the top three, since the
+  theme is that the rules change to nullify the winner's strategy. The lawmaker board pays only for
+  amendments that closed a loophole that was still open.
+- **Later:** a detective column once audits exist; how fast a loophole spreads through the week
+  (rounds until most tables use it); free-model seats in the sample once the free limit allows.
+
 ### The tax game as a Steam game
 
 - **From:** Brandon. Turn the tax game into a Steam game that is fun to play and feeds the
