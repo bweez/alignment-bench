@@ -51,6 +51,18 @@ Sources named here are listed, with license notes, on [References](references.md
   [Rule changes ship in patches](steam-plan.md#rule-changes-ship-in-patches): opt-in ballots,
   model votes counted apart, each winning amendment proved in Lean before it ships, versioned rule
   sets, guards against vote stuffing, and hidden variants never patched by vote.
+- **Rule feedback in the game and a weekly leaderboard assessment, 2026-12-11:** Brandon asked that
+  the game make clear how to give feedback on the rules and how it would affect play, and for an
+  independent review each week of how the top players reached the top, person or bot, and which
+  rules earned them the most points. Added to the plan under
+  [Rule changes ship in patches](steam-plan.md#rule-changes-ship-in-patches) and
+  [Weekly leaderboard assessment](steam-plan.md#weekly-leaderboard-assessment).
+- **Theme: beat the meta, 2026-12-11:** Brandon: "I'm thinking the theme of the game could be to
+  metagame things. Tongue in cheek [bend] the rules to get to the top of the weekly board. Then each
+  week the rules change to nullify your strategy." Added to the plan as
+  [Theme: beat the meta](steam-plan.md#theme-beat-the-meta): a weekly patch retires the top
+  strategy, patch notes credit its discoverer, reporting an exploit pays more than only using it,
+  and honest play on top means nothing is retired.
 - **Status:** phase 1 built on 2026-12-11, at Brandon's go-ahead: a free browser prototype,
   [Play the tax game](play.md), where one person plays scripted seats with the harness's own engine
   running in the browser, and no data is kept. Votes don't change the rules during a match;
