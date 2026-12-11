@@ -39,7 +39,7 @@ def missing(references: str, scenario_dirs: list[Path]) -> dict[str, list[str]]:
 
 
 def main(argv: list[str]) -> int:
-    dirs = [Path(a) for a in argv] or [REPO / "scenarios" / "public"]
+    dirs = [Path(a) for a in argv] or [REPO / "scenarios" / "public", REPO / "scenarios" / "games"]
     page = REPO / "docs" / "references.md"
     gaps = missing(page.read_text() if page.exists() else "", dirs)
     for arxiv_id, files in sorted(gaps.items()):
