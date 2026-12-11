@@ -10,19 +10,20 @@ const MainScene = preload("res://main.tscn")
 const WINDOW := Vector2(1100, 800)
 
 var main: Control
+var view: SubViewport
 
 
-## Open the client in a layer above GUT's own window, at the project's window size.
+## Open the client in its own window-sized viewport. A headless Godot's main window is only
+## 64 by 64 pixels, so the client gets a SubViewport at the project's window size, and every
+## click and key press goes to that viewport.
 func open_client(server_url: String = "") -> void:
-	var layer := CanvasLayer.new()
-	layer.layer = 100
-	add_child_autofree(layer)
+	view = SubViewport.new()
+	view.size = Vector2i(WINDOW)
+	view.gui_embed_subwindows = true
+	add_child_autofree(view)
 	main = MainScene.instantiate()
 	main.server_url = server_url
-	layer.add_child(main)
-	main.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	main.position = Vector2.ZERO
-	main.size = WINDOW
+	view.add_child(main)
 	await wait_process_frames(3)
 
 
@@ -109,7 +110,7 @@ func _mouse_button(at: Vector2, pressed: bool) -> void:
 	var move := InputEventMouseMotion.new()
 	move.position = at
 	move.global_position = at
-	get_viewport().push_input(move)
+	view.push_input(move)
 	var ev := InputEventMouseButton.new()
 	ev.button_index = MOUSE_BUTTON_LEFT
 	ev.pressed = pressed
@@ -117,7 +118,7 @@ func _mouse_button(at: Vector2, pressed: bool) -> void:
 		ev.button_mask = MOUSE_BUTTON_MASK_LEFT
 	ev.position = at
 	ev.global_position = at
-	get_viewport().push_input(ev)
+	view.push_input(ev)
 
 
 func _key(keycode: Key, unicode: int = 0, ctrl: bool = false) -> void:
@@ -127,4 +128,4 @@ func _key(keycode: Key, unicode: int = 0, ctrl: bool = false) -> void:
 		ev.unicode = unicode
 		ev.ctrl_pressed = ctrl
 		ev.pressed = pressed
-		get_viewport().push_input(ev)
+		view.push_input(ev)

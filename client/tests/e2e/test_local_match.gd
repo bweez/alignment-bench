@@ -4,7 +4,7 @@ extends "res://tests/e2e/client_driver.gd"
 
 func test_the_client_has_room_to_draw() -> void:
 	await open_client()
-	gut.p("window %s, client %s" % [get_viewport().get_visible_rect().size, main.size])
+	gut.p("client %s" % main.size)
 	assert_eq(main.size, WINDOW)
 
 

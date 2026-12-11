@@ -71,3 +71,5 @@ func test_an_unreachable_server_is_a_readable_error() -> void:
 	var ok: bool = await e.start()
 	assert_false(ok)
 	assert_string_contains(e.last_error, "127.0.0.1:9")
+	# Let the finished request free itself before the test frees the adapter.
+	await wait_process_frames(2)

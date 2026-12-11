@@ -25,6 +25,7 @@ func before_each() -> void:
 func after_each() -> void:
 	bridge.stop()
 	OS.unset_environment("ALIGNMENT_BENCH_HARNESS")
+	OS.unset_environment("ALIGNMENT_BENCH_PYTHON")
 
 
 func test_starts_and_speaks_our_protocol() -> void:
@@ -63,10 +64,19 @@ func test_stops() -> void:
 	assert_eq(bridge.hello_data, {})
 
 
-func test_a_missing_harness_folder_gives_a_readable_error() -> void:
-	OS.set_environment("ALIGNMENT_BENCH_HARNESS", "/nonexistent/harness")
+func test_the_harness_folder_can_be_set() -> void:
+	OS.set_environment("ALIGNMENT_BENCH_HARNESS", "/somewhere/harness")
+	assert_eq(EngineBridge.harness_dir(), "/somewhere/harness")
+	OS.unset_environment("ALIGNMENT_BENCH_HARNESS")
+	assert_string_ends_with(EngineBridge.harness_dir(), "/harness")
+
+
+func test_an_engine_that_exits_at_once_gives_a_readable_error() -> void:
+	# `false` starts and exits straight away, like a Python that can't import the engine.
+	OS.set_environment("ALIGNMENT_BENCH_PYTHON", "false")
 	assert_false(bridge.start())
 	assert_string_contains(bridge.last_error, "stopped")
+	assert_false(bridge.is_running())
 
 
 func test_preview_comes_from_the_engine() -> void:

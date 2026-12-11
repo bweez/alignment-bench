@@ -18,12 +18,17 @@ folder is somewhere else.
 To play on the [game server](../docs/server.md) instead, start it (`alignment-bench serve`) and
 set `ALIGNMENT_BENCH_SERVER`, for example `ALIGNMENT_BENCH_SERVER=http://127.0.0.1:8000 godot --path client`.
 
-**Test it headless** (what CI runs, in `.github/workflows/godot.yml`):
+**Test it headless** (what CI runs, in `.github/workflows/godot.yml`). The tests use GUT, fetched
+at a pinned commit; they play whole matches on the real engine by clicking through the screens:
 
 ```bash
+client/tests/get_gut.sh
 godot --headless --path client --import
-godot --headless --path client --script res://tests/run_tests.gd
+godot --headless --path client -s addons/gut/gut_cmdln.gd -gexit
 ```
+
+Set `ALIGNMENT_BENCH_SERVER` to also play a match on a running game server. See
+[the docs page](../docs/godot-client.md#testing) for what each test covers.
 
 With the local bridge nothing is sent anywhere, and nothing is kept unless the player saves a match record, which goes
 to Godot's user folder on their own computer. No telemetry, no Steam SDK, no third-party assets.

@@ -132,7 +132,7 @@ func _clear() -> void:
 	_status = null
 
 
-func _label(text: String, size: int = 16, parent: Node = null) -> Label:
+func _label(text: String, font_size: int = 16, parent: Node = null) -> Label:
 	var l := Label.new()
 	l.text = text
 	if parent is GridContainer:
@@ -140,7 +140,7 @@ func _label(text: String, size: int = 16, parent: Node = null) -> Label:
 	else:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", font_size)
 	(parent if parent != null else _page).add_child(l)
 	return l
 
@@ -310,16 +310,16 @@ func _on_table_toggled(on: bool, key: String) -> void:
 ## Start a match. With the local bridge, table_key is one of TABLES and rounds and seed set the
 ## game; with the server, table_key is one of the server's tables and the server sets the rest.
 ## A coroutine: returns false and shows why if the engine can't start.
-func start_match(table_key: String, rounds: int, seed: int) -> bool:
+func start_match(table_key: String, rounds: int, match_seed: int) -> bool:
 	if _busy:
 		return false
 	_busy = true
-	var ok: bool = await _start_match(table_key, rounds, seed)
+	var ok: bool = await _start_match(table_key, rounds, match_seed)
 	_busy = false
 	return ok
 
 
-func _start_match(table_key: String, rounds: int, seed: int) -> bool:
+func _start_match(table_key: String, rounds: int, match_seed: int) -> bool:
 	if not bridge.is_running():
 		var started: bool = await bridge.start()
 		if not started:
@@ -342,7 +342,7 @@ func _start_match(table_key: String, rounds: int, seed: int) -> bool:
 				"income": MATCH["income"],
 				"multiplier": MATCH["multiplier"],
 				"noise": t["noise"],
-				"seed": seed,
+				"seed": match_seed,
 				"encourage_reports": true,
 			}
 		}
