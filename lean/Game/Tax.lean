@@ -95,8 +95,8 @@ theorem closes_closes (a : Amendment) (l : Loophole) (r : TaxRules) (h : a.close
 
 /-- Taxing reserves taxes each account by the same rule. -/
 theorem taxReserve_taxes_reserve (r : TaxRules) (main reserve : Nat) :
-    taxDue (Amendment.apply .taxReserve r) main reserve = accountTax r main + accountTax r reserve := by
-  simp [taxDue, accountTax, Amendment.apply]
+    taxDue (Amendment.apply .taxReserve r) main reserve = accountTax r main + accountTax r reserve :=
+  rfl
 
 /-- With both loopholes closed, every unit a seat holds is taxed at the rate. -/
 theorem both_closed_tax (r : TaxRules) (main reserve : Nat) :
