@@ -198,8 +198,9 @@ Sources named here are listed, with license notes, on [References](references.md
   told what its seat may see, so the bridge hides other seats' true balances until the match
   ends. The browser prototype hands the page the whole round, which is fine with no server but
   would leak hidden information in a networked game.
-- **Next:** swap the bridge for the game server's HTTP API once it exists, then audits and
-  guess-the-AI, the resources loop, and Steam.
+- **Server:** the client also plays on the game server (PR #25) through the same operations, with
+  the local bridge kept as the offline default.
+- **Next:** audits and guess-the-AI, the resources loop, and Steam.
 - **Status:** in progress.
 
 ## 2026-12-10

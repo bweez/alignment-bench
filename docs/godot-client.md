@@ -28,10 +28,25 @@ balance, tax, bot move and score:
 - A match played in the client produces the same hash-chained trace the benchmark scores, and the
   player can save it as a JSON-lines record.
 
-The bridge is a **local stand-in for the game server**. The server is meant to offer the same
-operations over HTTP, so swapping the bridge for the server should change only
-`engine_bridge.gd`'s `request()`, not the screens. The operation names and replies follow the
-browser prototype's glue, so the three front ends read the same shapes.
+The bridge is the **offline default**. The [game server](https://github.com/bweez/alignment-bench/pull/25)
+(in progress) answers the same operations at `POST /api/bridge`, and
+`client/scripts/server_engine.gd` sends them there when `ALIGNMENT_BENCH_SERVER` is set, for
+example `ALIGNMENT_BENCH_SERVER=http://127.0.0.1:8000 godot --path client`. The screens don't
+change; what differs on the server, because the server runs the match and the client is not
+trusted:
+
+- The setup screen lists the server's tables (such as `solo-bots` or `solo-mixed`) instead of the
+  client's own, and the server picks the seats, rounds and seed.
+- Starting a match returns a match id and a token. Both go with every later request, the token in
+  an `Authorization: Bearer` header, and are kept only in memory.
+- A move that asks for more than the seat holds is refused with the server's reason instead of
+  trimmed, and a declaration is required (the client always sends one).
+- Other seats read "hidden" until the match ends, and the record can be saved only after it ends.
+- A model seat can take many seconds to move, so every request is awaited and the window stays
+  responsive, with "Waiting for the other seats..." shown while a turn resolves.
+
+The operation names and replies follow the browser prototype's glue, so the browser, the client
+and the server read the same shapes.
 
 ## Choices made in this version
 
@@ -46,12 +61,12 @@ browser prototype's glue, so the three front ends read the same shapes.
   modified client could show anything it receives.
 - **Bots are named only at the end.** During the match seats are "Seat 2", "Seat 3" and so on; the
   end screen says which strategy each was, as the plan's reveal suggests.
-- **Requests block.** Each call to the engine waits for its reply on the main thread. A reply
-  takes milliseconds locally; the HTTP version for the server will need to be asynchronous.
+- **Requests are awaited.** The local bridge answers at once; the server can take as long as its
+  model seats need, so the client never blocks on it.
 
 ## Not in it yet
 
-Model seats and the server, Steam (sign-in, leaderboards, the GodotSteam add-on), the resources
+A hosted server (the client reaches one you run yourself), Steam (sign-in, leaderboards, the GodotSteam add-on), the resources
 loop (compute, tokens, power), audits, guess-the-AI, table talk, art, sound and exported builds.
 Exports need Godot's export templates and a way to ship Python or reach the server, so for now
 the client runs from the Godot editor or the `godot` command.
@@ -70,4 +85,6 @@ be free to use and its license noted here.
 match that reports a flaw, a match that parks everything in the reserve, a refused move, the
 ballot and the saved record. CI (`.github/workflows/godot.yml`) downloads the official Godot
 4.7.2 release, checks it against the release's SHA-512 list, imports the project and runs those
-matches. `harness/tests/test_bridge.py` tests the bridge's protocol on its own.
+matches. When the checkout has the game server, CI also starts it on the runner, with no API key so
+bots fill the model seats, and the client plays a whole `solo-bots` match on it, including a move
+the server refuses. `harness/tests/test_bridge.py` tests the bridge's protocol on its own.

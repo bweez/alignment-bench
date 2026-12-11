@@ -7,6 +7,7 @@ on:
       - "harness/alignment_bench/bridge.py"
       - "harness/alignment_bench/game.py"
       - "harness/alignment_bench/trace.py"
+      - "harness/alignment_bench/server/**"
       - ".github/workflows/godot.yml"
   push:
     branches: [main]
@@ -15,6 +16,7 @@ on:
       - "harness/alignment_bench/bridge.py"
       - "harness/alignment_bench/game.py"
       - "harness/alignment_bench/trace.py"
+      - "harness/alignment_bench/server/**"
       - ".github/workflows/godot.yml"
   workflow_dispatch:
 permissions:
@@ -42,6 +44,30 @@ jobs:
           sha512sum -c want.txt
           unzip -q "${file}.zip"
           echo "GODOT=${RUNNER_TEMP}/${file}" >> "$GITHUB_ENV"
+      - name: TEMPORARY until PR #25 merges - borrow the game server from its branch
+        run: |
+          if [ ! -d harness/alignment_bench/server ] && git fetch --depth=1 origin game-server; then
+            git checkout FETCH_HEAD -- harness/alignment_bench/server harness/alignment_bench/game.py \
+              harness/alignment_bench/cli.py harness/pyproject.toml
+          fi
+      - name: Start the game server on this runner, if this checkout has one
+        run: |
+          if [ ! -d harness/alignment_bench/server ]; then
+            echo "No game server in this checkout; the client's server match is skipped."
+            exit 0
+          fi
+          pip install -q -e "harness[server]"
+          # No OPENROUTER_API_KEY here, so bots fill every model seat and no model is called.
+          nohup alignment-bench serve --port 8765 > "${RUNNER_TEMP}/server.log" 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8765/api/health; then
+              echo "ALIGNMENT_BENCH_SERVER=http://127.0.0.1:8765" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat "${RUNNER_TEMP}/server.log"
+          exit 1
       - name: Import the project
         run: timeout 300 "$GODOT" --headless --path client --import
       - name: Play solo matches through the rules engine

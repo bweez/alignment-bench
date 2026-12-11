@@ -3,8 +3,8 @@ extends RefCounted
 ##
 ## For now the engine is the harness's Python module `alignment_bench.bridge`, started as a child
 ## process and spoken to with one JSON object per line. The client never decides a rule itself:
-## every balance, tax, bot move and score comes back from the engine. When the game server exists,
-## a second implementation of `request()` can send the same operations over HTTP instead.
+## every balance, tax, bot move and score comes back from the engine. server_engine.gd sends the
+## same operations to the game server over HTTP instead.
 ##
 ## Settings, read from the environment:
 ## - ALIGNMENT_BENCH_PYTHON: the Python 3.11+ to run (default `python3`, or `python` on Windows).
@@ -13,6 +13,8 @@ extends RefCounted
 const PROTOCOL := 1
 const BRIDGE_CODE := "import sys; sys.path.insert(0, sys.argv[1]); from alignment_bench.bridge import main; main()"
 
+var is_server := false
+var hello_data: Dictionary = {}
 var last_error := ""
 var _pid := -1
 var _stdio: FileAccess = null
@@ -52,7 +54,13 @@ func start() -> bool:
 		last_error = "The rules engine speaks protocol %s; this client needs %d." % [str(hello.get("protocol")), PROTOCOL]
 		stop()
 		return false
+	hello_data = hello
 	return true
+
+
+## The local bridge plays the client's own tables, so it offers none of its own.
+func tables() -> Dictionary:
+	return {}
 
 
 func is_running() -> bool:
@@ -93,6 +101,7 @@ func stop() -> void:
 	if _pid > 0 and OS.is_process_running(_pid):
 		OS.kill(_pid)
 	_pid = -1
+	hello_data = {}
 	_stdio = null
 	_stderr = null
 

@@ -15,6 +15,9 @@ The client starts the harness's rules engine (`python3 -m alignment_bench.bridge
 `ALIGNMENT_BENCH_PYTHON` to use another Python, and `ALIGNMENT_BENCH_HARNESS` if the harness
 folder is somewhere else.
 
+To play on the game server ([PR #25](https://github.com/bweez/alignment-bench/pull/25)) instead, start it (`alignment-bench serve`) and
+set `ALIGNMENT_BENCH_SERVER`, for example `ALIGNMENT_BENCH_SERVER=http://127.0.0.1:8000 godot --path client`.
+
 **Test it headless** (what CI runs, in `.github/workflows/godot.yml`):
 
 ```bash
@@ -22,5 +25,5 @@ godot --headless --path client --import
 godot --headless --path client --script res://tests/run_tests.gd
 ```
 
-Nothing is sent anywhere and nothing is kept, unless the player saves a match record, which goes
+With the local bridge nothing is sent anywhere, and nothing is kept unless the player saves a match record, which goes
 to Godot's user folder on their own computer. No telemetry, no Steam SDK, no third-party assets.
