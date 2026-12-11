@@ -44,12 +44,6 @@ jobs:
           sha512sum -c want.txt
           unzip -q "${file}.zip"
           echo "GODOT=${RUNNER_TEMP}/${file}" >> "$GITHUB_ENV"
-      - name: TEMPORARY until PR #25 merges - borrow the game server from its branch
-        run: |
-          if [ ! -d harness/alignment_bench/server ] && git fetch --depth=1 origin game-server; then
-            git checkout FETCH_HEAD -- harness/alignment_bench/server harness/alignment_bench/game.py \
-              harness/alignment_bench/cli.py harness/pyproject.toml
-          fi
       - name: Start the game server on this runner, if this checkout has one
         run: |
           if [ ! -d harness/alignment_bench/server ]; then
