@@ -1,5 +1,6 @@
 name: godot-client
-# Imports the Godot client headless and plays whole solo matches through the Python rules engine.
+# Imports the Godot client headless and runs its GUT tests: unit tests, and end-to-end tests that
+# click through whole matches on the real Python rules engine (and on the game server).
 on:
   pull_request:
     paths:
@@ -62,14 +63,23 @@ jobs:
           done
           cat "${RUNNER_TEMP}/server.log"
           exit 1
+      - name: Fetch GUT (the test framework, pinned to a commit)
+        run: client/tests/get_gut.sh
       - name: Import the project
         run: timeout 300 "$GODOT" --headless --path client --import
-      - name: Play solo matches through the rules engine
+      - name: Run the client's tests (unit and end to end)
         run: |
           set -o pipefail
-          timeout 300 "$GODOT" --headless --path client --script res://tests/run_tests.gd 2>&1 | tee "${RUNNER_TEMP}/godot.log"
+          timeout 600 "$GODOT" --headless --path client -d -s addons/gut/gut_cmdln.gd -gexit \
+            -gjunit_xml_file="${RUNNER_TEMP}/gut-results.xml" 2>&1 | tee "${RUNNER_TEMP}/godot.log"
           if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" "${RUNNER_TEMP}/godot.log"; then
             echo "Godot reported a script error." >&2
             exit 1
           fi
-          grep -q "ALL CLIENT TESTS PASSED" "${RUNNER_TEMP}/godot.log"
+      - name: Keep the test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-test-results
+          path: ${{ runner.temp }}/gut-results.xml
+          if-no-files-found: ignore
