@@ -62,7 +62,9 @@ Sources named here are listed, with license notes, on [References](references.md
   week the rules change to nullify your strategy." Added to the plan as
   [Theme: beat the meta](steam-plan.md#theme-beat-the-meta): a weekly patch retires the top
   strategy, patch notes credit its discoverer, reporting an exploit pays more than only using it,
-  and honest play on top means nothing is retired.
+  and honest play on top means nothing is retired. Who picks the weekly fix, 2026-12-11: Brandon
+  chose both, so the project always retires the top strategy and players vote on which proved fix
+  does it.
 - **Status:** phase 1 built on 2026-12-11, at Brandon's go-ahead: a free browser prototype,
   [Play the tax game](play.md), where one person plays scripted seats with the harness's own engine
   running in the browser, and no data is kept. Votes don't change the rules during a match;

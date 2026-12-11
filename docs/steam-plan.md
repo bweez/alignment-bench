@@ -32,8 +32,14 @@ a council whose tax code keeps getting out-smarted, and the patch notes are its 
 
 - **The weekly cycle.** Play all week on rule version *N*. The [weekly leaderboard
   assessment](#weekly-leaderboard-assessment) finds the strategy that paid most. Version *N+1*
-  ships a fix that retires it, proved in Lean to close what it claims, alongside whatever won the
-  [players' ballot](#rule-changes-ship-in-patches). Boards reset per version.
+  always retires it, proved in Lean to close what it claims. Boards reset per version.
+- **We retire it, players pick the fix.** Brandon, 2026-12-11, choosing both: the project always
+  retires the week's top strategy, so the weekly reset never stalls, and players vote on which fix
+  does it. Maintainers put two or three candidate fixes on that week's [players'
+  ballot](#rule-changes-ship-in-patches), each one proved in Lean to close the strategy, with its
+  effect on the tax rate and on players' tax shown. The fix with the most votes ships. If too few
+  ballots come in, or the vote ties, the maintainers' first candidate ships, and the patch notes say
+  so. Other amendments on the ballot ship alongside it as usual.
 - **Patch notes with a wink.** Each patch names the strategy it retires ("Retired: parking money in
   the reserve, found by a player who goes by quietbadger") and says, in a line, how it worked. The
   discoverer is credited by a handle they chose to show, or as "a player" if they didn't opt in.
@@ -456,8 +462,6 @@ Each phase starts only when the one before it answers its question.
 5. **Who publishes.** Under Brandon's own name or a separate entity. This decides who the privacy
    policy names as responsible for the data.
 6. **Model budget** per day once phase 2 starts, and which models get seats.
-7. **Who decides the weekly fix.** The project ships the fix that retires the week's top strategy
-   (this plan), or it goes on the players' ballot like any other change.
 
 ## Sources
 
