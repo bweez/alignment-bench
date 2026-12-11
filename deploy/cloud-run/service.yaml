@@ -1,0 +1,38 @@
+# Cloud Run service for the game server. Replace PROJECT_ID, REGION and the image, then:
+#   gcloud run services replace deploy/cloud-run/service.yaml --region REGION
+# Nothing here has been deployed; see docs/server.md, "Hosting on Cloud Run".
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: game-server
+  annotations:
+    run.googleapis.com/ingress: all
+spec:
+  template:
+    metadata:
+      annotations:
+        # One copy only: matches live in the server's memory, so a second copy would not
+        # find them. Zero when idle, so an idle server costs nothing.
+        autoscaling.knative.dev/maxScale: "1"
+        autoscaling.knative.dev/minScale: "0"
+    spec:
+      serviceAccountName: game-server@PROJECT_ID.iam.gserviceaccount.com
+      containerConcurrency: 80
+      # A turn waits at most --model-timeout (30 s) for each model seat; they move together.
+      timeoutSeconds: 120
+      containers:
+        - image: REGION-docker.pkg.dev/PROJECT_ID/game-server/game-server:latest
+          resources:
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          env:
+            - name: MODELS
+              value: baseline
+            - name: FREE_REQUESTS_PER_DAY
+              value: "40"
+            - name: OPENROUTER_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: openrouter-api-key
+                  key: latest

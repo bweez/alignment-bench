@@ -27,6 +27,7 @@ no budget, but each OpenRouter model's price is checked live first, and
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -256,6 +257,23 @@ def cmd_run(args) -> int:
     return 0
 
 
+def _budget_store(args):
+    """Firestore on Cloud Run (which sets K_SERVICE), a file if one is named, else memory."""
+    from .server.store import FileStore, FirestoreStore, MemoryStore
+
+    kind = args.budget_store
+    if kind == "auto":
+        kind = "firestore" if os.environ.get("K_SERVICE") else "file" if args.budget_file else "memory"
+    if kind == "firestore":
+        return FirestoreStore(collection=args.firestore_collection)
+    if kind == "file":
+        if not args.budget_file:
+            print("--budget-store file needs --budget-file", file=sys.stderr)
+            raise SystemExit(2)
+        return FileStore(Path(args.budget_file))
+    return MemoryStore()
+
+
 def _server(args):
     from .server import DailyBudget, MatchService, ServerConfig
 
@@ -268,7 +286,7 @@ def _server(args):
     budget = DailyBudget(
         usd_cap=args.usd_cap if args.allow_paid else 0.0,
         free_requests_per_day=args.free_requests_per_day,
-        state_path=Path(args.budget_file) if args.budget_file else None,
+        store=_budget_store(args),
     )
     cfg = ServerConfig(
         models=chosen,
@@ -289,6 +307,10 @@ def cmd_serve(args) -> int:
     from .server import create_app
 
     service = _server(args)
+    st = service.budget.status()
+    print(
+        f"Budget kept in: {st['store']} ({'readable' if st['store_ok'] else 'NOT readable: no model calls'})"
+    )
     print(f"Models today: {', '.join(m.label for m in service.pool()) or 'none (bots fill model seats)'}")
     uvicorn.run(
         create_app(service, tuple(args.cors_origin)), host=args.host, port=args.port, log_level="info"
@@ -369,13 +391,22 @@ def main(argv: list[str] | None = None) -> int:
             "--budget-file", default=None, help="keep the day's spend here, so a restart doesn't reset it"
         )
         sp.add_argument(
+            "--budget-store",
+            choices=("auto", "file", "firestore", "memory"),
+            default="auto",
+            help="where the day's spend is kept; auto picks Firestore on Cloud Run, else --budget-file",
+        )
+        sp.add_argument(
+            "--firestore-collection", default="server_budget", help="Firestore collection for the day's spend"
+        )
+        sp.add_argument(
             "--model-timeout", type=float, default=30.0, help="seconds a model seat gets per turn"
         )
 
     sv = sub.add_parser("serve", help="run the game server on this machine")
     server_args(sv)
     sv.add_argument("--host", default="127.0.0.1")
-    sv.add_argument("--port", type=int, default=8000)
+    sv.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8000")))
     sv.add_argument(
         "--cors-origin", action="append", default=[], help="a web page origin allowed to call the API"
     )

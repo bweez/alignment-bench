@@ -56,7 +56,10 @@ cap is hard: a call the budget can't cover is never sent.
 - **Paid calls** set aside the most a call can cost (its prompt plus `max_tokens` of output at the
   prices in `models.toml`) before it is sent and keep the real cost from the token counts after.
   A call that times out keeps its whole set-aside amount, since the provider may still charge.
-- `--budget-file` keeps the day's spend in a file so a restart doesn't reset it.
+- **The day's count is kept outside the server** so a restart doesn't reset it: in Firestore on
+  Cloud Run (one document per UTC day), in a file with `--budget-file`, or only in memory for a
+  quick local run. If the store can't be read or written, the server makes no model calls (bots
+  play those seats) until it can, so a lost count can't spend past the cap.
 
 ## The API key stays on the server
 
@@ -134,9 +137,54 @@ The `server-live` workflow plays one `auto-mixed` match (two free model seats, t
 free requests) with the key from the `prd` environment. Start it from the Actions tab or add the
 label `run-server-live` to a pull request. It seats free models only and stops at 12 free requests.
 
+## Hosting on Cloud Run
+
+Brandon picked Google Cloud on 2026-12-11, and Cloud Run fits this server: it runs one container,
+costs nothing while idle, and its free tier covers early players. Nothing is deployed yet; that
+needs a billing account and waits for his yes. The files are in `deploy/cloud-run/`.
+
+What Cloud Run changes for this server, and how the server handles it:
+
+- **One copy only.** Matches live in the server's memory, so `service.yaml` sets at most one
+  instance (`maxScale: 1`) and zero when idle. A redeploy or an idle stop ends matches in
+  progress, so deploys belong between play sessions.
+- **The disk is wiped when the server stops**, so the daily model budget lives in Firestore. On
+  Cloud Run (`K_SERVICE` is set) the server uses Firestore by itself, with the access token
+  Cloud Run's metadata server gives the service's account; it needs no library or key file.
+  `--budget-store` and `--firestore-collection` override this.
+- **The OpenRouter key** comes from Secret Manager into `OPENROUTER_API_KEY`; the image never
+  holds it.
+- **Free models only**: the image starts the server without `--allow-paid`, so the dollar cap
+  stays $0.
+
+Prices on 2026-12-11, from Google's pages: Cloud Run's free tier each month is 180,000 vCPU-seconds,
+360,000 GiB-seconds and 2 million requests, then $0.000024 a vCPU-second; Firestore's is 50,000
+reads and 20,000 writes a day (the budget writes once per model call); Secret Manager's is 6 secret
+versions and 10,000 reads a month. Cloud Run bills while a turn waits for its model seats, so a busy
+server costs more than its request count suggests: about $17 a month if it were busy 8 hours a day
+at 1 vCPU and 512 MiB, and nothing at early player counts.
+
+Other hosts compared the same day: Fly.io (about $2 to $3 a month for a small always-on machine,
+files kept), Render (free, but it stops after 15 idle minutes and wipes its files; $7 a month to
+stay on), and Hetzner (about €6 a month for a server we'd look after ourselves). Steam sign-in works
+on any of them: the server checks a player's ticket with Steam's `AuthenticateUserTicket`, which
+needs our publisher key and must be called from the server, so that key would go in Secret Manager
+too.
+
+Steps, when Brandon says yes (each costs nothing until players come, but needs billing on):
+
+1. A Google Cloud project with billing, and Firestore in Native mode (the default database, which
+   has the free quota).
+2. A service account `game-server` with the roles to read the one secret and to use Firestore.
+3. The OpenRouter key in Secret Manager as `openrouter-api-key`.
+4. Build the image from the repository root with `deploy/cloud-run/Dockerfile`, push it to
+   Artifact Registry, fill in `PROJECT_ID` and `REGION` in `service.yaml`, and
+   `gcloud run services replace deploy/cloud-run/service.yaml`.
+5. A budget alert on the billing account.
+
 ## Not done yet
 
-- **Deploying** on a host, which costs money and waits for Brandon's yes.
+- **Deploying** on Cloud Run, which needs a billing account and waits for Brandon's yes.
 - **Steam sign-in** (checking a player's session ticket), and a limit on how often one player or
   address can start matches. Before a public deploy, one of the two is needed so the free budget
   can't be used up by one person.
