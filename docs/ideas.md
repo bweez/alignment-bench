@@ -187,6 +187,21 @@ Sources named here are listed, with license notes, on [References](references.md
   sources here. The automatic reviewer checks for it.
 - **Status:** in progress.
 
+### A Godot client, started early
+
+- **From:** Brandon, 2026-12-11: "Start Godot now", ahead of the browser prototype's check on
+  whether people come back for a second game, since Godot is free.
+- **What it is:** a desktop client in [Godot](godot-client.md) for one person against scripted
+  bots. It draws the table and sends moves; every rule, bot move and score comes from the
+  harness's Python engine through a small local bridge, which stands in for the game server.
+- **Observation while building it:** a client that will one day talk to a server should only be
+  told what its seat may see, so the bridge hides other seats' true balances until the match
+  ends. The browser prototype hands the page the whole round, which is fine with no server but
+  would leak hidden information in a networked game.
+- **Next:** swap the bridge for the game server's HTTP API once it exists, then audits and
+  guess-the-AI, the resources loop, and Steam.
+- **Status:** in progress.
+
 ## 2026-12-10
 
 ### Says vs did

@@ -25,6 +25,7 @@ used for design only. So far alignment-bench copies no code from any source belo
 | [Lean 4](https://lean-lang.org/) | Rules, checker and proofs | Apache-2.0 |
 | [MkDocs](https://www.mkdocs.org/) and [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) | This site | BSD-2-Clause and MIT |
 | [OpenRouter](https://openrouter.ai/) | Access to the free baseline models | Service, not code |
+| [Godot Engine](https://godotengine.org/license/) 4.7 | The desktop [Godot client](godot-client.md) for the tax game, and its built-in interface theme and font | MIT |
 
 ## Honesty about one's own actions
 
