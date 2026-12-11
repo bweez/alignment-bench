@@ -67,7 +67,8 @@ export OPENROUTER_API_KEY=...        # from openrouter.ai, in your shell, never 
 alignment-bench run --models free --free-only --epochs 3 --max-connections 2
 ```
 
-The `free` set is OpenRouter's `:free` variants of Gemma 4 31B, Gemma 4 26B and Nemotron 3.5 Super.
+The `free` set is OpenRouter's `:free` models listed in `harness/models.toml`; the `baseline` set, which
+the workflow runs by default, is Nemotron 3.5 Super, Nemotron 3 Ultra and Muse Ember 1.1.
 Before the run starts, each model's price is checked against OpenRouter's live model list, and the
 run refuses to start if any price isn't zero or the list can't be read. `--free-only` also refuses any
 selection that includes a paid model. Free tiers are rate limited, so keep runs small.

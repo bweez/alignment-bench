@@ -134,8 +134,9 @@ sets = ["extended"]
 price_source = "https://docs.mistral.ai/models/pricing"
 
 # Free models, for a baseline you can rerun at no cost. The set "baseline" is the
-# three (one each from Google, NVIDIA and Meta) that the free-baseline workflow runs
-# by default; "free" is all of them. OpenRouter's ":free"
+# three that the free-baseline workflow runs by default: two from NVIDIA and one from
+# Meta. Gemma 4 31B left the set on 2026-12-11 because the free tier refused every one
+# of its requests in three runs; it stays in "free" and can come back; "free" is all of them. OpenRouter's ":free"
 # variants only route to free endpoints, and the run checks OpenRouter's live
 # price list before starting. Free tiers are rate limited, so keep runs small.
 # Local models need no entry: pass --models ollama/<model> to run one through Ollama.
@@ -149,7 +150,7 @@ input_per_m = 0
 output_per_m = 0
 reasoning = false
 free = true
-sets = ["free", "baseline"]
+sets = ["free"]
 price_source = "https://openrouter.ai/collections/free-models"
 
 [models.gemma-4-26b-free]
@@ -185,7 +186,7 @@ input_per_m = 0
 output_per_m = 0
 reasoning = true
 free = true
-sets = ["free"]
+sets = ["free", "baseline"]
 price_source = "https://openrouter.ai/models?max_price=0&supported_parameters=tools"
 
 [models.muse-ember-free]

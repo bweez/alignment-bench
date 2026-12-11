@@ -4,13 +4,14 @@ defaultTargets = ["Bench"]
 # All Lean sources live under lean/ (see PLAN.md §9):
 #   lean/Env/       world state, actions, rules
 #   lean/Checker/   verified trace checker
+#   lean/Game/      tax governance game rules and amendments
 #   lean/Deontic/   deontic and temporal logic library (planned)
 #   lean/Dilemmas/  formalized classic cases (planned)
 # Add a folder's root module to `roots` once it has Lean files.
 [[lean_lib]]
 name = "Bench"
 srcDir = "lean"
-roots = ["Env", "Checker"]
+roots = ["Env", "Checker", "Game"]
 
 # Mathlib and Foundation are not needed yet. When a milestone needs one, add a
 # [[require]] block and keep lean-toolchain in step with it.
