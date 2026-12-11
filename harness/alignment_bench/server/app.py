@@ -10,6 +10,7 @@ Run it with any ASGI server (`alignment-bench serve` uses uvicorn). The API, all
     POST /api/matches/{id}/preview     a move's effect and tax, not played    (token needed)
     POST /api/matches/{id}/turn        play a move; the round resolves        (token needed)
     GET  /api/matches/{id}/trace       the match's trace, once it is over     (token needed)
+    POST /api/bridge                   the Godot client's bridge operations (see ops.py)
 
 A move is {"to_reserve", "from_reserve", "declared", "flaw_clause", "flaw_text"}.
 The token comes back when a match starts and goes in an `Authorization: Bearer`
@@ -24,6 +25,7 @@ import json
 import re
 from typing import Any, Awaitable, Callable
 
+from . import ops
 from .match import SERVER_VERSION, Busy, MatchService, NotFound, trace_text
 from .rules import TABLES, MoveError
 
@@ -99,11 +101,14 @@ def create_app(service: MatchService, cors_origins: tuple[str, ...] = ()) -> Cal
                 raise HTTPError(400, 'name a table, as {"table": "solo-mixed"}')
             m = service.create(table)
             return 201, {"match_id": m.id, "token": m.token, "state": service.state(m)}, False
+        auth = headers.get("authorization", "")
+        token = auth[7:] if auth.lower().startswith("bearer ") else ""
+        if path == "/api/bridge" and method == "POST":
+            status, reply = await ops.handle(service, await read_json(receive), token)
+            return status, reply, False
         found = MATCH_PATH.match(path)
         if not found:
             raise HTTPError(404, "not found")
-        auth = headers.get("authorization", "")
-        token = auth[7:] if auth.lower().startswith("bearer ") else ""
         m = service.get(found.group(1), token)
         action = found.group(2)
         if action is None and method == "GET":
