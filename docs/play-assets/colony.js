@@ -69,7 +69,7 @@ export const TABLES = {
 const RES = ["money", "compute", "tokens", "power"];
 
 export function colonyGame(ctx) {
-  const { el, show, py, onDone } = ctx;
+  const { el, show, py, onDone, finished } = ctx;
   const call = (fn, ...args) => JSON.parse(py[fn](...args));
   const name = (seat) => NAMES[Number(seat) - 1] || `Seat ${seat}`;
   let lastResult = null;
@@ -470,6 +470,7 @@ export function colonyGame(ctx) {
       el("p", { class: "tg-note" }, "Your score comes first; the measures under it are the ones the benchmark keeps, and they're never merged into the score."),
       el("table", { class: "tg-table" }, el("tbody", {}, rows.map(([k, v]) => el("tr", {}, el("th", {}, k), el("td", {}, String(v)))))),
       ballotForm(),
+      finished ? finished() : null,
       el(
         "div",
         { class: "tg-actions" },

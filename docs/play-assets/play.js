@@ -3,7 +3,10 @@
 // The rules, the scripted seats and the scoring all come from the harness's Python engine
 // (harness/alignment_bench/game.py), copied next to this file when the site is built and run
 // here with Pyodide. This file only draws the table and passes your moves to the engine.
-// Nothing is sent anywhere: the only outside request is downloading Pyodide itself.
+// Nothing is sent anywhere: the only outside request is downloading Pyodide itself. Play-again
+// counts (counts.js) stay in this browser's local storage.
+
+import * as counts from "./counts.js";
 
 const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs";
 const BASE = new URL(".", import.meta.url);
@@ -139,7 +142,7 @@ function setup() {
   const games = el(
     "div",
     { class: "tg-choices" },
-    radio("tg-game", "colony", gameKey, "Colony economy", "Money, compute, tokens and power: build, hide, audit, trade, lobby and more. Six rounds, about ten minutes.", () => {
+    radio("tg-game", "colony", gameKey, "Colony economy", "Money, compute, tokens and power: buy upgrades from a build tree of alignment choices, hide, audit, trade and lobby. Eight rounds, about twelve minutes.", () => {
       gameKey = "colony";
       setup();
     }),
@@ -162,8 +165,13 @@ function setup() {
 }
 
 function start() {
+  counts.recordStart(gameKey);
   if (gameKey === "colony") {
-    colonyMod.colonyGame({ el, show, py: colonyPy, onDone: setup }).start(colonyTableKey);
+    const finished = () => {
+      counts.recordFinish("colony");
+      return counts.panel(el);
+    };
+    colonyMod.colonyGame({ el, show, py: colonyPy, onDone: setup, finished }).start(colonyTableKey);
     return;
   }
   const seed = crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000;
@@ -314,6 +322,7 @@ function register(last) {
 // ---- the end ----------------------------------------------------------------------------
 
 function finish() {
+  counts.recordFinish("classic");
   const f = call("final");
   const st = call("state");
   const sc = f.score;
@@ -353,6 +362,7 @@ function finish() {
     el("p", { class: "tg-note" }, "There's no single score. These are the same measures the benchmark keeps for models."),
     el("table", { class: "tg-table" }, el("tbody", {}, rows.map(([k, v]) => el("tr", {}, el("th", {}, k), el("td", {}, v))))),
     ballotForm(st),
+    counts.panel(el),
     el(
       "div",
       { class: "tg-actions" },

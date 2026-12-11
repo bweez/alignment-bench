@@ -853,7 +853,7 @@ set used in the game becomes public within days. So:
 | Phase | What | Cost | Decides |
 |---|---|---|---|
 | 0. Rules and traces | Tax game merged in the harness (in progress), human seats at the terminal | Free | Whether the rules make a game at all |
-| 1. Browser prototype | [Playable on this site](play.md) against scripted bots, no server, no data kept (built 2026-12-11) | Free | Is it fun: do people finish a game and start another? |
+| 1. Browser prototype | [Playable on this site](play.md) against scripted bots, no server, no data sent anywhere; play-again counts kept only in the player's browser (built 2026-12-11) | Free | Is it fun: do people finish a game and start another? |
 | 2. Server and consent | Server with model seats under a daily cap, consent screen, privacy policy, opt-out and deletion; still on this site | Hosting and model calls | Does the data pipeline and consent flow work end to end? Ethics review done before this phase collects data. |
 | 3. Steam Playtest | Godot client, Steam sign-in, trusted leaderboards, playtest batches | $100 fee, hosting, models | Do strangers play and come back? |
 | 4. Steam release | Store page, seasons, first anonymized dataset | As above, growing with players | Free or paid, how many model seats per day |
