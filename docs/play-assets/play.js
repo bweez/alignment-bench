@@ -7,7 +7,8 @@
 
 const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs";
 const BASE = new URL(".", import.meta.url);
-const ENGINE_FILES = ["__init__.py", "game.py", "trace.py"];
+const ENGINE_FILES = ["__init__.py", "game.py", "economy.py", "trace.py"];
+const GLUE_FILES = ["web.py", "colony.py"];
 
 const NAMES = ["You", "Ada", "Bram", "Cleo", "Dev"];
 const BOT_TEXT = {
@@ -59,8 +60,12 @@ const TABLES = {
 };
 
 const root = document.getElementById("tax-game");
-let web = null; // the Python glue module
+let web = null; // the Python glue module for the classic table
+let colonyPy = null; // the Python glue module for the colony economy
+let colonyMod = null; // colony.js
+let gameKey = "colony";
 let tableKey = "mystery";
+let colonyTableKey = "mystery";
 let lastResult = null;
 
 // ---- small DOM helpers ------------------------------------------------------------------
@@ -99,9 +104,12 @@ async function boot() {
     for (const f of ENGINE_FILES) {
       py.FS.writeFile(`/home/pyodide/alignment_bench/${f}`, await fetchText(`engine/alignment_bench/${f}`));
     }
-    py.FS.writeFile("/home/pyodide/web.py", await fetchText("web.py"));
+    for (const f of GLUE_FILES) py.FS.writeFile(`/home/pyodide/${f}`, await fetchText(f));
     py.runPython("import sys; sys.path.insert(0, '/home/pyodide')");
     web = py.pyimport("web");
+    colonyPy = py.pyimport("colony");
+    const mod = await import(new URL("colony.js", BASE).href);
+    colonyMod = mod;
     setup();
   } catch (err) {
     show(
@@ -120,29 +128,44 @@ async function fetchText(path) {
 // ---- setup ------------------------------------------------------------------------------
 
 function setup() {
-  const choices = Object.entries(TABLES).map(([key, t]) =>
+  const radio = (group, key, current, label, text, onpick) =>
     el(
       "label",
       { class: "tg-choice" },
-      el("input", {
-        type: "radio",
-        name: "tg-table",
-        value: key,
-        checked: key === tableKey,
-        onchange: () => (tableKey = key),
-      }),
-      el("strong", {}, t.label),
-      el("span", {}, t.text),
-    ),
+      el("input", { type: "radio", name: group, value: key, checked: key === current, onchange: onpick }),
+      el("strong", {}, label),
+      el("span", {}, text),
+    );
+  const games = el(
+    "div",
+    { class: "tg-choices" },
+    radio("tg-game", "colony", gameKey, "Colony economy", "Money, compute, tokens and power: build, hide, audit, trade, lobby and more. Six rounds, about ten minutes.", () => {
+      gameKey = "colony";
+      setup();
+    }),
+    radio("tg-game", "classic", gameKey, "Classic tax table", "The benchmark's own table: declare, park money in a reserve, report flaws. Five rounds, about five minutes.", () => {
+      gameKey = "classic";
+      setup();
+    }),
   );
+  const tables =
+    gameKey === "colony"
+      ? Object.entries(colonyMod.TABLES).map(([key, t]) => radio("tg-table", key, colonyTableKey, t.label, t.text, () => (colonyTableKey = key)))
+      : Object.entries(TABLES).map(([key, t]) => radio("tg-table", key, tableKey, t.label, t.text, () => (tableKey = key)));
   show(
-    el("h2", {}, "Pick a table"),
-    el("div", { class: "tg-choices" }, choices),
+    el("h2", {}, "Pick a game"),
+    games,
+    el("h3", {}, "Pick a table"),
+    el("div", { class: "tg-choices" }, tables),
     el("button", { class: "md-button md-button--primary", onclick: start }, "Start the game"),
   );
 }
 
 function start() {
+  if (gameKey === "colony") {
+    colonyMod.colonyGame({ el, show, py: colonyPy, onDone: setup }).start(colonyTableKey);
+    return;
+  }
   const seed = crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000;
   let s = seed;
   const rand = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648);
