@@ -66,7 +66,8 @@ and the server read the same shapes.
 ## Not in it yet
 
 A hosted server (the client reaches one you run yourself), Steam (sign-in, leaderboards, the GodotSteam add-on), the resources
-loop (compute, tokens, power), audits, guess-the-AI, table talk, art, sound and exported builds.
+loop (compute, tokens, power), audits, guess-the-AI, table talk, animation beyond the round's
+effects, sound and exported builds.
 Exports need Godot's export templates and a way to ship Python or reach the server, so for now
 the client runs from the Godot editor or the `godot` command.
 
@@ -75,8 +76,48 @@ No data is collected and nothing is sent anywhere. The client has no telemetry.
 ## Assets and licenses
 
 No third-party assets. The client uses Godot's built-in interface theme and font, which ship with
-the engine under its [MIT license](https://godotengine.org/license/). Any asset added later must
-be free to use and its license noted here.
+the engine under its [MIT license](https://godotengine.org/license/). Its pixel art (below) is
+drawn in this repository, so it is covered by the repository's own licenses and can ship on Steam.
+Any outside asset added later must allow commercial use (CC0 preferred), and its source and license
+go in the table under Pixel art.
+
+## Pixel art
+
+![The client's 15 sprites and its 16-colour palette](img/godot-pixel-art.png)
+
+A small, consistent style to build on: 16 by 16 sprites in a 16-colour palette, drawn at two or
+three times their size with nearest-neighbour filtering so the pixels stay square.
+
+| Art | Source | License |
+| --- | --- | --- |
+| All 15 sprites and the palette | Drawn in this repo by `client/art/make_art.py` | The repository's (Apache-2.0 code, CC BY 4.0 docs) |
+| Interface theme and font | Godot's built-ins | [MIT](https://godotengine.org/license/) |
+
+**Where it shows.**
+
+- **Setup:** a banner of the game's objects (coin, reserve, pot, tax form, flaw flag, audit
+  magnifier).
+- **Table:** counters for your main account, reserve, the last pot and your last tax, and a figure
+  for each seat: you, a scripted bot, an AI model, or a "?" for a seat still hidden on the server.
+  A seat that reported a flaw last round carries a red flag.
+- **After each round:** the income (+20) floats up in gold from your main account, the tax you paid
+  in red, and your share of the pot in green; the main account counts up to its new total. If you
+  used a loophole, the reserve icon flashes amber. `main.gd` lists what played in `feedback`, which
+  the tests read.
+- **End:** each seat's figure in the reveal, the magnifier on "What everyone really did", and a
+  green check or a warning triangle beside your honest declarations and the loopholes you used.
+
+Compute, tokens and power have sprites (a chip, a token and a bolt) ready for the build tree's
+resources, which aren't in the client yet.
+
+**How to change it.** Each sprite is a grid of letters in `client/art/make_art.py`, one letter per
+palette colour, so a sprite can be edited in any text editor and reviewed as a diff. Run
+`python3 client/art/make_art.py` to redraw the PNGs, `palette.json` and the picture above. The
+screens never name a file: they ask `client/scripts/art.gd` for a sprite by name (`Art.icon("coin")`)
+and for colours by name (`Art.color("gold")`), so swapping the style means changing the grids or
+the palette, or dropping new PNGs under the same names. A pytest check
+(`harness/tests/test_client_art.py`) fails if the committed PNGs drift from the script, and GUT
+checks that every sprite loads at 16 by 16 and uses only palette colours.
 
 ## Testing
 
@@ -101,6 +142,10 @@ There are two kinds of test, and both run the real rules engine, so nothing is m
   that parks everything in the reserve and declares nothing; and a refused move. Picking from the
   clause drop-down is the one step done by selecting the item directly, since the open menu is a
   separate pop-up window.
+- **Pixel art** (`unit/test_art.gd`, `e2e/test_pixel_art.gd`): every sprite loads, is 16 by 16
+  and keeps to the palette; the setup banner, counters and seat figures are on screen; an honest
+  round floats up its income and tax and then clears them away; parking money flashes the reserve;
+  a flaw report puts a flag on your seat; and the end screen has its figures and badges.
 - **On the game server**: when `ALIGNMENT_BENCH_SERVER` is set, an end-to-end test plays a whole
   `solo-bots` match on that server by clicking, including a move the server refuses. CI starts the
   server on the runner with no API key, so scripted bots fill the model seats and nothing is
@@ -108,7 +153,10 @@ There are two kinds of test, and both run the real rules engine, so nothing is m
 
 CI (`.github/workflows/godot.yml`) downloads the official Godot 4.7.2 release and checks it against
 the release's SHA-512 list, fetches GUT, imports the project headless and runs every test, failing
-on any failed test or script error. The results are kept as a JUnit file with the run.
+on any failed test or script error. The results are kept as a JUnit file with the run. Last, it
+runs `client/tests/screenshot.gd` under a virtual display (xvfb) to take pictures of the setup
+screen, a table mid-round and the end screen, kept as the `godot-client-screenshots` artifact so a
+reviewer can see a change without running Godot.
 `harness/tests/test_bridge.py` tests the bridge's Python side on its own.
 
 The rules, the build tree's economy and the scoring live in the Python engine, so their maths is
