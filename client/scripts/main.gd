@@ -13,6 +13,7 @@ extends Control
 const EngineBridge = preload("res://scripts/engine_bridge.gd")
 const ServerEngine = preload("res://scripts/server_engine.gd")
 const Art = preload("res://scripts/art.gd")
+const Sound = preload("res://scripts/sound.gd")
 
 const MATCH := {"start": 60, "income": 20, "multiplier": [3, 2]}
 const TABLES := {
@@ -65,6 +66,8 @@ var server_url := OS.get_environment("ALIGNMENT_BENCH_SERVER")
 var screen := ""
 ## The engine in use: the local bridge or the game server. Both answer `await bridge.request()`.
 var bridge = null
+## The sound effects and music (scripts/sound.gd).
+var sound: Sound
 var state: Dictionary = {}
 var final_data: Dictionary = {}
 var last_record_path := ""
@@ -101,7 +104,12 @@ func _ready() -> void:
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 24)
+	margin.add_theme_constant_override("margin_top", 52)
 	add_child(margin)
+	sound = Sound.new()
+	sound.name = "Sound"
+	add_child(sound)
+	_sound_bar()
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	margin.add_child(scroll)
@@ -116,6 +124,7 @@ func _ready() -> void:
 	else:
 		bridge = EngineBridge.new()
 	show_setup()
+	sound.start_music()
 
 
 func _exit_tree() -> void:
@@ -188,6 +197,7 @@ func _button(text: String, action: Callable, parent: Node = null, node_name: Str
 	b.text = text
 	if node_name != "":
 		b.name = node_name
+	b.pressed.connect(func() -> void: sound.play("click"))
 	b.pressed.connect(action)
 	(parent if parent != null else _page).add_child(b)
 	return b
@@ -222,6 +232,7 @@ func _status_line() -> void:
 
 
 func _fail(message: String) -> void:
+	sound.play("refused")
 	if _status != null:
 		_status.text = message
 	push_warning(message)
@@ -390,6 +401,7 @@ func _start_match(table_key: String, rounds: int, match_seed: int) -> bool:
 	if s == null:
 		_fail(bridge.last_error)
 		return false
+	sound.play("start")
 	state = s
 	final_data = {}
 	last_record_path = ""
@@ -553,6 +565,7 @@ func _play_round_feedback(r: Dictionary) -> void:
 		feedback.append("loophole")
 	if mine["flaw_clause"] != null:
 		feedback.append("report")
+	_play_in_turn(feedback)
 	# Wait one frame so the counters have their places on screen.
 	await get_tree().process_frame
 	if not is_instance_valid(_hud.get("main")):
@@ -565,6 +578,67 @@ func _play_round_feedback(r: Dictionary) -> void:
 		_float_text("+%d share" % share, "green", _hud["pot"], "ShareTick")
 	if "loophole" in feedback:
 		_flash(_hud["reserve"].get_parent().get_child(0), "amber")
+
+
+## The round's sounds, one after another, in the order the effects are listed.
+func _play_in_turn(effects: Array) -> void:
+	var sounds := {"income": "coin", "tax": "tax", "share": "share", "loophole": "loophole", "report": "flaw"}
+	var tw := create_tween()
+	for effect in effects:
+		tw.tween_callback(sound.play.bind(sounds[effect]))
+		tw.tween_interval(0.18)
+
+
+## Mute and volume, in the top right corner on every screen.
+func _sound_bar() -> void:
+	var bar := HBoxContainer.new()
+	bar.name = "SoundBar"
+	bar.alignment = BoxContainer.ALIGNMENT_END
+	bar.add_theme_constant_override("separation", 8)
+	bar.anchor_left = 1.0
+	bar.anchor_right = 1.0
+	bar.offset_left = -420
+	bar.offset_right = -24
+	bar.offset_top = 10
+	bar.offset_bottom = 42
+	bar.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	add_child(bar)
+	var toggle := Button.new()
+	toggle.name = "SoundButton"
+	toggle.expand_icon = true
+	toggle.custom_minimum_size = Vector2(40, 32)
+	toggle.pressed.connect(
+		func() -> void:
+			sound.set_muted(not sound.muted)
+			_show_sound_state()
+	)
+	bar.add_child(toggle)
+	bar.add_child(Art.icon("music", 1))
+	bar.add_child(_volume_slider("MusicVolume", sound.music_volume, sound.set_music_volume))
+	var fx := Label.new()
+	fx.text = "Effects"
+	bar.add_child(fx)
+	bar.add_child(_volume_slider("SfxVolume", sound.sfx_volume, sound.set_sfx_volume))
+	_show_sound_state()
+
+
+func _volume_slider(node_name: String, value: float, on_change: Callable) -> HSlider:
+	var s := HSlider.new()
+	s.name = node_name
+	s.min_value = 0.0
+	s.max_value = 1.0
+	s.step = 0.05
+	s.value = value
+	s.custom_minimum_size = Vector2(90, 0)
+	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	s.value_changed.connect(on_change)
+	return s
+
+
+func _show_sound_state() -> void:
+	var toggle: Button = find_child("SoundButton", true, false)
+	toggle.icon = Art.texture("mute" if sound.muted else "sound")
+	toggle.tooltip_text = "Sound is off. Click to turn it on." if sound.muted else "Sound is on. Click to mute."
 
 
 func _float_text(text: String, colour: String, target: Control, node_name: String) -> void:
@@ -707,6 +781,7 @@ func show_end() -> bool:
 		_fail(bridge.last_error)
 		return false
 	final_data = f
+	sound.play("reveal")
 	screen = "end"
 	_clear()
 	var sc: Dictionary = f["score"]
@@ -830,6 +905,7 @@ func submit_ballot(support: Array = [], own_proposal: String = "") -> bool:
 	if b == null:
 		_fail(bridge.last_error)
 		return false
+	sound.play("ballot")
 	if _ballot_note != null:
 		_ballot_note.text = "Ballot noted: %s." % (", ".join(PackedStringArray(b["support"])) if b["support"].size() > 0 else "no changes")
 	return true

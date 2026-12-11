@@ -67,7 +67,7 @@ and the server read the same shapes.
 
 A hosted server (the client reaches one you run yourself), Steam (sign-in, leaderboards, the GodotSteam add-on), the resources
 loop (compute, tokens, power), audits, guess-the-AI, table talk, animation beyond the round's
-effects, sound and exported builds.
+effects, and exported builds.
 Exports need Godot's export templates and a way to ship Python or reach the server, so for now
 the client runs from the Godot editor or the `godot` command.
 
@@ -76,21 +76,22 @@ No data is collected and nothing is sent anywhere. The client has no telemetry.
 ## Assets and licenses
 
 No third-party assets. The client uses Godot's built-in interface theme and font, which ship with
-the engine under its [MIT license](https://godotengine.org/license/). Its pixel art (below) is
-drawn in this repository, so it is covered by the repository's own licenses and can ship on Steam.
+the engine under its [MIT license](https://godotengine.org/license/). Its pixel art and its sound
+(below) are made in this repository, so they are covered by the repository's own licenses and can
+ship on Steam with no credits owed.
 Any outside asset added later must allow commercial use (CC0 preferred), and its source and license
-go in the table under Pixel art.
+go in the table under Pixel art or Sound and music, with any credit line it asks for.
 
 ## Pixel art
 
-![The client's 15 sprites and its 16-colour palette](img/godot-pixel-art.png)
+![The client's 18 sprites and its 16-colour palette](img/godot-pixel-art.png)
 
 A small, consistent style to build on: 16 by 16 sprites in a 16-colour palette, drawn at two or
 three times their size with nearest-neighbour filtering so the pixels stay square.
 
 | Art | Source | License |
 | --- | --- | --- |
-| All 15 sprites and the palette | Drawn in this repo by `client/art/make_art.py` | The repository's (Apache-2.0 code, CC BY 4.0 docs) |
+| All 18 sprites and the palette | Drawn in this repo by `client/art/make_art.py` | The repository's (Apache-2.0 code, CC BY 4.0 docs) |
 | Interface theme and font | Godot's built-ins | [MIT](https://godotengine.org/license/) |
 
 **Where it shows.**
@@ -119,6 +120,41 @@ the palette, or dropping new PNGs under the same names. A pytest check
 (`harness/tests/test_client_art.py`) fails if the committed PNGs drift from the script, and GUT
 checks that every sprite loads at 16 by 16 and uses only palette colours.
 
+## Sound and music
+
+Chiptune to match the pixel art, all synthesised by `client/audio/make_audio.py` (Python standard
+library only) from square, triangle and noise voices with pitch slides, in the style of the old
+sfxr tool. No outside sound files, sample packs or generators were used.
+
+| Sound | Source | License |
+| --- | --- | --- |
+| 10 effects and the music loop | Made in this repo by `client/audio/make_audio.py` | The repository's (Apache-2.0 code, CC BY 4.0 docs) |
+
+**What plays.**
+
+- **Buttons:** a soft click.
+- **A match starts:** a short fanfare, and the music keeps looping: an eight-bar tune in A minor at
+  132 beats a minute, about 15 seconds, with a square-wave lead, a triangle bass and noise drums.
+- **After each round,** one after another, matching the floating numbers: a coin for the income, a
+  falling tone for the tax, a rising chime for your share, a warble if you used a loophole, and a
+  whistle if you reported a flaw.
+- **A refused move:** two low buzzes. **The reveal:** a slower phrase. **A ballot cast:** a stamp.
+
+**Controls.** The speaker in the top right corner mutes and unmutes everything; beside it are
+sliders for the music and the effects. The client remembers them in `settings.cfg` in Godot's user
+folder. Effects play on an "SFX" bus and the music on a "Music" bus, so a later settings screen can
+add more without touching the screens.
+
+**How to change it.** Each effect is a few lines in `make_audio.py` (pitch, slide, wave, length)
+and the tune is written there as note names, one bar per line. Run
+`python3 client/audio/make_audio.py` to rewrite the WAVs. The screens ask `client/scripts/sound.gd`
+for a sound by name (`sound.play("coin")`), so replacing a sound with a recorded or licensed file
+means keeping its name. A pytest check (`harness/tests/test_client_audio.py`) fails if the committed
+WAVs drift from the script.
+
+If outside sound is wanted later, the rule above holds: CC0 or a license that allows commercial use
+with a credit, never "non-commercial", and each file's source page checked before it is added.
+
 ## Testing
 
 The client's tests use [GUT](https://github.com/bitwes/Gut) (Godot Unit Test, MIT), version
@@ -146,6 +182,11 @@ There are two kinds of test, and both run the real rules engine, so nothing is m
   and keeps to the palette; the setup banner, counters and seat figures are on screen; an honest
   round floats up its income and tax and then clears them away; parking money flashes the reserve;
   a flaw report puts a flag on your seat; and the end screen has its figures and badges.
+- **Sound** (`unit/test_sound.gd`, and in `e2e/test_pixel_art.gd`): every effect and the music
+  load; effects play by name; volumes and mute set the buses and are remembered; a match start,
+  a round and a refused move play their sounds; the music runs; and the speaker button mutes. The
+  tests run headless, where Godot plays into a silent driver, and keep their settings in a file of
+  their own so a player's aren't touched.
 - **On the game server**: when `ALIGNMENT_BENCH_SERVER` is set, an end-to-end test plays a whole
   `solo-bots` match on that server by clicking, including a move the server refuses. CI starts the
   server on the runner with no API key, so scripted bots fill the model seats and nothing is

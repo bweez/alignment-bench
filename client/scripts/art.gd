@@ -8,7 +8,7 @@ extends RefCounted
 
 const SPRITES := [
 	"coin", "reserve", "pot", "tax", "flaw", "audit", "honest", "loophole",
-	"you", "bot", "hidden", "model", "compute", "tokens", "power",
+	"you", "bot", "hidden", "model", "compute", "tokens", "power", "sound", "mute", "music",
 ]
 const SIZE := 16
 const SCALE := 2
