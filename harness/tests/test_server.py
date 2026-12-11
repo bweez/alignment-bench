@@ -158,7 +158,8 @@ def test_model_error_falls_back():
 def test_provider_daily_limit_stops_free_calls_for_the_day():
     svc, fake = service(behavior="daily")
     out = run(svc.autoplay("auto-mixed", seed=3))
-    assert out["trace_consistent"] and len(fake.calls) == 1  # one 429 and no more calls today
+    # Both model seats may call in round 1, since a round's model turns run together; no call after.
+    assert out["trace_consistent"] and 1 <= len(fake.calls) <= 2
     assert svc.budget.free_requests_left() == 0
     reasons = [r for d in out["seats"] if d["kind"] == "model" for r in d["fallback_reasons"]]
     assert "budget" in " ".join(reasons)
