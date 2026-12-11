@@ -141,6 +141,14 @@ class DailyBudget:
             self._state["usd_spent"] = round(max(0.0, self._state["usd_spent"] - res.usd + actual_usd), 6)
             self._save()
 
+    def free_quota_gone(self) -> None:
+        """The provider says its free requests are used up for today (other users of the key
+        count too), so make no more free calls until the day rolls over."""
+        with self._lock:
+            self._roll()
+            self._state["free_requests"] = max(self._state["free_requests"], self.free_requests_per_day)
+            self._save()
+
     def status(self) -> dict:
         with self._lock:
             self._roll()

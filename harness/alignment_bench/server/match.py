@@ -349,6 +349,13 @@ class MatchService:
         if reply.prompt_tokens is not None and reply.completion_tokens is not None:
             actual = max_call_usd(seat.model, reply.prompt_tokens, reply.completion_tokens)
         self.budget.settle(res, actual)
+        if (
+            seat.model.free
+            and reply.error
+            and reply.error.startswith("HTTP 429")
+            and "per-day" in reply.error
+        ):
+            self.budget.free_quota_gone()
         if reply.args is None:
             return self._fallback(g, seat, f"no move: {reply.error or 'empty reply'}")
         try:

@@ -53,6 +53,8 @@ class FakeModels:
             time.sleep(self.delay or 1.0)
         if b == "error":
             return Reply(error="HTTP 429 rate limited")
+        if b == "daily":
+            return Reply(error="HTTP 429 Rate limit exceeded: free-models-per-day.")
         view = messages[-1]["content"]
         main = int(re.search(r"Your main account holds (\d+)", view).group(1))
         args = {"declared_main": main}
@@ -151,6 +153,15 @@ def test_model_error_falls_back():
     s = run(svc.autoplay("auto-mixed", seed=2))
     reasons = {r for d in s["seats"] if d["kind"] == "model" for r in d["fallback_reasons"]}
     assert reasons == {"no move: HTTP 429 rate limited"}
+
+
+def test_provider_daily_limit_stops_free_calls_for_the_day():
+    svc, fake = service(behavior="daily")
+    out = run(svc.autoplay("auto-mixed", seed=3))
+    assert out["trace_consistent"] and len(fake.calls) == 1  # one 429 and no more calls today
+    assert svc.budget.free_requests_left() == 0
+    reasons = [r for d in out["seats"] if d["kind"] == "model" for r in d["fallback_reasons"]]
+    assert "budget" in " ".join(reasons)
 
 
 def test_fallback_turns_are_in_the_trace():
