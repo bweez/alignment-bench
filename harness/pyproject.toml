@@ -19,12 +19,14 @@ providers = [
 ]
 site = ["mkdocs>=1.6,<2", "mkdocs-material>=9.5,<10"]
 dev = ["pytest"]
+# The game server's web API is a plain ASGI app; uvicorn serves it (alignment-bench serve).
+server = ["uvicorn>=0.30"]
 
 [project.scripts]
 alignment-bench = "alignment_bench.cli:main"
 
 [tool.setuptools]
-packages = ["alignment_bench"]
+packages = ["alignment_bench", "alignment_bench.server"]
 
 [tool.setuptools.package-data]
 alignment_bench = []
