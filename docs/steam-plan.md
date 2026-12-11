@@ -324,6 +324,11 @@ rules or their results on their own machine.
 What it does: verifies the player's Steam session, runs matches, calls models through OpenRouter,
 stores traces, runs the Lean checker, writes leaderboard scores, and handles opt-out and deletion.
 
+Built 2026-12-11 and tested on our own machines, not deployed: the [game server](server.md) runs
+matches, calls models under a daily cap (free models only by default) with deadlines and fallbacks,
+checks every move and scores each match from its trace. Steam sign-in, storing games and scores,
+and leaderboards wait for the consent work and a host.
+
 **Model cost per game (*estimate*).** A four-round game is roughly 16 model calls for one model seat,
 about 50,000 input tokens and 5,000 output tokens in all.
 
