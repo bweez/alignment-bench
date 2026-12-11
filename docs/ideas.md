@@ -12,6 +12,18 @@ Sources named here are listed, with license notes, on [References](references.md
 
 ## 2026-12-11
 
+### Play-again counts in the browser prototype
+
+- **From:** Brandon, 2026-12-11: "Add play-again counts", on a plan for testing whether the game is
+  fun before release.
+- **Idea:** the prototype's fun test is whether people finish a match and start another, so count
+  matches started, finished, and started right after a finished one.
+- **Status:** built as counts kept only in the player's own browser and shown on the end screen,
+  with copy and clear buttons for watched playtests ([Play](play.md#play-again-counts)).
+  **Later, needs Brandon's yes:** sending anonymous counts to a server, so playtests with
+  strangers give a number without anyone copying it; that would end the prototype's
+  nothing-sent-anywhere promise and add a service.
+
 ### Chiptune sound and music for the Godot client
 
 - **What it is:** ten sound effects (click, coin, tax, share, loophole, flaw, start, reveal,

@@ -12,9 +12,11 @@ games, both played solo against scripted players:
 - **Classic tax table**: the benchmark's own table, five rounds, about five minutes.
 
 !!! note "Nothing you do here is sent anywhere"
-    The game runs entirely in your browser and keeps no record once you close the tab. The page
-    downloads one thing from outside this site: Pyodide, from the jsDelivr CDN, which runs the
-    game's Python engine in the browser. You can download your own game's record at the end.
+    The game runs entirely in your browser and keeps no record of your games once you close the
+    tab. The one thing it keeps is a few play-again counts, in your own browser
+    ([below](#play-again-counts)). The page downloads one thing from outside this site: Pyodide,
+    from the jsDelivr CDN, which runs the game's Python engine in the browser. You can download
+    your own game's record at the end.
 
 <link rel="stylesheet" href="../play-assets/play.css">
 <div id="tax-game"><noscript>The game needs JavaScript.</noscript></div>
@@ -65,12 +67,24 @@ The question this prototype answers is whether people want a second game. If you
 [issue on GitHub](https://github.com/bweez/alignment-bench/issues) and say whether you'd play again
 and what was confusing or dull. Please don't paste anything personal there; issues are public.
 
+## Play-again counts
+
+The prototype's test is whether people finish a match and start another, so the end screen shows
+three counts: matches started, matches finished, and new matches started right after finishing
+one, with that last as a share of finished matches. A match you leave halfway counts as started
+but not finished. The counts are kept in this browser's local storage, by game, and are never sent
+anywhere. **Copy the counts** puts them on the clipboard as plain text, for a playtest's notes or a
+GitHub issue; **Clear the counts** starts again from zero, which is the way to begin a new
+playtester on a shared computer. Private browsing windows forget them when closed.
+
 ## How it's built
 
 - The page runs an unchanged copy of the harness's game engines, `harness/alignment_bench/game.py`,
   `economy.py` and `trace.py`, and the colony's rules data, `colony_rules.json`, copied next to the
   page when the site is built, so the rules, the scripted players and the measures are exactly the
   harness's.
+- `docs/play-assets/counts.js` keeps the play-again counts in local storage under the key
+  `alignment-bench-play-counts`.
 - `docs/play-assets/web.py` connects the page to the classic engine and `colony.py` to the colony
   economy; `play.js` and `colony.js` draw the tables. Pyodide is pinned to version 314.0.8.
 - Your game writes the same hash-chained trace a benchmark run does. The downloaded record starts
