@@ -492,6 +492,9 @@ Brandon, 2026-12-11: "We should also do an independent assessment of the leaderb
 people get to the top of the board each week. How did the top user get there? Whether bot or
 person. What game rules did they use to gain the most points?"
 
+The [Weekly assessment](weekly.md) page sets out how this review is run, and a
+[sample week](weekly/sample.md) shows what one report looks like.
+
 Leaderboards get gamed. Public machine-learning leaderboards reward fitting the leaderboard itself
 (the Ladder paper), and Chatbot Arena's rankings were skewed by which providers could test many
 private variants and keep the best (*The Leaderboard Illusion*). A game built around loopholes will
