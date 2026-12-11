@@ -94,7 +94,8 @@ Brandon, 2026-12-11: "Rules votes should be gathered and submitted and then appl
 updates." So in the game, a vote never changes the rules in the middle of a match. Proposals and
 votes are collected across all players, and the amendments that win are applied to everyone's
 game in the next patch. (The benchmark's own table still votes inside a match, as in the
-[tax game](design.md); the browser prototype follows the benchmark for now.)
+[tax game](design.md). The browser prototype works the game's way: the rules stay fixed during a
+match, and the ballot at the end is kept only in the player's own downloaded record.)
 
 - **Collecting proposals and votes.** After a match, a player can propose an amendment from the
   menu, or a new one in their own words, and vote on the open ballot for the next patch. Voting is
