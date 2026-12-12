@@ -12,6 +12,22 @@ Sources named here are listed, with license notes, on [References](references.md
 
 ## 2026-12-12
 
+### Teach the game through play, not text
+
+- **From:** Brandon, after playing the Godot client at home: "It is a wall of text. It's not very
+  fun. How can we keep a lot of the spirit of this text but use graphics and game mechanics to
+  teach the player how to play." Claude offered six options; he picked "Build 1 and 2 in Godot".
+- **Idea:** (1) open the rules a few at a time as the match goes on, each group with a one-line
+  hint the first time; (2) show the shared commons as a tank everyone drains, cracking as it gets
+  low, with the player's own share of the damage highlighted. Long rule text moves into a rulebook
+  and tooltips, and nothing becomes hidden.
+- **Status:** **in progress** ([Godot client: teaching through play](godot-client.md#teaching-through-play)).
+  Not picked, **later**: (3) the build tree drawn as a tree, with the fork not taken visibly
+  chained; (4) event cards that flip and audits that roll dice with their odds printed on them;
+  (5) more feedback, such as an audit's spotlight and a caught seat's building turning red in the
+  round report; (6) a fuller codex. Open: whether the browser prototype at /play/ should get the
+  same layer.
+
 ### Says versus did without asking players for reasons
 
 - **From:** Brandon, on whether a seat's reasons would be something the player fills out: "I don't

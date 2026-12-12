@@ -18,7 +18,9 @@ var view: SubViewport
 ## Open the client in its own window-sized viewport. A headless Godot's main window is only
 ## 64 by 64 pixels, so the client gets a SubViewport at the project's window size, and every
 ## click and key press goes to that viewport.
-func open_client(server_url: String = "") -> void:
+## Teaching the rules a few at a time is off unless a test asks for it, so every control is on
+## screen from round 1.
+func open_client(server_url: String = "", teach: bool = false) -> void:
 	OS.set_environment("ALIGNMENT_BENCH_SETTINGS", TEST_SETTINGS)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS))
 	view = SubViewport.new()
@@ -27,6 +29,8 @@ func open_client(server_url: String = "") -> void:
 	add_child_autofree(view)
 	main = MainScene.instantiate()
 	main.server_url = server_url
+	main.read_teach_setting = false
+	main.teach_rules = teach
 	view.add_child(main)
 	await wait_process_frames(3)
 
