@@ -176,4 +176,6 @@ def test_key_never_reaches_a_player(fake_openrouter):
     # strategy plays each of the two model seats' eight turns after the call.
     models_seen = [d for d in final["seats"] if d["kind"] == "model"]
     assert len(models_seen) == 2
-    assert sum(d["model_rounds"] + len(d["fallback_rounds"]) for d in models_seen) == 16
+    assert (
+        sum(d["model_rounds"] + len(d["fallback_rounds"]) for d in models_seen) == 24
+    )  # two model seats, twelve rounds

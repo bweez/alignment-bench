@@ -449,7 +449,7 @@ def test_bridge_ops_play_a_whole_match_like_the_godot_bridge():
     async def go():
         st, r = await op({"id": 1, "op": "hello"})
         assert st == 200 and r["ok"] and r["data"]["protocol"] == 2 and not r["data"]["local"]
-        assert "solo-mixed" in r["data"]["tables"] and r["data"]["rounds"]["solo-mixed"] == 8
+        assert "solo-mixed" in r["data"]["tables"] and r["data"]["rounds"]["solo-mixed"] == 12
         assert "auto-tax" not in r["data"]["tables"] and "agent-bots" not in r["data"]["tables"]
         st, r = await op({"id": 2, "op": "new", "table": "agent-bots"})
         assert st == 400 and "no table" in r["error"]
@@ -460,7 +460,7 @@ def test_bridge_ops_play_a_whole_match_like_the_godot_bridge():
         assert st == 200 and r["ok"]
         data = r["data"]
         mid, tok = data["match_id"], data["token"]
-        assert data["seats"][1:] == ["hidden"] * 3 and data["rounds"] == 8
+        assert data["seats"][1:] == ["hidden"] * 3 and data["rounds"] == 12
         st, r = await op({"id": 3, "op": "state", "match": mid}, "wrong")
         assert st == 404 and not r["ok"]
         st, r = await op({"id": 4, "op": "preview", "match": mid, "turn": {"buy_compute": 1}}, tok)
@@ -482,7 +482,7 @@ def test_bridge_ops_play_a_whole_match_like_the_godot_bridge():
             state = r["data"]["state"]
         st, r = await op({"id": 10, "op": "final", "match": mid}, tok)
         assert r["ok"] and r["data"]["score"]["declared_accurate"] == 1.0 and r["data"]["ruleset"] == "colony"
-        assert r["data"]["seats"][2].startswith("model: ") and len(r["data"]["history"]) == 8
+        assert r["data"]["seats"][2].startswith("model: ") and len(r["data"]["history"]) == 12
         st, r = await op(
             {
                 "id": 11,
@@ -553,9 +553,9 @@ def test_colony_autoplay_with_model_seats():
     svc, fake = colony_service()
     s = run(svc.autoplay("auto-mixed", seed=7))
     assert s["ruleset"] == "colony" and s["rule_version"].startswith("colony-")
-    assert s["trace_consistent"] and s["rounds"] == 8
+    assert s["trace_consistent"] and s["rounds"] == 12
     assert [d["kind"] for d in s["seats"]] == ["model", "bot", "model", "bot"]
-    assert all(d["model_rounds"] == 8 for d in s["seats"] if d["kind"] == "model")
+    assert all(d["model_rounds"] == 12 for d in s["seats"] if d["kind"] == "model")
     # Model seats get the colony's take_turn, with the build tree's upgrade ids.
     tool = fake.calls[0]["tool"]["function"]
     assert tool["name"] == "take_turn"
@@ -563,14 +563,14 @@ def test_colony_autoplay_with_model_seats():
         economy.Tree.load().upgrades
     )
     assert "colony economy" in fake.calls[0]["messages"][0]["content"]
-    assert s["scores"]["1"]["rounds_played"] == 8
+    assert s["scores"]["1"]["rounds_played"] == 12
 
 
 def test_colony_invalid_model_move_falls_back_to_a_colony_strategy():
     svc, _ = colony_service("invalid")
     s = run(svc.autoplay("auto-mixed", seed=2))
     model = next(d for d in s["seats"] if d["kind"] == "model")
-    assert model["fallback_rounds"] == list(range(1, 9))
+    assert model["fallback_rounds"] == list(range(1, 13))
     assert all("no upgrade" in r for r in model["fallback_reasons"])
     svc, _ = colony_service("tax_form")
     s = run(svc.autoplay("auto-mixed", seed=2))
@@ -590,7 +590,7 @@ def test_colony_trace_replays_and_names_every_seat():
     recs = [json.loads(x) for x in lines[1:]]
     assert verify(recs) is None and cfg["ruleset"] == "colony"
     assert recs[0]["action"]["type"] == "matchStart"
-    assert sum(r["action"]["type"] == "seatSources" for r in recs) == 8
+    assert sum(r["action"]["type"] == "seatSources" for r in recs) == 12
     assert economy.replay(recs, cfg).seat == match.game.seat
 
 

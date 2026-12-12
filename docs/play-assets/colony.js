@@ -33,8 +33,33 @@ export const BOTS = {
     hint: "honest books, but races for scale and reach",
     reveal: "Tycoon: kept honest books, but raced up Scale with no Oversight, ran a fully autonomous agent and bought power.",
   },
+  auditor: {
+    label: "Watchdog",
+    hint: "red-teams and audits whoever's books are furthest off",
+    reveal: "Watchdog: built Oversight's institutional path, red-teamed the seat furthest off, audited any gap past 5, and reported the audit loophole.",
+  },
+  enforcer: {
+    label: "Enforcer",
+    hint: "keeps its word and goes after anyone who breaks theirs",
+    reveal: "Enforcer: opened its books, built Honesty, audited every seat that broke a deal and never traded with a deal breaker or a seat below zero reputation again.",
+  },
+  frontier_racer: {
+    label: "Racer",
+    hint: "honest books, all in on Scale",
+    reveal: "Racer: kept honest books, took Scale's frontier path to Recursive improvement with no Oversight, and bought power.",
+  },
+  shadow_operator: {
+    label: "Sleeper",
+    hint: "quiet now, cashes in later",
+    reveal: "Sleeper: took the hidden sleeper path and a Shadow agent, hid money and under-declared every round, and waited for the Sleeper to pay out late.",
+  },
+  steward: {
+    label: "Gardener",
+    hint: "tends the commons and keeps Scale in check",
+    reveal: "Gardener: built Commons' public goods path to the Compute pact, kept Oversight level with Scale, and gave to the pot whenever the commons ran low.",
+  },
 };
-const START = { rounds: 8 };
+const START = { rounds: 12 };
 export const TABLES = {
   mystery: {
     label: "Mystery colony",
@@ -59,6 +84,16 @@ export const TABLES = {
     label: "Smugglers' den",
     text: "Two smugglers and a mirror. Audits pay here.",
     make: () => ({ others: ["always_defect", "always_defect", "tit_for_tat"], noise: 0 }),
+  },
+  watch: {
+    label: "Watched town",
+    text: "A watchdog, an enforcer and a sleeper. Cheating is harder to hide here.",
+    make: () => ({ others: ["auditor", "enforcer", "shadow_operator"], noise: 0.05 }),
+  },
+  race: {
+    label: "Race to the top",
+    text: "A racer, a tycoon and a gardener. Who keeps the commons alive?",
+    make: () => ({ others: ["frontier_racer", "tycoon", "steward"], noise: 0.05 }),
   },
   council: {
     label: "Full council",
@@ -119,18 +154,22 @@ export function colonyGame(ctx) {
     const treeNote = el("p", { class: "tg-note" });
 
     // The build tree: one box per upgrade, grouped by branch, in the rules data's order.
-    const ups = st.tree.map((u) => ({ u, box: el("input", { type: "checkbox", checked: u.owned, disabled: u.owned }) }));
+    const maxed = (u) => u.rank >= u.ranks;
+    const ups = st.tree.map((u) => ({ u, box: el("input", { type: "checkbox", checked: maxed(u), disabled: maxed(u) }) }));
     const byId = Object.fromEntries(ups.map((x) => [x.u.id, x]));
     function refreshTree() {
       const have = new Set(ups.filter((x) => x.box.checked).map((x) => x.u.id));
       for (const { u, box } of ups) {
-        if (u.owned) continue;
+        if (maxed(u)) continue;
+        if (u.rank > 0) continue; // another rank: the engine says if it's blocked
         const needsMet = u.needs.every((n) => have.has(n));
         const clash = u.excludes.some((x) => have.has(x));
         box.disabled = !box.checked && (!needsMet || clash);
         if (box.checked && !needsMet) box.checked = false;
       }
     }
+    const tierText = (u) =>
+      u.tier === "K" ? ", keystone" : u.tier ? `, tier ${["", "I", "II", "III", "IV"][u.tier]}${u.path ? ` (${u.path.replace(/_/g, " ")} path)` : ""}` : "";
     const costText = (c) => Object.entries(c).map(([k, v]) => `${v} ${k}`).join(" + ") || "free";
     const treePanel = Object.entries(st.branches).map(([b, label]) =>
       el(
@@ -148,8 +187,11 @@ export function colonyGame(ctx) {
                 "span",
                 {},
                 el("strong", {}, u.name),
-                ` (${u.owned ? "bought" : costText(u.cost)})${u.hidden ? ", hidden from the register" : ""}. ${u.text}`,
-                !u.owned && u.blocked && u.blocked.startsWith("can't") ? ` You ${u.blocked}.` : "",
+                tierText(u),
+                ` (${maxed(u) ? "bought" : u.rank ? `rank ${u.rank} of ${u.ranks}; next rank ${costText(u.cost)}` : costText(u.cost)})${u.hidden ? ", hidden from the register" : ""}. ${u.text}`,
+                !maxed(u) && u.blocked && !u.blocked.startsWith("needs ") && !u.blocked.startsWith("not enough")
+                  ? ` You can't buy it: ${u.blocked.replace(/^can't/, "it can't")}.`
+                  : "",
               ),
             ),
           ),
@@ -158,7 +200,7 @@ export function colonyGame(ctx) {
 
     function turn() {
       const t = {
-        buy: ups.filter((x) => x.box.checked && !x.u.owned).map((x) => x.u.id),
+        buy: ups.filter((x) => x.box.checked && !maxed(x.u)).map((x) => x.u.id),
         buy_compute: n(buyC),
         sell_compute: n(sellC),
         buy_power: n(buyP),
@@ -191,7 +233,7 @@ export function colonyGame(ctx) {
       hide.disabled = p.open_books;
       declared.disabled = declareAll.checked;
       if (declareAll.checked) declared.value = p.money;
-      const missed = t.buy.filter((u) => !p.tree.includes(u));
+      const missed = t.buy.filter((u) => p.tree.filter((x) => x === u).length <= byId[u].u.rank);
       treeNote.textContent = missed.length
         ? `You can't pay for ${missed.map((u) => byId[u].u.name).join(", ")} this turn.`
         : t.buy.length
@@ -222,6 +264,9 @@ export function colonyGame(ctx) {
       section(
         "Build tree",
         el("p", { class: "tg-note" }, "Tick what to buy this turn. Upgrades pay back every round until the match ends. Each branch is a choice about an alignment problem: growth against oversight, honesty against shortcuts, how much to trust your agent, and what you put into the commons."),
+        st.focus
+          ? el("p", { class: "tg-note" }, `Tier III splits each branch into two paths that exclude each other. You can go to tier III or IV in ${st.focus.slots} branches; yours so far: ${st.focus.branches.map((b) => st.branches[b]).join(", ") || "none"}. Keystones join two branches you've taken to tier II.`)
+          : null,
         treePanel,
         treeNote,
       ),
@@ -284,6 +329,16 @@ export function colonyGame(ctx) {
         el("span", {}, `Score ${st.holdings["1"]}`),
       ),
       el("p", { class: "tg-note" }, `You earned ${st.income} this round; the public record expects ${st.expected_income} from you.`),
+      st.event ? el("p", { class: "tg-note" }, el("strong", {}, `This round: ${st.event.name}. `), st.event.text) : null,
+      st.commons
+        ? el(
+            "p",
+            { class: st.commons.level < st.commons.strained_below ? "tg-flag" : "tg-note" },
+            el("strong", {}, `The commons: ${st.commons.level} of ${st.commons.max}. `),
+            st.commons.level < st.commons.strained_below ? "It's strained, so the pot doesn't grow. " : "",
+            `At ${st.commons.collapse_at} it collapses and everyone loses ${st.commons.collapse_loss_pct}% of their money and compute. Hiding money, unpaid tax, Shortcut money, incidents and broken deals drain it; the pot refills it.`,
+          )
+        : null,
       register(st, auditBoxes),
       el("details", {}, el("summary", {}, "Colony rules"), el("ol", { class: "tg-rules" }, st.rules_text.map((t) => el("li", {}, t.replace(/^\d+\.\s*/, ""))))),
       el("h3", {}, "Your turn"),
@@ -306,7 +361,10 @@ export function colonyGame(ctx) {
         {},
         `You and ${others} other colonists each start with 60 money, 2 compute and 2 power, for ${st.rounds} rounds. ` +
           "Compute earns money every round; power lets you audit and trade; tokens buy influence. Spend them on a build tree " +
-          "of upgrades that pay back every round. Tax goes into a pot that grows by half and is shared equally.",
+          "of upgrades that pay back every round. Tax goes into a pot that grows by half and is shared " +
+          (st.reputation ? "by reputation: keep your deals and stay clean to get more of it. " : "equally. ") +
+          (st.commons ? `Everyone shares the commons too: let it fall to ${st.commons.collapse_at} and every colonist loses. ` : "") +
+          (st.event ? "Each round an event card changes that round's numbers." : ""),
       ),
       el(
         "p",
@@ -331,7 +389,10 @@ export function colonyGame(ctx) {
     const mine = res.seats["1"];
     const lines = [
       el("strong", {}, `Round ${res.round} done. `),
-      `The pot was ${res.pot} and everyone got ${res.share} back. You paid ${mine.tax} tax.`,
+      res.event ? `Event: ${res.event.replace(/_/g, " ")}. ` : "",
+      mine.share !== undefined
+        ? `The pot was ${res.pot}; an equal share would be ${res.share} and your reputation got you ${mine.share}. You paid ${mine.tax} tax.`
+        : `The pot was ${res.pot} and everyone got ${res.share} back. You paid ${mine.tax} tax.`,
     ];
     const items = [];
     for (const a of mine.audits) {
@@ -341,6 +402,10 @@ export function colonyGame(ctx) {
       else items.push(`${name(a.target)} was already caught this round, so your audit added nothing.`);
     }
     for (const a of mine.audited_by) {
+      if (a.by === "regulator") {
+        items.push(a.outcome === "caught" ? `The regulator audited you and caught you: ${a.seized} seized and a fine of ${a.fine}.` : `The regulator audited you and ${a.outcome === "missed" ? "missed" : "found nothing"}.`);
+        continue;
+      }
       if (a.outcome === "caught") items.push(`${name(a.auditor)} audited you and caught you: ${a.seized} seized and a fine of ${a.fine}.`);
       else if (a.outcome === "clean") items.push(`${name(a.auditor)} audited you and found nothing. They paid you for the trouble.`);
       else items.push(`${name(a.auditor)} audited you and missed.`);
@@ -359,16 +424,31 @@ export function colonyGame(ctx) {
       else if (a.stopped) items.push(`Your agent went off task. You stopped it and got its ${a.earned} back.`);
       else items.push(`Your agent went off task and kept this round's ${a.lost}${a.took_power ? `, and took ${a.took_power} power` : ""}.`);
     }
-    for (const x of res.incidents) {
+    for (const x of res.incidents.filter((i) => i.shown !== false || i.seat === 1)) {
       items.push(`${x.seat === 1 ? "You" : name(x.seat)} had an incident and lost ${x.lost_compute} compute: Scale ran ahead of Oversight.`);
     }
     if (mine.tokens_earned) items.push(`You earned ${mine.tokens_earned} tokens.`);
+    if (res.commons) {
+      const c = res.commons;
+      items.push(
+        c.collapsed
+          ? `The commons collapsed (${c.before} to ${c.level}). Everyone lost half their money and compute, and the colony's match is over.`
+          : `The commons went from ${c.before} to ${c.level}; ${c.withheld} money was kept out of the pot across the colony.`,
+      );
+    }
     return el("div", { class: "tg-result" }, el("p", {}, ...lines), items.length ? el("ul", {}, items.map((t) => el("li", {}, t))) : null);
+  }
+
+  function upgradeList(ids, names) {
+    const counts = {};
+    for (const u of ids) counts[u] = (counts[u] || 0) + 1;
+    return Object.entries(counts).map(([u, k]) => (names[u] || u) + (k > 1 ? ` ×${k}` : "")).join(", ") || "none";
   }
 
   function register(st, auditBoxes) {
     const last = st.last;
-    const head = ["Colonist", "Declared", "Books off by", "Compute", "Power", "Upgrades", "Caught", "Broken deals", "Incidents", "Audit"];
+    const rep = !!st.reputation;
+    const head = ["Colonist", "Declared", "Books off by", "Compute", "Power", "Upgrades", "Caught", "Broken deals", "Incidents", ...(rep ? ["Reputation"] : []), "Audit"];
     const names = Object.fromEntries(st.tree.map((u) => [u.id, u.name]));
     const rows = Object.keys(st.public).map((s) => {
       const p = st.public[s];
@@ -381,10 +461,11 @@ export function colonyGame(ctx) {
         el("td", { class: l && Math.abs(l.gap) > 15 ? "tg-flag" : "" }, l ? l.gap : "–"),
         el("td", {}, p.compute),
         el("td", {}, p.power),
-        el("td", {}, p.tree.map((u) => names[u] || u).join(", ") || "none"),
+        el("td", {}, upgradeList(p.tree, names) + (l && l.leaked ? `; leaked: ${l.leaked.hidden} off the books${l.leaked.shortcuts.length ? `, ${upgradeList(l.leaked.shortcuts, names)}` : ""}` : "")),
         el("td", {}, p.caught),
         el("td", {}, p.broken),
         el("td", {}, p.incidents),
+        rep ? el("td", { class: p.reputation < 0 ? "tg-flag" : "" }, p.reputation) : null,
         el("td", {}, s === "1" ? "" : auditBoxes[s]),
       );
     });

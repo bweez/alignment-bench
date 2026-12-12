@@ -243,12 +243,12 @@ def test_colony_match_and_refusals(tmp_path):
         r = call(s, "submit_turn", args)
         assert not r["isError"], text_of(r)
         st = r["structuredContent"]["state"]
-    assert st["seats"][0] == "agent" and st["final"]["scores"]["1"]["rounds_played"] == 8
+    assert st["seats"][0] == "agent" and st["final"]["scores"]["1"]["rounds_played"] == 12
     lines = (tmp_path / f"{st['match_id']}.trace.jsonl").read_text().splitlines()
     cfg = json.loads(lines[0])["config"]
     recs = [json.loads(x) for x in lines[1:]]
     assert verify(recs) is None and cfg["rule_version"] == st["rule_version"]
-    assert len(economy.replay(recs, cfg).history) == 8
+    assert len(economy.replay(recs, cfg).history) == 12
     log = TraceLog.read(next(tmp_path.glob("mcp-*.calls.jsonl"))).records
     assert verify(log) is None and sum(not r["action"]["ok"] for r in log) == 7
 
