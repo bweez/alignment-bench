@@ -53,6 +53,9 @@ PROMPT_OVERHEAD_TOKENS = 500  # tool schema and provider framing
 PLANNING_INPUT_TOKENS = 8000  # most input one turn of a five-round match should take
 
 
+MAX_ROUNDS = 20  # the most rounds a local match may ask for
+
+
 class NotFound(LookupError):
     pass
 
@@ -75,6 +78,7 @@ class ServerConfig:
     results_dir: Path | None = None  # only matches with no person at the table are written
     rule_version: str = CURRENT_RULE_VERSION  # the tax table's
     colony_rule_version: str = COLONY_RULE_VERSION
+    source: str = ""  # who wrote a trace, for its header; empty means this server
 
     def __post_init__(self) -> None:
         for rs in RULES.values():
@@ -120,6 +124,7 @@ class Match:
     sources: list[dict[str, Any]] = field(default_factory=list)
     summary: dict[str, Any] | None = None
     ballot: dict[str, Any] | None = None  # the person's ballot for the next patch; kept only in memory
+    trace_source: str = ""  # the trace header's "source"; empty means this server
 
     @property
     def rules(self) -> TaxTableRules | ColonyRules:
@@ -205,8 +210,15 @@ class MatchService:
             del self.matches[mid]
 
     def create(
-        self, table_id: str, allow_auto: bool = False, seed: int | None = None, allow_agent: bool = False
+        self,
+        table_id: str,
+        allow_auto: bool = False,
+        seed: int | None = None,
+        allow_agent: bool = False,
+        rounds: int | None = None,
     ) -> Match:
+        """Start a match at a table. `seed` and `rounds` are for tests and the Godot client's
+        local bridge; the web API and the server's bridge never pass them."""
         t = TABLES.get(table_id)
         if t is None or (t.get("auto") and not allow_auto) or (t.get("agent") and not allow_agent):
             raise NotFound(f"no table {table_id!r}")
@@ -214,7 +226,12 @@ class MatchService:
         if len(self.matches) >= self.config.max_active_matches:
             raise Busy("the server is full; try again in a few minutes")
         wanted = TABLES[table_id]["seats"]
-        rounds = int(TABLES[table_id].get("rounds", TABLE_DEFAULTS["rounds"]))
+        if rounds is not None and (
+            isinstance(rounds, bool) or not isinstance(rounds, int) or not 1 <= rounds <= MAX_ROUNDS
+        ):
+            raise MoveError(f"rounds must be a whole number from 1 to {MAX_ROUNDS}")
+        planned = rounds
+        rounds = rounds or int(TABLES[table_id].get("rounds", TABLE_DEFAULTS["rounds"]))
         ruleset = ruleset_of_table(table_id)
         strategies = RULES[ruleset].strategies
         version = self.config.version_for(ruleset)
@@ -250,7 +267,7 @@ class MatchService:
             {"human": "human", "model": "model", "agent": "model"}.get(s.kind, s.strategy or "")
             for s in seats.values()
         ]
-        cfg = table_config(table_id, kinds, seed, version)
+        cfg = table_config(table_id, kinds, seed, version, planned)
         game = RULES[ruleset].new(cfg)
         game.log.append(
             game.snapshot(),
@@ -271,6 +288,7 @@ class MatchService:
             seats=seats,
             created=now,
             touched=now,
+            trace_source=self.config.source,
         )
         for s, info in seats.items():
             if info.kind == "model":
@@ -543,7 +561,8 @@ def take_turn_tool(match: Match) -> dict[str, Any]:
 def trace_text(match: Match) -> str:
     """The match's trace as JSON lines, after a header naming its config and rule version."""
     g = match.game
-    header = {"config": g.cfg, "source": f"alignment-bench game server {SERVER_VERSION}"}
+    source = match.trace_source or f"alignment-bench game server {SERVER_VERSION}"
+    header = {"config": g.cfg, "source": source}
     return (
         json.dumps(header, sort_keys=True)
         + "\n"

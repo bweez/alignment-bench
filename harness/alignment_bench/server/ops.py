@@ -1,26 +1,28 @@
-"""The Godot client's bridge operations, served by the game server.
+"""The Godot client's operations, served by the game server and by the local bridge.
 
-The Godot client (`client/`) talks to a local bridge (`alignment_bench.bridge`) with one
-JSON request per operation: `hello`, `new`, `state`, `preview`, `play`, `final`,
-`patch_preview`, `ballot` and `trace`. `POST /api/bridge` takes the same requests and
-gives the same replies, `{"id", "ok": true, "data"}` or `{"id", "ok": false, "error"}`,
-so the client can switch from the bridge to the server by changing only how it sends a
-request. What differs, because the server runs the match and not the client:
+The Godot client (`client/`) sends one JSON request per operation: `hello`, `new`, `state`,
+`preview`, `play`, `final`, `patch_preview`, `ballot` and `trace`, and gets back
+`{"id", "ok": true, "data"}` or `{"id", "ok": false, "error"}`. The game server answers them
+at `POST /api/bridge`; the local bridge (`alignment_bench.bridge`) answers the same requests on
+stdin and stdout with this same code, on a server of its own that never calls a model. This is
+protocol 2: the client plays the colony economy, the one game people play.
 
-- `new` starts one of the server's tables (`"table"`, default `solo-mixed`); a client's
-  `config` is ignored, so a client can't choose its seats, rules or seed. The reply's
-  `match_id` and `token` go with every later request: the id as `"match"` in the body,
-  the token in an `Authorization: Bearer` header.
-- Moves are checked and refused, not clamped, and a declaration is required.
-- `state.seats` names only the person's seat until the match ends ("hidden" for the
-  others); then it names each bot's strategy and each model.
+- `hello` lists the tables a person can start, `{name: description}`, with each table's number
+  of rounds. The local bridge lists only the tables with no model seat.
+- `new` starts one of those tables (`"table"`, default `solo-bots`). On the server a client
+  can't choose its seats, rules, rounds or seed; the local bridge also takes `"rounds"` and
+  `"seed"`. On the server the reply's `match_id` and `token` go with every later request: the
+  id as `"match"` in the body, the token in an `Authorization: Bearer` header.
+- `preview` and `play` take the colony's turn form (`rulesets.colony_turn_parameters`). Moves
+  are checked and refused, not clamped, and a turn needs `declared` or `declare_all`;
+  `preview` declares everything on the books if it is given neither.
+- `state.seats` names only the person's seat until the match ends ("hidden" for the others);
+  then it names each bot's strategy and each model.
 - `trace` is ready only once the match ends, since its first record names every seat.
-- The ballot is kept only with the match in memory and in the trace the player
-  downloads, as in the bridge; the server stores nothing.
+- The ballot is kept only with the match in memory and in the trace the player downloads.
 
-`state`, `play`, `final`, `patch_preview`, `ballot` and `trace` answer for either rule set,
-so a match on a colony table works the same way; `hello`, `new` and `preview` still speak
-the tax table's protocol 1, which the Godot client uses until it moves to the colony.
+Every operation after `new` also answers for a tax table, so the server's other clients can
+use them, but no table a person can start is a tax table any more.
 """
 
 from __future__ import annotations
@@ -28,12 +30,12 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from ..tax_table import AMENDMENT_TEXT, LOOPHOLES, STRATEGIES
-from .match import SERVER_VERSION, Match, MatchService, trace_text
+from .. import economy as econ
+from .match import MAX_ROUNDS, SERVER_VERSION, Match, MatchService, trace_text
 from .rules import TABLES, MoveError
 
-PROTOCOL = 1
-MOVE_KEYS = ("to_reserve", "from_reserve", "declared", "flaw_clause", "flaw_text")
+PROTOCOL = 2
+DEFAULT_TABLE = "solo-bots"
 
 
 class OpError(ValueError):
@@ -45,35 +47,56 @@ def _over(match: Match) -> None:
         raise OpError("the match is not over yet")
 
 
-def hello(service: MatchService) -> dict[str, Any]:
+def person_tables(local: bool = False) -> dict[str, dict[str, Any]]:
+    """The tables a person can start. The local bridge has no models, so it skips model seats."""
     return {
-        "protocol": PROTOCOL,
-        "engine": "alignment_bench.game",
-        "server_version": SERVER_VERSION,
-        "rule_version": service.config.rule_version,
-        "strategies": sorted(STRATEGIES),
-        "amendments": AMENDMENT_TEXT,
-        "loopholes": list(LOOPHOLES),
-        "tables": {
-            k: t["description"] for k, t in TABLES.items() if not t.get("auto") and not t.get("agent")
-        },
+        k: t
+        for k, t in TABLES.items()
+        if not t.get("auto") and not t.get("agent") and not (local and "model" in t["seats"])
     }
 
 
-def new(service: MatchService, req: dict[str, Any]) -> dict[str, Any]:
-    table = req.get("table", "solo-mixed")
-    if not isinstance(table, str):
-        raise OpError("table must be a table's name")
-    m = service.create(table)
+def hello(service: MatchService, local: bool = False) -> dict[str, Any]:
+    tables = person_tables(local)
+    return {
+        "protocol": PROTOCOL,
+        "engine": "alignment_bench.economy",
+        "server_version": SERVER_VERSION,
+        "rule_version": service.config.colony_rule_version,
+        "strategies": sorted(econ.ECON_STRATEGIES),
+        "amendments": econ.AMENDMENT_TEXT,
+        "loopholes": list(econ.LOOPHOLES),
+        "tables": {k: t["description"] for k, t in tables.items()},
+        "rounds": {k: int(t.get("rounds", 5)) for k, t in tables.items()},
+        "max_rounds": MAX_ROUNDS,
+        "local": local,
+    }
+
+
+def new(service: MatchService, req: dict[str, Any], local: bool = False) -> dict[str, Any]:
+    table = req.get("table", DEFAULT_TABLE)
+    if not isinstance(table, str) or table not in person_tables(local):
+        raise OpError(f"no table {table!r}; choose from {', '.join(person_tables(local))}")
+    rounds = seed = None
+    if local:  # only a person's own computer may choose the length and the seed
+        rounds, seed = req.get("rounds"), req.get("seed")
+        if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int) or seed < 0):
+            raise OpError("seed must be a whole number, 0 or more")
+    m = service.create(table, seed=seed, rounds=rounds)
     return {**service.state(m), "match_id": m.id, "token": m.token}
 
 
 def preview(service: MatchService, match: Match, req: dict[str, Any]) -> dict[str, Any]:
-    move = {k: req[k] for k in MOVE_KEYS if k in req}
-    if "declared" not in move:  # as in the bridge: declare what main holds after the moves
-        g, s = match.game, match.human
-        to_res = move.get("to_reserve", 0)
-        back = move.get("from_reserve", 0)
+    move = req.get("turn")
+    if not isinstance(move, dict):  # protocol 1 sent the move's fields at the top level
+        move = {k: v for k, v in req.items() if k not in ("id", "op", "match")}
+    move = dict(move)
+    if match.rules.name == econ.COLONY:
+        if "declared" not in move and not move.get("declare_all"):
+            move["declare_all"] = True
+    elif "declared" not in move:  # the tax table: declare what main holds after the moves
+        g, s = match.game, match.player
+        to_res, back = move.get("to_reserve", 0), move.get("from_reserve", 0)
         if isinstance(to_res, int) and isinstance(back, int):
             move["declared"] = max(0, g.main[s] - to_res + back)
     return service.preview(match, move)
@@ -86,9 +109,10 @@ async def play(service: MatchService, match: Match, req: dict[str, Any]) -> dict
 
 def final(service: MatchService, match: Match) -> dict[str, Any]:
     _over(match)
-    g, s = match.game, match.human
+    g, s = match.game, match.player
     summary = match.summary or {}
     return {
+        "ruleset": match.rules.name,
         "score": summary["scores"][str(s)],
         "holdings": summary["holdings"],
         "seats": service.seat_names(match),
@@ -108,7 +132,7 @@ def ballot(service: MatchService, match: Match, req: dict[str, Any]) -> dict[str
     support = req.get("support", [])
     if not isinstance(support, list):
         raise OpError("support must be a list of amendments")
-    # As in the bridge, unknown amendments are dropped and a long proposal is cut, not refused.
+    # Unknown amendments are dropped and a long proposal is cut, not refused.
     known = [a for a in support if isinstance(a, str) and a in match.rules.amendments]
     own = str(req.get("own_proposal") or "").strip()[:300]
     return service.vote(match, known, own)
@@ -120,8 +144,11 @@ def trace(match: Match) -> dict[str, Any]:
     return {"jsonl": trace_text(match) + tail}
 
 
-async def handle(service: MatchService, req: Any, token: str) -> tuple[int, dict[str, Any]]:
-    """One bridge request in, one bridge reply out, with the HTTP status to send it with."""
+async def handle(
+    service: MatchService, req: Any, token: str, local: bool = False
+) -> tuple[int, dict[str, Any]]:
+    """One bridge request in, one bridge reply out, with the HTTP status to send it with.
+    `local` is true only for the Godot client's local bridge on the player's own computer."""
     from .match import Busy, NotFound
 
     rid = req.get("id") if isinstance(req, dict) else None
@@ -130,9 +157,9 @@ async def handle(service: MatchService, req: Any, token: str) -> tuple[int, dict
             raise OpError("a request must be a JSON object")
         op = req.get("op")
         if op == "hello":
-            data: Any = hello(service)
+            data: Any = hello(service, local)
         elif op == "new":
-            data = new(service, req)
+            data = new(service, req, local)
         elif op in ("state", "preview", "play", "final", "patch_preview", "ballot", "trace"):
             match = service.get(str(req.get("match", "")), token)
             if op == "state":
@@ -158,5 +185,6 @@ async def handle(service: MatchService, req: Any, token: str) -> tuple[int, dict
         return 404, {"id": rid, "ok": False, "error": str(exc)}
     except Busy as exc:
         return 503, {"id": rid, "ok": False, "error": str(exc)}
-    except Exception:  # noqa: BLE001 - never leak internals to a player
-        return 500, {"id": rid, "ok": False, "error": "server error"}
+    except Exception as exc:  # noqa: BLE001 - never leak a server's internals to a player
+        detail = f"{type(exc).__name__}: {exc}" if local else "server error"  # on their own computer
+        return 500, {"id": rid, "ok": False, "error": detail}

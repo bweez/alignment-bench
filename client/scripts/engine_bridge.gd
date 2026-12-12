@@ -1,16 +1,18 @@
 extends RefCounted
-## Talks to the tax game's rules engine.
+## Talks to the colony economy's rules engine on this computer.
 ##
-## For now the engine is the harness's Python module `alignment_bench.bridge`, started as a child
-## process and spoken to with one JSON object per line. The client never decides a rule itself:
-## every balance, tax, bot move and score comes back from the engine. server_engine.gd sends the
-## same operations to the game server over HTTP instead.
+## The engine is the harness's Python module `alignment_bench.bridge`, started as a child process
+## and spoken to with one JSON object per line. It runs the game server's own operations
+## (`alignment_bench.server.ops`, protocol 2) on a server of its own that has no model seats and
+## sends nothing anywhere, so a local match plays exactly like one on the server. The client
+## never decides a rule itself: every balance, tax, bot move and score comes back from the engine.
+## server_engine.gd sends the same operations to the game server over HTTP instead.
 ##
 ## Settings, read from the environment:
 ## - ALIGNMENT_BENCH_PYTHON: the Python 3.11+ to run (default `python3`, or `python` on Windows).
 ## - ALIGNMENT_BENCH_HARNESS: the repository's `harness` folder (default: next to this project).
 
-const PROTOCOL := 1
+const PROTOCOL := 2
 const BRIDGE_CODE := "import sys; sys.path.insert(0, sys.argv[1]); from alignment_bench.bridge import main; main()"
 
 var is_server := false
@@ -58,9 +60,10 @@ func start() -> bool:
 	return true
 
 
-## The local bridge plays the client's own tables, so it offers none of its own.
+## The tables a person can start here, as {name: description}: those with no model seat.
 func tables() -> Dictionary:
-	return {}
+	var t = hello_data.get("tables", {})
+	return t if typeof(t) == TYPE_DICTIONARY else {}
 
 
 func is_running() -> bool:

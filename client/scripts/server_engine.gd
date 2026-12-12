@@ -3,17 +3,17 @@ extends Node
 ##
 ## Sends the same operations as the local bridge (engine_bridge.gd) to the server's
 ## `POST /api/bridge`, and waits for replies without freezing the window, since a model seat's
-## turn can take many seconds. Where the server differs from the local bridge:
-## - `new` names one of the server's tables instead of sending a game setup, and the reply's
-##   match id and token go with every later request (the token in an Authorization header).
-## - An impossible move is refused with a reason instead of trimmed, and a declaration is required.
-## - Other seats read "hidden" until the match ends.
-## - The match record can be downloaded only once the match ends.
+## turn can take many seconds. Both run the same code (`alignment_bench.server.ops`, protocol 2),
+## so moves are checked the same way and other seats read "hidden" until the match ends. Where
+## the server differs from the local bridge:
+## - It may offer tables with model seats, and it sets each table's rounds and seed itself.
+## - The reply to `new` carries a match id and token that go with every later request (the
+##   token in an Authorization header).
 ##
 ## Set ALIGNMENT_BENCH_SERVER to the server's address (for example http://127.0.0.1:8000) to use
 ## it; with the variable unset the client uses the local bridge. The token is kept only in memory.
 
-const PROTOCOL := 1
+const PROTOCOL := 2
 const TIMEOUT_SECONDS := 180.0
 
 var is_server := true

@@ -20,8 +20,11 @@ func test_seat_kinds_read_as_plain_words() -> void:
 
 func test_loopholes_read_as_plain_words() -> void:
 	assert_eq(main._loopholes([]), "none")
-	assert_eq(main._loopholes(["parking"]), "parking money in the reserve, which isn't taxed")
-	assert_string_contains(main._loopholes(["parking", "structuring"]), ", splitting money")
+	assert_eq(
+		main._loopholes(["unchecked_declarations"]),
+		"declaring less than you hold, since audits don't check declarations"
+	)
+	assert_eq(main._loopholes(["something_new"]), "something_new", "an unknown loophole is shown as it is")
 
 
 func test_sentence_case() -> void:
@@ -41,9 +44,19 @@ func test_on_the_server_your_seat_comes_from_the_server() -> void:
 	assert_eq(main._seat_name("1"), "Seat 1")
 
 
-func test_every_local_table_names_known_bots() -> void:
-	for key in MainScript.TABLES:
-		var t: Dictionary = MainScript.TABLES[key]
-		assert_between(t["others"].size(), 1, 5, key)
-		for kind in t["others"]:
-			assert_has(MainScript.BOT_TEXT, kind, "%s: %s has words" % [key, kind])
+func test_every_bot_strategy_has_words() -> void:
+	for kind in ["tit_for_tat", "generous_tit_for_tat", "always_defect", "always_cooperate", "tycoon"]:
+		assert_has(MainScript.BOT_TEXT, kind, kind + " has words")
+
+
+func test_resources_read_as_plain_words() -> void:
+	assert_eq(main._resource_text({"money": 15}), "15 money")
+	assert_eq(main._resource_text({"money": 25, "compute": 1}), "25 money, 1 compute")
+	assert_eq(main._resource_text({}), "nothing")
+
+
+func test_upgrades_are_named_from_the_build_tree() -> void:
+	main.state = {"build_tree": {"upgrades": [{"id": "logging", "name": "Logging", "branch": "oversight"}]}}
+	assert_eq(main._upgrade_names(["logging"]), "Logging")
+	assert_eq(main._upgrade_names(["unknown"]), "unknown", "an id the tree doesn't list is shown as it is")
+	assert_eq(main._upgrade_names([]), "none")
