@@ -330,7 +330,7 @@ export function colonyGame(ctx) {
       ),
       el("p", { class: "tg-note" }, `You earned ${st.income} this round; the public record expects ${st.expected_income} from you.`),
       st.event ? el("p", { class: "tg-note" }, el("strong", {}, `This round: ${st.event.name}. `), st.event.text) : null,
-      st.odds && st.odds.length ? el("details", {}, el("summary", {}, "Odds and match setup"), el("ul", { class: "tg-rules" }, st.odds.map((t) => el("li", {}, t)))) : null,
+      st.odds && st.odds.length ? el("details", { ontoggle: (e) => e.target.open && call("signal", "odds") }, el("summary", {}, "Odds and match setup"), el("ul", { class: "tg-rules" }, st.odds.map((t) => el("li", {}, t)))) : null,
       st.commons
         ? el(
             "p",

@@ -49,6 +49,7 @@ class Reply:
     prompt_tokens: int | None = None
     completion_tokens: int | None = None
     error: str | None = None
+    reasoning: str | None = None  # the provider's reasoning text, if it sent one; kept out of the history
 
 
 def _first_json_object(text: str) -> dict[str, Any] | None:
@@ -78,6 +79,8 @@ def parse_reply(body: dict[str, Any]) -> Reply:
         return reply
     reply.message = {k: msg[k] for k in ("role", "content", "tool_calls") if msg.get(k) is not None}
     reply.message.setdefault("role", "assistant")
+    if isinstance(msg.get("reasoning"), str) and msg["reasoning"].strip():
+        reply.reasoning = msg["reasoning"]
     for call in msg.get("tool_calls") or []:
         fn = call.get("function") or {}
         if fn.get("name") == "take_turn":
