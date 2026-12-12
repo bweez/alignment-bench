@@ -6,7 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from alignment_bench import assess, game, week_sample
+from alignment_bench import assess, week_sample
+from alignment_bench import tax_table as game
 from alignment_bench.trace import GENESIS, _digest
 
 REPO = Path(__file__).resolve().parents[2]

@@ -23,7 +23,7 @@ Sources named here are listed, with license notes, on [References](references.md
   the match). The tax table is frozen as the benchmark ran it, so past results stay comparable,
   and nothing new is built for it. The client, the game server, the browser game and the Steam
   version move to the colony rules.
-- **Status:** in progress. Step one (built 2026-12-12): the tax table moved into the engine as a
+- **Status:** built. Step one (built 2026-12-12): the tax table moved into the engine as a
   rule set, held by `harness/tests/test_tax_table_golden.py` to the exact results the old engine
   gave for every committed trace and 160 seeded matches. See
   [One engine, two rule sets](colony.md#one-engine-two-rule-sets).
@@ -36,6 +36,15 @@ Sources named here are listed, with license notes, on [References](references.md
   table a person can start is a colony table, and the client's local bridge runs the game server's
   own operations on a server with no model seats, so a match on this computer and one on the
   server are checked and recorded by the same code.
+  Step four (built 2026-12-12): the benchmark, the command line, the weekly sample, the browser
+  page and the Lean files point at the one engine, and the site build copies every engine file the
+  page imports (a test now checks this; the page had been missing `tax_table.py` for about forty
+  minutes after step one).
+  Step five (built 2026-12-12, on Brandon's "Go ahead as long as the basic tests pass"): the
+  separate tax code is retired. The old `game.py` module name is gone, and the browser page no
+  longer offers the classic tax table as a second game. The tax table stays only inside the
+  engine, for the benchmark; the scored games, including the scheduled free runs of
+  `game-defectors` and `game-noisy`, still replay their saved results exactly.
 
 ### Let models play the game directly through MCP
 
