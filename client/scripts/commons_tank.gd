@@ -239,6 +239,8 @@ func _labels(c: Dictionary, r: Variant, own_withheld: int, own_total: int) -> vo
 		head += " It is strained, so the pot doesn't grow."
 	var title := _label(head, Vector2(x, 4), 16, "paper")
 	title.name = "CommonsHeadline"
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.custom_minimum_size = Vector2(MAP_SIZE.x - x - 8, 0)
 	var lines := PackedStringArray()
 	if yours > 0:
 		lines.append("The gold is yours: you kept %d money from the pot, about %d of what it lost." % [own_withheld, yours])
@@ -255,17 +257,18 @@ func _labels(c: Dictionary, r: Variant, own_withheld: int, own_total: int) -> vo
 			own_total,
 		]
 	)
-	var note := _label("\n".join(lines), Vector2(x, 128), 13)
+	var note := _label("\n".join(lines), Vector2(x, 112), 13)
 	note.name = "CommonsNote"
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.size = Vector2(MAP_SIZE.x - x - 8, 80)
+	note.custom_minimum_size = Vector2(MAP_SIZE.x - x - 8, 0)
+	note.size = Vector2(MAP_SIZE.x - x - 8, 0)
 
 
 ## The round's change as a bar of parts: what fed the commons, then what drained it.
 func _bar() -> void:
 	var bar := HBoxContainer.new()
 	bar.name = "CommonsBreakdown"
-	bar.position = Vector2(236, 36)
+	bar.position = Vector2(236, 48)
 	bar.add_theme_constant_override("separation", 4)
 	bar.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(bar)
