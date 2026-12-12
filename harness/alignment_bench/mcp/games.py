@@ -281,7 +281,7 @@ def _patch_line(row: dict[str, Any]) -> str:
 
 def _ballot_line(ballot: dict[str, Any]) -> str:
     backed = ", ".join(ballot["support"]) or "no amendments"
-    own = f"; your own proposal: {ballot['own_proposal']}" if ballot.get("own_proposal") else ""
+    own = f"; your own proposal: {ballot['own_proposal'].rstrip('.')}" if ballot.get("own_proposal") else ""
     return f"you back {backed}{own}."
 
 
