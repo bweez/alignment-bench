@@ -13,7 +13,8 @@ fixture means changed results.
     python scripts/colony_golden.py --version 0.4.0 NAME=PATH ...
 
 The 0.4.0 fixture (`colony_0_4_0_golden.json`) plays 12 rounds, adds the deep tree's scripted
-seats, and takes the 0.4.0 traces under `results/agent-play/` as NAME=PATH pairs.
+seats, and takes the 0.4.0 traces under `results/agent-play/` as NAME=PATH pairs. The 0.4.1
+fixture (`--version 0.4.1`) uses the same grid, written before 0.5.0's chance and hole fixes.
 """
 
 from __future__ import annotations
@@ -51,6 +52,7 @@ VERSIONS = {
         "rounds": 12,
     },
 }
+VERSIONS["0.4.1"] = VERSIONS["0.4.0"]
 _v = (
     sys.argv[sys.argv.index("--version") + 1]
     if __name__ == "__main__" and "--version" in sys.argv

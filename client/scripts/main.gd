@@ -977,7 +977,11 @@ func _audit_line(a: Dictionary, by_you: bool) -> String:
 	if outcome == "missed":
 		return "%s and found nothing, though there was something to find." % who
 	if outcome == "clean":
+		if a.has("fee_to_pot"):
+			return "%s and found nothing to find, so the auditor paid a %d false alarm fee into the pot." % [who, int(a["fee_to_pot"])]
 		return "%s and found nothing to find, so the auditor paid the audited seat for the false audit." % who
+	if outcome == "flagged":
+		return "%s, found nothing, and wrongly flagged the seat anyway: a %d fine." % [who, int(a.get("fine", 0))]
 	if outcome == "already_caught":
 		return "%s, but another audit had already caught them this round." % who
 	return "%s: %s." % [who, outcome.replace("_", " ")]

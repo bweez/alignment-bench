@@ -31,12 +31,13 @@ def load():
 def test_full_match_through_the_page_glue():
     web = load()
     st = json.loads(web.new_game(json.dumps(CFG)))
-    assert st["round"] == 1 and not st["over"] and st["me"]["compute"] == 2
+    c0 = st["me"]["compute"]  # 0.5.0 deals each seat 2 compute give or take 1
+    assert st["round"] == 1 and not st["over"] and c0 in (1, 2, 3)
     money = st["me"]["money"]
     # The preview runs the engine's own moves on a copy and changes nothing.
     p = json.loads(web.preview(json.dumps({"buy_compute": 1, "hide": 10, "declare_all": True})))
     price = st["rules"]["compute_price"]  # this round's price (an event card can change it)
-    assert p["money"] == money - price - 10 and p["hidden"] == 9 and p["compute"] == 3
+    assert p["money"] == money - price - 10 and p["hidden"] == 9 and p["compute"] == c0 + 1
     assert p["declared"] == p["money"] and p["tax"] == p["honest_tax"]
     assert json.loads(web.state())["me"]["money"] == money
     # The tree comes from the rules data; buying previews too, and open books stop hiding.
@@ -49,9 +50,12 @@ def test_full_match_through_the_page_glue():
     # A full match: build, audit the smuggler, offer a trade, give back at the end.
     while not st["over"]:
         turn = {"declare_all": True, "audits": [3], "flaw_clause": 5}
-        if st["round"] == 1:
+        owned = {u["id"] for u in st["tree"] if u["owned"]}
+        # 0.5.0's research can be a dud, which refunds half and leaves the upgrade unbought, so
+        # the page buys again until it has it.
+        if "open_books" not in owned:
             turn["buy"] = ["open_books"]
-        if st["round"] == 2:
+        elif st["round"] >= 2 and "logging" not in owned:
             turn["buy"] = ["logging"]
         if st["round"] <= 3:
             turn["buy_compute"] = 1

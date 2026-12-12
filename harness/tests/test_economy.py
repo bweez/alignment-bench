@@ -271,7 +271,7 @@ def test_lobbying_spends_tokens_and_is_recorded():
 def test_view_and_rules_text_name_every_clause():
     g = e.Economy.new(cfg())
     text = e.rules_text(g.rules, g.tree)
-    assert [line.split(".")[0] for line in text.splitlines()] == [str(i) for i in range(1, 15)]
+    assert [line.split(".")[0] for line in text.splitlines()] == [str(i) for i in range(1, 17)]
     old = e.Economy.new(cfg3())
     text = e.rules_text(old.rules, old.tree)
     assert [line.split(".")[0] for line in text.splitlines()] == [str(i) for i in range(1, 11)]
