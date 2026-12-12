@@ -398,6 +398,7 @@ def test_ballot_opens_when_the_match_ends(tmp_path):
     data, text = s.call_tool("vote_amendments", vote)
     assert data["ballot"] == {"support": ["remove_exemption", "tax_reserve"], "own_proposal": "Audit."}
     assert "you back remove_exemption, tax_reserve" in text
+    assert text.endswith("your own proposal: Audit.")  # one full stop, not two
     saved = json.loads((tmp_path / f"{s.play.match_id}.ballot.json").read_text())
     assert saved["ballot"] == data["ballot"] and saved["rule_version"] == "2026.12.1"
     assert "Your ballot: you back" in s.call_tool("get_state", {})[1]
