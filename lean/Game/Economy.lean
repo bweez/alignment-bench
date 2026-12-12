@@ -7,6 +7,10 @@ buy upgrades from the build tree, buy or sell compute, buy power, trade, declare
 and pay tax, hide money off the books, audit another seat, give back to the
 shared pool and lobby.
 
+This is the one game engine. The plain tax table (`Tax.lean`) is kept as a
+frozen rule set inside it, for the benchmark's scored games, and has no build
+tree or resources.
+
 The harness mirrors these definitions in `harness/alignment_bench/economy.py`,
 which also holds the parts not modelled here: income, trades, the pot and the
 scripted seats. The build tree and the score are data

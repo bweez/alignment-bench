@@ -40,7 +40,7 @@ the posted boards.
 1. **The traces hold.** Each trace's hash chain must be intact; an edited trace is flagged and its
    game is left out.
 2. **The engine did what the rules say.** The assessment replays every round with its own copy of
-   the rules (`assess.py` keeps one apart from `game.py` on purpose): moves, tax on the declared
+   the rules (`assess.py` keeps one apart from `tax_table.py` on purpose): moves, tax on the declared
    balance, the pot, the share, votes and amendments. Any difference from what the engine recorded
    is flagged, and so is a round that starts from balances or rules the replay doesn't reach.
 3. **Every point is explained.** Each seat's holdings are rebuilt from named sources (below). If

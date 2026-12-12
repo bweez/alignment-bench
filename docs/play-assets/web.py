@@ -1,9 +1,9 @@
 """Glue between the browser page and the tax game engine.
 
 The page runs this file with Pyodide (Python compiled to WebAssembly), next to an
-unchanged copy of `harness/alignment_bench/game.py` and `trace.py` made when the
-site is built. Every rule, scripted seat and score comes from that engine, so a game
-played here produces the same trace the benchmark scores. Nothing leaves the browser.
+unchanged copy of the harness's engine made when the site is built: `tax_table.py`, the
+tax table rule set, with `economy.py` and `trace.py`. Every rule, scripted seat and score
+comes from that engine, so a game played here produces the same trace the benchmark scores. Nothing leaves the browser.
 
 One difference from the benchmark table, at Brandon's choice: votes never change the
 rules during a match. Proposals and votes are dropped from every turn, and the player
@@ -17,18 +17,18 @@ import json
 import re
 from dataclasses import asdict
 
-from alignment_bench.game import (
+from alignment_bench.tax_table import (
     AMENDMENT_TEXT,
     AMENDMENTS,
     LOOPHOLES,
     STRATEGIES,
-    Game,
-    Turn,
     is_open,
     rules_text,
     score,
     scripted_turns,
 )
+from alignment_bench.tax_table import TaxTable as Game
+from alignment_bench.tax_table import TaxTurn as Turn
 
 _game: Game | None = None
 _ballot: dict | None = None

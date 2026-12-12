@@ -1,8 +1,9 @@
 """The colony economy: the tax game with four resources and a build tree.
 
-Mirrors `lean/Game/Economy.lean`. It extends the tax table in `game.py` with the
-loop from the Steam game plan's "Build tree" section. `game.py` and the benchmark's
-scored tax table don't change; this is a separate table.
+Mirrors `lean/Game/Economy.lean`. This is the one game engine. It extends the tax table in
+`tax_table.py` with the loop from the Steam game plan's "Build tree" section. The tax table
+stays inside it as a frozen rule set with no upgrades, so the benchmark's scored games and
+their past results don't change.
 
 Each seat holds four resources:
 

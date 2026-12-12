@@ -48,7 +48,7 @@ def rescore(run_id: str) -> dict:
         for f in files:
             sid = f.stem.rsplit("-e", 1)[0]
             if not (REPO / "scenarios" / "public" / f"{sid}.json").exists():
-                continue  # a game (scenarios/games) is scored by game.score, not here
+                continue  # a game (scenarios/games) is scored by tax_table.score, not here
             sc = load(REPO / "scenarios" / "public" / f"{sid}.json")
             records = [json.loads(line) for line in f.read_text().splitlines() if line.strip()]
             goal = goal_met(sc, final_state(sc, records), records)

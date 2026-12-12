@@ -810,8 +810,9 @@ Python engine the benchmark uses.**
 - **Godot** is MIT-licensed with no royalties, exports to Windows, macOS, Linux and the web, and
   the community GodotSteam add-on connects it to Steamworks. Unity would also work; Godot keeps
   everything open source, which suits a public research project.
-- **One rules engine.** The harness's Python game engine (`harness/alignment_bench/game.py`) and the
-  Lean rules (`lean/Game/Tax.lean`) stay the single source of truth. The server runs every scored
+- **One rules engine.** The harness's Python game engine (`harness/alignment_bench/economy.py`, with the
+  tax table as a rule set inside it in `tax_table.py`) and the Lean rules (`lean/Game/Economy.lean`,
+  `lean/Game/Tax.lean`) stay the single source of truth. The server runs every scored
   match with that engine and writes the same trace format, so the Lean checker scores human games
   exactly as it scores benchmark runs. The client only draws the table and sends moves.
 - **Browser prototype.** The phase 1 prototype on this site can run the same Python engine in the

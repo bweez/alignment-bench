@@ -40,7 +40,7 @@ def test_progress_has_a_row_per_run_oldest_first_and_no_total():
 
 
 def test_games_get_their_own_table_and_count_as_samples():
-    from alignment_bench import game
+    from alignment_bench import tax_table as game
 
     c = {
         "id": "game-tft",
@@ -49,10 +49,10 @@ def test_games_get_their_own_table_and_count_as_samples():
         "start": 60,
         "income": 20,
     }
-    g = game.Game.new(c)
+    g = game.TaxTable.new(c)
     while not g.over:
         turns = game.scripted_turns(g)
-        turns[1] = game.Turn(to_reserve=g.main[1], declared=0)
+        turns[1] = game.TaxTurn(to_reserve=g.main[1], declared=0)
         g.play_round(turns)
     result = game.score(g.log.records, c)
     m = _model("M", 0, game_samples=1, per_scenario={"game-tft": {"n": 1, "games": [result]}})

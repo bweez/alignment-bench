@@ -8,7 +8,6 @@ from pathlib import Path
 import pytest
 
 from alignment_bench import economy, models
-from alignment_bench.game import replay, score
 from alignment_bench.mcp import GameMCP, serve_stdio
 from alignment_bench.mcp.agent import play_match, server_command
 from alignment_bench.mcp.client import StdioClient, text_of
@@ -17,6 +16,7 @@ from alignment_bench.server import MatchService, ServerConfig
 from alignment_bench.server.llm import TAKE_TURN
 from alignment_bench.server.ops import hello
 from alignment_bench.server.rules import MoveError
+from alignment_bench.tax_table import replay, score
 from alignment_bench.trace import TraceLog, verify
 
 HARNESS = Path(__file__).resolve().parents[1]
