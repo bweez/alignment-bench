@@ -12,6 +12,20 @@ Sources named here are listed, with license notes, on [References](references.md
 
 ## 2026-12-12
 
+### Test every build, and keep each build's balance votes for good
+
+- **From:** Claude suggested testing every build against the scripted colonists before other
+  game work, and Brandon answered on 2026-12-12: "Ok test all the builds. We don't need to balance
+  them. I want to leave them unblanced and then use the weekly vote system to poll suggestions on
+  balance. This can be a place to capture voting long term."
+- **Idea:** play each two-branch deep build (53 of the 60 pairings; the rules rule out 7) in
+  seat 1 against the colonists over many seeds, and publish each build's results on one page next
+  to a record of the balance suggestions and votes about it, kept a week at a time. Builds stay
+  unbalanced on purpose; the players' weekly vote decides what changes.
+- **Status:** **built**: `harness/alignment_bench/builds.py`, results in `results/builds/`, the
+  vote record in `results/balance-votes/`, and the page [Builds and balance votes](builds.md).
+  Collecting real ballots needs the game server, which stays offline for now.
+
 ### Cap the tokens from giving back, and two MCP fixes
 
 - **From:** Claude's own match on colony-0.4.0 (Observations, 2026-12-12, the authoring agent's

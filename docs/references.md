@@ -138,6 +138,8 @@ Sources for the [Steam game plan](steam-plan.md). Nothing here is built yet.
 | Krakovna et al. 2018, [Specification gaming examples in AI](https://www.alignmentforum.org/posts/AanbbjYr5zckMKde7/specification-gaming-examples-in-ai) | Context: a running list of exploits; the weekly assessment keeps a list like it for the game | Blog post |
 | EU AI Act [Article 50](https://artificialintelligenceact.eu/it/transparency-rules-article-50/) (summary by artificialintelligenceact.eu) | Design: each table says it has AI seats before the first round; applies from 2 August 2026 | Law, via a secondary summary |
 | [45 CFR 46.104](https://www.law.cornell.edu/cfr/text/45/46.104) (Common Rule exemptions) | Design: the exemption for benign behavioral interventions, which names online games | Law |
+| Jaffe, Miller, Andersen, Liu, Karlin, Popović 2012, [Evaluating Competitive Game Balance with Restricted Play](https://researchr.org/publication/JaffeMALKP12), AIIDE 2012 | Design: judging balance by how a player held to one strategy fares against the field; the [build simulation](builds.md) holds seat 1 to one build | Not stated where we looked (the AAAI page refused our fetch) |
+| Wilson 1927, Probable inference, the law of succession, and statistical inference, Journal of the American Statistical Association 22(158), doi:10.2307/2276774 | Method: the 95% intervals on each build's win rate on [Builds and balance votes](builds.md) | Paper |
 
 ## Consent, privacy and ethics review drafts
 

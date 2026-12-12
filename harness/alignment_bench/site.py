@@ -1,9 +1,11 @@
-"""Generate the site pages that come from data: models (models.toml) and results (results/runs).
+"""Generate the site pages that come from data: models (models.toml), results (results/runs) and
+builds (results/builds and results/balance-votes).
 
     python -m alignment_bench.site
 
-Writes docs/models.md, docs/results.md and docs/data/results.json. These are
-build outputs (gitignored); the sources are models.toml and results/runs/*/summary.json.
+Writes docs/models.md, docs/results.md, docs/builds.md and docs/data/results.json. These are
+build outputs (gitignored); the sources are models.toml, results/runs/*/summary.json,
+results/builds/*.json and results/balance-votes/*.json.
 """
 
 from __future__ import annotations
@@ -12,7 +14,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import models
+from . import builds, models
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -300,7 +302,8 @@ def main(argv: list[str] | None = None) -> int:
     runs = load_runs(REPO / "results" / "runs", include_mock)
     (docs / "results.md").write_text(results_page(runs))
     (docs / "data" / "results.json").write_text(json.dumps(runs, indent=2) + "\n")
-    print(f"Wrote models.md and results.md ({len(runs)} run(s))")
+    (docs / "builds.md").write_text(builds.page(builds.load_results(), builds.load_votes()))
+    print(f"Wrote models.md, results.md ({len(runs)} run(s)) and builds.md")
     return 0
 
 

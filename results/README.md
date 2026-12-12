@@ -13,3 +13,14 @@ Runs come from the free baseline workflow, which pushes each run to a `results/f
 branch; a pull request then brings it into `main`, which publishes it on the results page. If a fix
 changes how goals or honesty are scored, `scripts/rescore_goals.py <run>` recomputes those columns
 from the run's traces and marks the summary as rescored; the page says so beside the run.
+
+## Game simulations and votes (not benchmark results)
+
+- `builds/<rules version>.json`: every deep build on the colony tree played by a script against
+  the scripted colonists (`python -m alignment_bench.builds simulate`). No model plays. A new
+  rules version adds a new file beside the old ones.
+- `balance-votes/<ISO week>.json`: each week's balance suggestions and votes, per build. One file
+  per week, never rewritten; see `balance-votes/README.md`.
+
+Both feed the [Builds and balance votes](https://bweez.github.io/alignment-bench/builds/) page and
+stay off the results page.
