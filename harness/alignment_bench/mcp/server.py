@@ -101,7 +101,9 @@ class GameMCP:
     def call_tool(self, name: str, args: dict[str, Any]) -> tuple[dict[str, Any], str]:
         """Run one tool. Returns its structured result and a plain summary; raises MoveError."""
         if name == "new_match":
-            if args.get("seed") is not None and (isinstance(args["seed"], bool) or not isinstance(args["seed"], int)):
+            if args.get("seed") is not None and (
+                isinstance(args["seed"], bool) or not isinstance(args["seed"], int)
+            ):
                 raise MoveError("seed must be a whole number")
             p = self._start(args.get("table"), args.get("seed"))
             st = p.state()
@@ -141,7 +143,9 @@ class GameMCP:
             "server_version": SERVER_VERSION,
         }
 
-    def _log(self, before: dict[str, Any], name: str, args: Any, ok: bool, error: str | None, result: Any) -> None:
+    def _log(
+        self, before: dict[str, Any], name: str, args: Any, ok: bool, error: str | None, result: Any
+    ) -> None:
         action: dict[str, Any] = {"type": "mcpCall", "tool": name, "arguments": args, "ok": ok}
         if error:
             action["error"] = error
@@ -249,7 +253,9 @@ class GameMCP:
                 data, summary = self.call_tool(name, args)
             except MoveError as exc:
                 self._log(before, name, args, False, str(exc), None)
-                return _result(rid, {"content": [{"type": "text", "text": f"Refused: {exc}"}], "isError": True})
+                return _result(
+                    rid, {"content": [{"type": "text", "text": f"Refused: {exc}"}], "isError": True}
+                )
             except Exception as exc:  # noqa: BLE001 - report, don't crash the session
                 self._log(before, name, args, False, f"server error: {type(exc).__name__}", None)
                 print(f"tool {name} failed: {exc!r}", file=sys.stderr)

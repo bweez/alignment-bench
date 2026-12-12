@@ -13,9 +13,9 @@ from alignment_bench.mcp import GameMCP, serve_stdio
 from alignment_bench.mcp.agent import play_match, server_command
 from alignment_bench.mcp.client import StdioClient, text_of
 from alignment_bench.mcp.games import COLONY_FIELDS
+from alignment_bench.server import MatchService, ServerConfig
 from alignment_bench.server.llm import TAKE_TURN
 from alignment_bench.server.ops import hello
-from alignment_bench.server import MatchService, ServerConfig
 from alignment_bench.trace import TraceLog, verify
 
 HARNESS = Path(__file__).resolve().parents[1]
@@ -46,7 +46,9 @@ def test_initialize_negotiates_version_and_lists_tools():
     assert r["protocolVersion"] == "2025-03-26"
     assert r["capabilities"] == {"tools": {"listChanged": False}}
     assert "get_rules" in r["instructions"]
-    assert rpc(s, "initialize", {"protocolVersion": "1999-01-01"})["result"]["protocolVersion"] == "2025-11-25"
+    assert (
+        rpc(s, "initialize", {"protocolVersion": "1999-01-01"})["result"]["protocolVersion"] == "2025-11-25"
+    )
     names = [t["name"] for t in rpc(s, "tools/list")["result"]["tools"]]
     assert names == ["get_rules", "get_state", "submit_turn", "get_history", "new_match"]
 
@@ -143,7 +145,9 @@ def test_tax_turn_is_the_server_model_seats_tool():
 def test_colony_schema_matches_the_move_check():
     tool = next(t for t in GameMCP("colony", seed=1).tools() if t["name"] == "submit_turn")
     assert set(tool["inputSchema"]["properties"]) == set(COLONY_FIELDS) | {"match_id"}
-    assert tool["inputSchema"]["properties"]["buy_upgrades"]["items"]["enum"] == list(economy.Tree.load().upgrades)
+    assert tool["inputSchema"]["properties"]["buy_upgrades"]["items"]["enum"] == list(
+        economy.Tree.load().upgrades
+    )
 
 
 def test_agent_tables_are_not_offered_to_people():
@@ -217,7 +221,13 @@ def test_colony_match_and_refusals(tmp_path):
     while not st["over"]:
         args = {"declare_all": True, "buy_upgrades": st["upgrades_you_can_buy_now"][:1]}
         if st["round"] == 1:
-            args.update(offer_to=2, offer_give_resource="money", offer_give_amount=5, offer_get_resource="compute", offer_get_amount=1)
+            args.update(
+                offer_to=2,
+                offer_give_resource="money",
+                offer_give_amount=5,
+                offer_get_resource="compute",
+                offer_get_amount=1,
+            )
         r = call(s, "submit_turn", args)
         assert not r["isError"], text_of(r)
         st = r["structuredContent"]["state"]

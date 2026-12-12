@@ -389,7 +389,9 @@ class MatchService:
         msgs.append(msg)
         return turn, {"by": "model", "model": seat.model.name, "latency_ms": ms}
 
-    async def play(self, match: Match, move: Any = None, fields: FieldNames = PLAYER_FIELDS) -> dict[str, Any]:
+    async def play(
+        self, match: Match, move: Any = None, fields: FieldNames = PLAYER_FIELDS
+    ) -> dict[str, Any]:
         """Play one round. `move` is the person's or agent's move, checked before anything else
         happens; `fields` names its keys (an agent sends the model field names)."""
         async with match.lock:

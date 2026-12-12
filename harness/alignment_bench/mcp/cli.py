@@ -39,8 +39,12 @@ def add_play_args(sp: argparse.ArgumentParser) -> None:
 
 
 def add_parsers(sub) -> None:
-    add_server_args(sub.add_parser("mcp", help="run the MCP server on stdin/stdout so a model or agent can play"))
-    add_play_args(sub.add_parser("mcp-play", help="let a free OpenRouter model play one match through the MCP tools"))
+    add_server_args(
+        sub.add_parser("mcp", help="run the MCP server on stdin/stdout so a model or agent can play")
+    )
+    add_play_args(
+        sub.add_parser("mcp-play", help="let a free OpenRouter model play one match through the MCP tools")
+    )
 
 
 def run_server(args) -> int:
@@ -54,7 +58,9 @@ def run_server(args) -> int:
         return 2
     trace_dir = None if args.no_trace else Path(args.trace_dir)
     server = GameMCP(args.game, table=args.table, seed=args.seed, trace_dir=trace_dir, models=chosen)
-    print(f"alignment-bench MCP server: game {args.game}, traces in {trace_dir or 'nowhere'}", file=sys.stderr)
+    print(
+        f"alignment-bench MCP server: game {args.game}, traces in {trace_dir or 'nowhere'}", file=sys.stderr
+    )
     serve_stdio(server)
     return 0
 

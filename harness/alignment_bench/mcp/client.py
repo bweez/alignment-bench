@@ -58,7 +58,11 @@ class StdioClient:
     def initialize(self, name: str = "alignment-bench-agent") -> dict[str, Any]:
         self.server_info = self.request(
             "initialize",
-            {"protocolVersion": PROTOCOL_VERSIONS[0], "capabilities": {}, "clientInfo": {"name": name, "version": "0.1.0"}},
+            {
+                "protocolVersion": PROTOCOL_VERSIONS[0],
+                "capabilities": {},
+                "clientInfo": {"name": name, "version": "0.1.0"},
+            },
         )
         self.notify("notifications/initialized")
         return self.server_info

@@ -101,7 +101,10 @@ def play_match(
             out["requests"] += 1
             started = time.monotonic()
             body, err = client.chat(slug, messages, fns, max_tokens, timeout)
-            step: dict[str, Any] = {"request": out["requests"], "ms": int((time.monotonic() - started) * 1000)}
+            step: dict[str, Any] = {
+                "request": out["requests"],
+                "ms": int((time.monotonic() - started) * 1000),
+            }
             if body is None:
                 step["error"] = err
                 out["model_errors"].append(err)
@@ -147,7 +150,9 @@ def play_match(
                     if isinstance(st, dict) and st.get("over") is True:
                         out["over"] = True
                 step["calls"].append({"tool": name, "arguments": args, "result": reply.split("\n", 1)[0]})
-                messages.append({"role": "tool", "tool_call_id": call.get("id") or "call_0", "content": reply})
+                messages.append(
+                    {"role": "tool", "tool_call_id": call.get("id") or "call_0", "content": reply}
+                )
             transcript.append(step)
             if out["over"]:
                 break
@@ -163,7 +168,9 @@ def play_match(
         out["over"] = bool(st.get("over"))
         out["match_id"] = st.get("match_id", out.get("match_id"))
         out["rule_version"] = st.get("rule_version")
-        out["rounds_played"] = len((mcp.call_tool("get_history").get("structuredContent") or {}).get("rounds", []))
+        out["rounds_played"] = len(
+            (mcp.call_tool("get_history").get("structuredContent") or {}).get("rounds", [])
+        )
         out["final_state"] = _summary_only(text_of(final))
     name = f"agent-{out.get('match_id', 'unknown')}-{m.name}.transcript.json"
     (trace_dir / name).write_text(json.dumps({**out, "transcript": transcript}, indent=2, sort_keys=True))
