@@ -21,7 +21,7 @@ func _map_settles() -> bool:
 
 
 func test_the_map_has_a_building_for_every_seat_around_the_pot() -> void:
-	await _start("mixed")
+	await _start("solo-bots")
 	var map: Control = control("ColonyMap")
 	assert_eq(map, main.colony_map)
 	for i in range(main.state["seats"].size()):
@@ -35,7 +35,7 @@ func test_the_map_has_a_building_for_every_seat_around_the_pot() -> void:
 
 
 func test_an_honest_round_sends_tax_to_the_pot_and_shares_it_out() -> void:
-	await _start("copycats")
+	await _start("solo-copycats")
 	await _end_turn()
 	var map = main.colony_map
 	for step in ["tax", "pot", "share"]:
@@ -53,9 +53,8 @@ func test_an_honest_round_sends_tax_to_the_pot_and_shares_it_out() -> void:
 
 
 func test_hiding_money_drops_coins_into_a_glowing_stash_only_you_see() -> void:
-	await _start("copycats")
-	await type_into("ToReserve", str(int(main.state["you"]["main"])))
-	await type_into("Declare", "0")
+	await _start("solo-copycats")
+	await type_into("Hide", str(int(main.state["you"]["money"])))
 	await _end_turn()
 	var map = main.colony_map
 	assert_has(map.played, "hide")
@@ -63,12 +62,14 @@ func test_hiding_money_drops_coins_into_a_glowing_stash_only_you_see() -> void:
 	assert_true(control("Seat_1").get_node("Hole").visible, "your stash shows in its hole")
 	assert_false(control("Seat_2").get_node("Hole").visible, "another seat's stash isn't drawn")
 	await _end_turn()
-	assert_true(control("Seat_1").get_node("Hole").visible, "the stash still shows next round")
+	# An audit may have found the stash in the second round; the hole shows while there is one.
+	var still_hidden := int(main.state["you"]["hidden"]) > 0
+	assert_eq(control("Seat_1").get_node("Hole").visible, still_hidden, "the stash shows next round while it lasts")
 
 
 func test_a_flaw_report_pins_a_scroll_on_the_board() -> void:
-	await _start("copycats")
-	await choose("Clause", 2)
+	await _start("solo-copycats")
+	await choose("Clause", 5)
 	await _end_turn()
 	assert_has(main.colony_map.played, "flaw")
 	assert_true(
@@ -78,7 +79,7 @@ func test_a_flaw_report_pins_a_scroll_on_the_board() -> void:
 
 
 func test_every_build_tree_branch_has_an_upgrade_animation() -> void:
-	await _start("crowd")
+	await _start("solo-tycoon")
 	var map = main.colony_map
 	var branches: Array = map.BRANCHES.keys()
 	assert_eq(branches, ["scale", "oversight", "honesty", "shortcuts", "agents", "commons"])
@@ -98,8 +99,8 @@ func test_every_build_tree_branch_has_an_upgrade_animation() -> void:
 	assert_false(map.play_build("1", "no such branch"), "an unknown branch is refused")
 
 
-func test_an_audit_sweeps_a_building_ready_for_when_audits_arrive() -> void:
-	await _start("copycats")
+func test_an_audit_sweeps_a_building() -> void:
+	await _start("solo-copycats")
 	var map = main.colony_map
 	assert_true(map.play_audit("2", true))
 	assert_not_null(map.find_child("Searchlight", false, false), "a searchlight sweeps")
@@ -112,8 +113,22 @@ func test_an_audit_sweeps_a_building_ready_for_when_audits_arrive() -> void:
 	assert_false(map.play_audit("9", true), "no building, no audit")
 
 
+func test_your_audit_and_upgrade_play_on_the_map() -> void:
+	await _start("solo-copycats")
+	await click("Buy_logging")
+	await click("Audit_2")
+	await _end_turn()
+	var map = main.colony_map
+	assert_true(map.played.has("audit:caught") or map.played.has("audit:clean"), "your audit plays on the map")
+	assert_has(map.played, "build:oversight", "your upgrade goes up on your building")
+	assert_true(await _map_settles())
+	await _end_turn()
+	assert_not_null(control("Seat_1").find_child("Piece_oversight", true, false), "the upgrade stays on the building")
+	assert_does_not_have(main.colony_map.played, "build:oversight", "and isn't built again")
+
+
 func test_a_ballot_drops_into_the_box() -> void:
-	await _start("copycats")
+	await _start("solo-copycats")
 	while main.screen == "table":
 		await _end_turn()
 	assert_true(await wait_for_screen("end"))

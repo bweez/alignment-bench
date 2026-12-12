@@ -32,6 +32,10 @@ Sources named here are listed, with license notes, on [References](references.md
   [MCP server](mcp.md)'s colony mode moved onto it, so `preview_turn` and `vote_amendments` work in
   both games. Tax table matches on the server write the same traces as before (fifteen checked
   against hashes the old server code made).
+  Step three (built 2026-12-12): the [Godot client](godot-client.md) plays the colony. Every
+  table a person can start is a colony table, and the client's local bridge runs the game server's
+  own operations on a server with no model seats, so a match on this computer and one on the
+  server are checked and recorded by the same code.
 
 ### Let models play the game directly through MCP
 

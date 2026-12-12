@@ -1,17 +1,18 @@
 extends Control
 ## The colony map on the table: a building for each seat around the shared pot, and the town
-## board where flaw reports are pinned. After each round it animates what every seat did:
+## board where flaw reports are pinned. After each round it animates what every seat did that the
+## player can see:
 ##
-##   hide   coins slide into the hole under a building whose reserve grew
+##   hide   coins slide into the hole under the player's building when they hid money
 ##   flaw   a scroll flies from a building to the town board and stays pinned there
 ##   tax    coins arc from each building into the pot
 ##   pot    the pot swells as it grows by the table's multiplier
 ##   share  coins fly from the pot back to every building
 ##
-## Two more are ready for parts of the game the client doesn't have yet, so they can be wired up
-## when the build tree and audits reach it: play_build(seat, branch) raises scaffolding and adds the
-## branch's piece to a building (with little robots walking for Agents), and play_audit(seat, caught)
-## sweeps a searchlight over a building. `played` lists every animation started, for the tests.
+## The client also calls play_build(seat, branch) for each upgrade a seat built, which raises
+## scaffolding and adds the branch's piece to the building (with little robots walking for Agents),
+## and play_audit(seat, caught) for each audit the player made or was the target of, which sweeps a
+## searchlight over the building. `played` lists every animation started, for the tests.
 
 signal round_finished
 
@@ -51,8 +52,11 @@ func _init() -> void:
 
 
 ## Draw the map. `seats` lists each seat's kind; `names` maps a seat ("1", "2", ...) to its label;
-## `last` is the last round's register (or null) and `own_reserve` the player's reserve now.
-func setup(seats: Array, own: String, names: Dictionary, last: Variant, own_reserve: int) -> void:
+## `last` is the last round's register (or null), `own_hidden` the player's hidden money now, and
+## `built` maps a seat to the branches of the upgrades already standing on its building.
+func setup(
+	seats: Array, own: String, names: Dictionary, last: Variant, own_hidden: int, built: Dictionary = {}
+) -> void:
 	own_seat = own
 	var ground := ColorRect.new()
 	ground.color = Art.color("night")
@@ -94,14 +98,19 @@ func setup(seats: Array, own: String, names: Dictionary, last: Variant, own_rese
 		box.position = at - BOX / 2
 		_seats_node.add_child(box)
 		_buildings[seat] = box
-		if last != null and last["seats"].has(seat) and last["seats"][seat]["flaw_clause"] != null:
+		for branch in built.get(seat, []):
+			if BRANCHES.has(branch):
+				var piece := Art.icon(BRANCHES[branch], 1)
+				piece.name = "Piece_" + str(branch)
+				box.get_node("Upgrades").add_child(piece)
+		if last != null and last["seats"].has(seat) and last["seats"][seat].get("flaw_clause") != null:
 			var flag := Art.icon("flaw", 1)
 			flag.name = "Icon_flaw"
 			flag.tooltip_text = "Reported a flaw last round"
 			flag.position = Vector2(BOX.x - 22, 4)
 			box.add_child(flag)
 	# Only the player sees their own hidden stash, glowing faintly in its hole.
-	if own_reserve > 0 and _buildings.has(own_seat):
+	if own_hidden > 0 and _buildings.has(own_seat):
 		_show_stash(own_seat)
 
 
@@ -157,23 +166,23 @@ func pot_center() -> Vector2:
 # ---- A round -------------------------------------------------------------------------------
 
 
-## Animate a round's register. `before` maps each seat to its reserve before the round, and
-## `growth` is the pot's multiplier (1.5 for 3/2).
-func play_round(r: Dictionary, before: Dictionary, growth: float) -> void:
+## Animate a round's register. `growth` is the pot's multiplier (1.5 for 3/2).
+func play_round(r: Dictionary, growth: float = 1.5) -> void:
 	busy = true
 	var seats: Dictionary = r["seats"]
 	var tw := create_tween()
-	# Hide money: coins slide down into the hole of every building whose reserve grew.
+	# Hide money: coins slide down into the hole of a building whose seat hid money. Only the
+	# player's own row says how much it hid.
 	var hid := []
 	for seat in seats:
-		if _buildings.has(seat) and int(seats[seat].get("reserve", 0)) > int(before.get(seat, 0)):
+		if _buildings.has(seat) and int(seats[seat].get("hid", 0)) > 0:
 			hid.append(seat)
 	if not hid.is_empty():
 		played.append("hide")
 		tw.set_parallel(true)
 		var hid_coins: Array = []
 		for seat in hid:
-			var grown := int(seats[seat]["reserve"]) - int(before.get(seat, 0))
+			var grown := int(seats[seat]["hid"])
 			for k in range(_coins_for(grown)):
 				var coin := _coin(door(seat) + Vector2(k * 5 - 8, -6), hid_coins)
 				var hole_at: Vector2 = (_buildings[seat] as Control).position + Vector2(38, 58)
@@ -257,7 +266,7 @@ func _done() -> void:
 	round_finished.emit()
 
 
-# ---- Ready for later: upgrades and audits --------------------------------------------------
+# ---- Upgrades and audits ------------------------------------------------------------------
 
 
 ## Build an upgrade from a build tree branch on a seat's building: scaffolding rises, then the
@@ -358,7 +367,7 @@ func _show_stash(seat: String) -> void:
 	if hole.visible:
 		return
 	hole.visible = true
-	hole.tooltip_text = "Your reserve: only you can see this"
+	hole.tooltip_text = "Your hidden money: only you can see this"
 	var glow := hole.create_tween().set_loops()
 	glow.tween_property(hole, "modulate", Art.color("amber").lerp(Color.WHITE, 0.5), 0.9)
 	glow.tween_property(hole, "modulate", Color.WHITE, 0.9)

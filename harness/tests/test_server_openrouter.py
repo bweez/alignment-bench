@@ -163,13 +163,17 @@ def test_key_never_reaches_a_player(fake_openrouter):
             await req("GET", path)
         made = json.loads(await req("POST", "/api/matches", {"table": "solo-models"}))
         mid, tok = made["match_id"], made["token"]
-        for _ in range(5):
-            st = json.loads(await req("GET", f"/api/matches/{mid}", token=tok))
-            await req("POST", f"/api/matches/{mid}/turn", {"declared": st["you"]["main"]}, tok)
+        for _ in range(made["state"]["rounds"]):
+            await req("GET", f"/api/matches/{mid}", token=tok)
+            await req("POST", f"/api/matches/{mid}/turn", {"declare_all": True}, tok)
         await req("GET", f"/api/matches/{mid}/trace", token=tok)
 
     asyncio.run(go())
     assert seen, "the model seats should have called the stand-in"
     assert all(KEY not in b for b in bodies)
     final = json.loads(bodies[-2])["state"]["summary"]
-    assert sum(d.get("model_rounds", 0) for d in final["seats"]) == 10
+    # The stand-in answers with a tax table move, which the colony refuses, so a scripted
+    # strategy plays each of the two model seats' eight turns after the call.
+    models_seen = [d for d in final["seats"] if d["kind"] == "model"]
+    assert len(models_seen) == 2
+    assert sum(d["model_rounds"] + len(d["fallback_rounds"]) for d in models_seen) == 16

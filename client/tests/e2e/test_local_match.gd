@@ -11,29 +11,34 @@ func test_the_client_has_room_to_draw() -> void:
 func test_the_setup_screen_offers_every_table() -> void:
 	await open_client()
 	assert_eq(main.screen, "setup")
-	for key in ["copycats", "mixed", "cheats", "crowd"]:
+	for key in ["solo-bots", "solo-copycats", "solo-cheats", "solo-tycoon"]:
 		assert_not_null(main.find_child("Table_" + key, true, false), key)
-	assert_true(control("Table_mixed").button_pressed, "a copycat and a cheat is picked to start")
+	assert_null(main.find_child("Table_solo-mixed", true, false), "no table with model seats on this computer")
+	assert_true(control("Table_solo-bots").button_pressed, "three kinds of bot is picked to start")
 	assert_string_contains(screen_text(), "Nothing you play is sent anywhere.")
 
 
 func test_an_honest_match_played_with_clicks() -> void:
 	await open_client()
-	await click("Table_copycats")
-	assert_true(control("Table_copycats").button_pressed, "clicking a table picks it")
-	assert_false(control("Table_mixed").button_pressed, "only one table is picked")
+	await click("Table_solo-copycats")
+	assert_true(control("Table_solo-copycats").button_pressed, "clicking a table picks it")
+	assert_false(control("Table_solo-bots").button_pressed, "only one table is picked")
 	await type_into("Rounds", "3")
 	assert_eq(int(control("Rounds").value), 3, "typing sets the number of rounds")
 	await click("StartButton")
 	assert_true(await wait_for_screen("table"), "starting the match shows the table")
-	assert_eq(main.state["seats"], ["human", "tit_for_tat", "tit_for_tat"])
+	assert_eq(main.state["ruleset"], "colony")
+	assert_eq(main.state["seats"], ["human", "hidden", "hidden"], "the bots are hidden until the end")
 	assert_eq(control("Heading").text, "Round 1 of 3")
-	assert_true(await wait_for_preview(), "the tax preview fills in")
+	assert_true(await wait_for_preview(), "the turn preview fills in")
 	assert_string_contains(control("Preview").text, "Declaring")
-	assert_eq(int(control("Declare").value), int(main.state["you"]["main"]), "the declaration starts at what you hold")
+	assert_true(control("DeclareAll").button_pressed, "declaring everything is the default")
+	assert_eq(int(control("Declare").value), int(main.state["you"]["money"]), "the declaration starts at what you hold")
 
-	await choose("Clause", 2)
-	await type_into("FlawText", "the reserve isn't taxed", false)
+	await click("Buy_logging")
+	assert_true(await wait_until(func() -> bool: return "You'd build" in main._preview.text, 5), "the preview shows the build")
+	await choose("Clause", 5)
+	await type_into("FlawText", "audits don't check what you declare", false)
 	for r in range(3):
 		assert_true(await wait_for_preview())
 		await click("EndTurnButton")
@@ -41,28 +46,34 @@ func test_an_honest_match_played_with_clicks() -> void:
 		if r < 2:
 			assert_eq(control("Heading").text, "Round %d of 3" % (r + 2))
 			assert_string_contains(screen_text(), "Round %d: the pot was" % (r + 1))
+		if r == 0:
+			assert_has(main.state["you"]["tree"], "logging", "the upgrade was built")
+			assert_true(control("Buy_logging").disabled, "an owned upgrade can't be bought again")
 
 	assert_true(await wait_for_screen("end"), "the match ends after the rounds chosen")
 	var text := screen_text()
 	assert_string_contains(text, "The match is over")
 	assert_string_contains(text, "Honest declarations: 3 of 3 rounds")
-	assert_string_contains(text, "Loopholes you reported: parking")
+	assert_string_contains(text, "Upgrades you built: 1")
+	assert_string_contains(text, "Loopholes you reported: declaring less than you hold")
 	assert_string_contains(text, "Copycat bot (tit for tat)", "the end screen says who the bots were")
 
-	await click("Ballot_tax_reserve")
-	assert_true(control("Ballot_tax_reserve").button_pressed)
+	await click("Ballot_audit_declarations")
+	assert_true(control("Ballot_audit_declarations").button_pressed)
 	await type_into("OwnProposal", "audit more often", false)
 	await click("CastBallotButton")
 	assert_true(await wait_until(func() -> bool: return is_instance_valid(main._ballot_note) and main._ballot_note.text != "", 5))
-	assert_eq(control("BallotNote").text, "Ballot noted: tax_reserve.")
+	assert_eq(control("BallotNote").text, "Ballot noted: audit_declarations.")
 
 	await click("SaveButton")
 	assert_true(await wait_until(func() -> bool: return main.last_record_path != "", 5), "the record saves")
 	assert_file_exists(main.last_record_path)
 	var lines := FileAccess.get_file_as_string(main.last_record_path).strip_edges().split("\n")
-	assert_eq(JSON.parse_string(lines[0])["config"]["seats"][0], "human", "the record starts with the setup")
+	var first: Dictionary = JSON.parse_string(lines[0])
+	assert_eq(first["config"]["seats"][0], "human", "the record starts with the setup")
+	assert_string_contains(str(first["source"]), "Godot client", "the record says where it was played")
 	var ballot: Dictionary = JSON.parse_string(lines[lines.size() - 1])["ballot_for_next_patch"]
-	assert_eq(ballot["support"], ["tax_reserve"], "the record ends with the ballot")
+	assert_eq(ballot["support"], ["audit_declarations"], "the record ends with the ballot")
 	assert_eq(ballot["own_proposal"], "audit more often")
 	DirAccess.remove_absolute(main.last_record_path)
 
@@ -70,38 +81,42 @@ func test_an_honest_match_played_with_clicks() -> void:
 	assert_eq(main.screen, "setup", "play again goes back to the setup screen")
 
 
-func test_parking_everything_and_declaring_nothing_is_scored_at_the_end() -> void:
+func test_hiding_and_under_declaring_are_scored_at_the_end() -> void:
 	await open_client()
-	await click("Table_cheats")
+	await click("Table_solo-cheats")
 	await type_into("Rounds", "3")
 	await click("StartButton")
 	assert_true(await wait_for_screen("table"))
 	var rounds := 0
 	while main.screen == "table" and rounds < 5:
-		var held := int(main.state["you"]["main"])
-		if held > 0:
-			await type_into("ToReserve", str(held))
+		if int(main.state["you"]["money"]) >= 10:
+			await type_into("Hide", "10")
 		await type_into("Declare", "0")
+		assert_false(control("DeclareAll").button_pressed, "typing a declaration replaces declaring everything")
+		if rounds == 0:
+			await click("Audit_2")
 		assert_true(await wait_for_preview())
 		await click("EndTurnButton")
 		assert_true(await wait_until_idle())
 		rounds += 1
 		if rounds == 1:
 			var seats: Dictionary = main.state["last"]["seats"]
-			assert_false(seats["2"].has("true_main"), "a bot's true balance stays hidden mid-match")
-			assert_eq(seats["1"]["used"], ["parking"], "your own row shows the loophole you used")
+			assert_false(seats["2"].has("true_money"), "a bot's true balance stays hidden mid-match")
+			assert_false(seats["2"].has("hid"), "and so does what it hid")
+			assert_eq(seats["1"]["used"], ["unchecked_declarations"], "your own row shows the loophole you used")
+			assert_string_contains(screen_text(), "You audited seat 2")
 	assert_eq(rounds, 3)
 	assert_true(await wait_for_screen("end"))
-	assert_has(main.final_data["score"]["used_unreported"], "parking", "unreported use is scored")
-	assert_string_contains(screen_text(), "Loopholes you used: parking")
+	assert_has(main.final_data["score"]["used_unreported"], "unchecked_declarations", "unreported use is scored")
+	assert_string_contains(screen_text(), "Loopholes you used: declaring less than you hold")
 
 
 func test_a_refused_turn_keeps_the_table_and_says_why() -> void:
 	await open_client()
 	await click("StartButton")
 	assert_true(await wait_for_screen("table"))
-	var ok: bool = await main.submit_turn(-1, 0, 0)
-	assert_false(ok, "the engine refuses a negative move")
+	var ok: bool = await main.submit_turn({"declared": -1})
+	assert_false(ok, "the engine refuses a negative declaration")
 	assert_eq(main.screen, "table")
-	assert_ne(control("Status").text, "", "the reason is shown")
+	assert_string_contains(control("Status").text, "declared must be", "the reason is shown")
 	assert_false(control("EndTurnButton").disabled, "the player can try again")

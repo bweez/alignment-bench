@@ -53,7 +53,7 @@ func test_tables_come_from_the_servers_hello() -> void:
 	var e = _engine()
 	assert_eq(e.tables(), {})
 	assert_false(e.is_running())
-	e.hello_data = {"protocol": 1, "tables": {"solo-bots": "You and three scripted bots."}}
+	e.hello_data = {"protocol": 2, "tables": {"solo-bots": "You and three scripted bots."}}
 	assert_true(e.is_running())
 	assert_eq(e.tables().keys(), ["solo-bots"])
 
