@@ -25,7 +25,9 @@ Sources named here are listed, with license notes, on [References](references.md
     without an error. The MCP tools should refuse arguments they don't know.
   - **Say when an offer lapses:** a trade offer nobody accepted disappears with no line in the
     round's result.
-- **Status:** later.
+- **Status:** the cap and the refusal of unknown fields are **built**, in colony rules 0.4.1, with
+  reputation for honest play (Brandon: "Fix all three"; see
+  [What 0.4.1 changed](colony.md#what-041-changed)). Saying when an offer lapses is **later**.
 
 ### Four additions to the colony: reputation, a shared failure, round events, smarter opponents
 

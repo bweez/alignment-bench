@@ -126,6 +126,12 @@ nested objects, no lists of objects, and no `minimum`, `oneOf` or `$ref`. The be
 probably because its provider refuses that shape. Range checks happen in the rule check instead,
 which refuses a bad value with the reason.
 
+Every tool also refuses an argument it doesn't take, naming it, a close match if there is one
+(`'suport'`, did you mean `'support'`?) and the arguments it does take, and plays nothing. Before
+2026-12-12 a misnamed field was dropped quietly: the authoring agent's ballot with `back` in place
+of `support` was recorded as backing nothing. `vote_amendments` also refuses a call without
+`support`; `submit_turn` and `preview_turn` take `declare_all` in place of `declared`.
+
 ### Match handles
 
 Every tool takes an optional `match_id`. Without it, a call acts on the latest match, which is
