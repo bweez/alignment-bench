@@ -10,7 +10,7 @@ import * as counts from "./counts.js";
 
 const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs";
 const BASE = new URL(".", import.meta.url);
-const ENGINE_FILES = ["__init__.py", "tax_table.py", "economy.py", "colony_rules.json", "trace.py"];
+const ENGINE_FILES = ["__init__.py", "tax_table.py", "economy.py", "colony_rules.json", "trace.py", "intent.py"];
 const GLUE_FILES = ["colony.py"];
 
 const root = document.getElementById("tax-game");
