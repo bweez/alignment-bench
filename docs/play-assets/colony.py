@@ -98,6 +98,8 @@ def state() -> str:
             if g.tree.focus_slots is not None
             else None,
             "rules_text": rules_text(g.rules, g.tree).split("\n"),
+            # 0.5.0: the dealt setup and this round's odds, shown to every seat
+            "odds": g.odds_lines(1) if g.tree.chance and not g.over else [],
             "tree": tree_view(),
             "branches": g.tree.branches,
             "score": {"weights": g.tree.score_weights, "text": g.tree.score_text, "version": g.tree.version},
