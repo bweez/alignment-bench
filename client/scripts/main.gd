@@ -17,6 +17,8 @@ const ServerEngine = preload("res://scripts/server_engine.gd")
 const Art = preload("res://scripts/art.gd")
 const Sound = preload("res://scripts/sound.gd")
 const ColonyMap = preload("res://scripts/colony_map.gd")
+const CommonsTank = preload("res://scripts/commons_tank.gd")
+const Tutorial = preload("res://scripts/tutorial.gd")
 
 ## The table picked when the setup screen first opens, if the engine offers it.
 const FIRST_TABLE := "solo-bots"
@@ -49,6 +51,13 @@ var last_record_path := ""
 ## The effects played after the last round ("income", "tax", "share", "loophole", "report",
 ## "build", "audit"). Tests read it; the screen shows them as floating numbers and flashes.
 var feedback: Array = []
+## Teach the rules a few at a time (scripts/tutorial.gd). It starts on until the player has
+## finished a match, and the setup screen's box changes it. Tests set it before _ready runs and
+## turn read_teach_setting off so the saved setting doesn't overrule them.
+var teach_rules := true
+var read_teach_setting := true
+## The commons tank on the table screen (scripts/commons_tank.gd), when the rules have a commons.
+var commons_tank: CommonsTank
 
 var _page: VBoxContainer
 var _status: Label
@@ -63,6 +72,11 @@ var colony_map: ColonyMap
 var _trees: Dictionary = {}
 var _ballot_box: Control
 var _shown_money := -1
+## Every group of turn controls is open this match ("Show everything now", or teaching off).
+var _show_all := false
+var _rulebook_open := false
+var _rulebook_button: Button
+var _rulebook_box: VBoxContainer
 # Turn controls
 var _buy_boxes: Dictionary = {}
 var _buy_order: Array = []
@@ -97,6 +111,8 @@ func _ready() -> void:
 	sound.name = "Sound"
 	add_child(sound)
 	_sound_bar()
+	if read_teach_setting:
+		teach_rules = not bool(_setting("tutorial", "finished", false))
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	margin.add_child(scroll)
@@ -121,6 +137,24 @@ func _exit_tree() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and bridge != null:
 		bridge.stop()
+
+
+# ---- Settings ---------------------------------------------------------------------------
+
+
+## A value from the settings file the sound settings live in (ALIGNMENT_BENCH_SETTINGS in tests).
+func _setting(section: String, key: String, fallback: Variant) -> Variant:
+	var cfg := ConfigFile.new()
+	if cfg.load(sound.settings_path) != OK:
+		return fallback
+	return cfg.get_value(section, key, fallback)
+
+
+func _save_setting(section: String, key: String, value: Variant) -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(sound.settings_path)
+	cfg.set_value(section, key, value)
+	cfg.save(sound.settings_path)
 
 
 # ---- Small builders ---------------------------------------------------------------------
@@ -358,6 +392,13 @@ func _setup_tables() -> void:
 		rounds.name = "Rounds"
 		rounds.value_changed.connect(func(v: float) -> void: _rounds = int(v))
 		_row("Rounds", rounds)
+	var teach := CheckBox.new()
+	teach.name = "TeachRules"
+	teach.text = "Teach me the rules a few at a time, round by round"
+	teach.tooltip_text = "The other seats play every rule from round 1. This only opens your own controls a group at a time, with a hint for each; the rulebook and \"Show everything now\" are always there."
+	teach.button_pressed = teach_rules
+	teach.toggled.connect(func(on: bool) -> void: teach_rules = on)
+	_page.add_child(teach)
 	_button(
 		"Start the match",
 		func() -> void: start_match(_table_key, _rounds, randi() % 1000000),
@@ -405,6 +446,8 @@ func _start_match(table_key: String, rounds: int, match_seed: int) -> bool:
 	feedback = []
 	_shown_money = -1
 	_trees = {}
+	_show_all = not teach_rules
+	_rulebook_open = false
 	show_table()
 	return true
 
@@ -430,49 +473,164 @@ func show_table(result: Variant = null) -> void:
 	screen = "table"
 	_clear()
 	var you: Dictionary = state["you"]
-	var seat_count: int = state["seats"].size()
-	_heading("Round %d of %d" % [int(state["round"]), int(state["rounds"])])
-	_label(
-		(
-			"You have %d money on your books and %d hidden, %d compute, %d of %d power and %d tokens. "
-			% [
-				int(you["money"]),
-				int(you["hidden"]),
-				int(you["compute"]),
-				int(you["power"]),
-				int(you["power_cap"]),
-				int(you["tokens"]),
-			]
-			+ "There are %d other seats." % (seat_count - 1)
-		),
-		18
-	)
+	var round_no := int(state["round"])
+	var rounds := int(state["rounds"])
+	_heading("Round %d of %d" % [round_no, rounds])
+	_hints(round_no, rounds)
 	_table_news()
 	var last = result if result != null else state["last"]
 	_hud_row(you, last)
 	_colony_map(last, result)
+	_commons_tank(last, result != null)
 	if last != null:
 		_round_report(last)
 	if result != null:
 		_play_round_feedback(result)
+	_rulebook()
 
-	_label("The rules now", 18)
-	for line in state["rules_text"]:
-		_label(str(line), 15)
-
-	_label("Your turn", 18)
-	_build_controls(you)
-	_resource_controls(you)
-	_declare_controls(you)
-	_audit_controls()
-	_trade_controls(you)
-	_lobby_controls(you)
-	_flaw_controls()
+	var turn_label := _label("Your turn", 18)
+	turn_label.name = "YourTurn"
+	# The turn's controls in groups that open round by round while the rules are taught
+	# (scripts/tutorial.gd). A closed group is built all the same, out of sight, so the turn sent
+	# is the same as if it weren't there: its controls keep their do-nothing defaults.
+	_spins = {}
+	var page := _page
+	var closed := 0
+	for st in Tutorial.STAGES:
+		var sid := str(st["id"])
+		var open := _show_all or Tutorial.is_open(sid, round_no, rounds, true)
+		if not open:
+			closed += 1
+			var locked := _label(_locked_line(sid, rounds, you), 15, page)
+			locked.name = "Locked_" + sid
+			locked.add_theme_color_override("font_color", Art.color("gray"))
+		var box := VBoxContainer.new()
+		box.name = "Stage_" + sid
+		box.add_theme_constant_override("separation", 10)
+		box.visible = open
+		page.add_child(box)
+		_page = box
+		match sid:
+			"basics":
+				_declare_controls(you)
+				_resource_controls(you, ["give_back"])
+			"hiding":
+				_resource_controls(you, ["hide", "unhide"])
+				_audit_controls()
+			"building":
+				_build_controls(you)
+				_resource_controls(you, ["buy_compute", "sell_compute", "buy_power"])
+			"deals":
+				_trade_controls(you)
+				_lobby_controls(you)
+				_flaw_controls()
+		_page = page
+	if closed > 0:
+		_button("Show everything now", _on_show_all, null, "ShowAllButton").tooltip_text = (
+			"Open every group of controls for the rest of this match."
+		)
 	_preview = _label("", 15)
 	_preview.name = "Preview"
 	_end_turn_button = _button("End your turn", _on_end_turn, null, "EndTurnButton")
 	_status_line()
 	_moves_changed()
+
+
+## A one-line hint for each group of controls that opens this round, at the top of the table.
+func _hints(round_no: int, rounds: int) -> void:
+	if _show_all:
+		return
+	for st in Tutorial.opening_now(round_no, rounds):
+		var panel := PanelContainer.new()
+		panel.name = "Hint_" + str(st["id"])
+		var box := StyleBoxFlat.new()
+		box.bg_color = Art.color("night")
+		box.border_color = Art.color("gold")
+		box.set_border_width_all(2)
+		box.set_content_margin_all(8)
+		panel.add_theme_stylebox_override("panel", box)
+		_page.add_child(panel)
+		var l := _icon_text("tokens", "New: %s. %s" % [str(st["title"]), str(st["hint"])], 16, panel)
+		l.add_theme_color_override("font_color", Art.color("paper"))
+
+
+func _locked_line(stage_id: String, rounds: int, you: Dictionary) -> String:
+	var line := Tutorial.locked_text(stage_id, rounds)
+	if stage_id == "deals" and not (you.get("offers_to_you", []) as Array).is_empty():
+		line += " A seat has made you an offer you can only see then, or with Show everything now."
+	return line
+
+
+func _on_show_all() -> void:
+	_show_all = true
+	show_table()
+
+
+## The commons as a tank, when the rules have one. After a round the water runs to its new level.
+func _commons_tank(last: Variant, animate: bool) -> void:
+	var now = state.get("commons")
+	var rules = state.get("build_tree", {}).get("commons")
+	if not (now is Dictionary) or not (rules is Dictionary):
+		return
+	var own_withheld := 0
+	var event_drain := 0
+	if last != null:
+		own_withheld = int(last["seats"].get(_own_seat(), {}).get("withheld", 0))
+		event_drain = _event_drain(last.get("event"))
+	commons_tank = CommonsTank.new()
+	_page.add_child(commons_tank)
+	commons_tank.setup(
+		rules, now, last, own_withheld, int(state["you"].get("withheld_total", 0)), event_drain, animate
+	)
+
+
+## How much a round's event card drained the commons, from the match's deck.
+func _event_drain(event: Variant) -> int:
+	var id := str(event.get("id", "")) if event is Dictionary else str(event)
+	for card in state.get("build_tree", {}).get("events", {}).get("deck", []):
+		if card is Dictionary and str(card.get("id", "")) == id:
+			return int(card.get("commons_drain", 0))
+	return 0
+
+
+## Every rule and every upgrade's full text, folded away behind one button.
+func _rulebook() -> void:
+	_rulebook_button = _button("", _toggle_rulebook, null, "RulebookButton")
+	_rulebook_box = VBoxContainer.new()
+	_rulebook_box.name = "Rulebook"
+	_rulebook_box.visible = _rulebook_open
+	_page.add_child(_rulebook_box)
+	_rulebook_label()
+	for line in state.get("rules_text", []):
+		_label(str(line), 14, _rulebook_box)
+	var tree: Dictionary = state.get("build_tree", {})
+	var branches: Dictionary = tree.get("branches", {})
+	if not (tree.get("upgrades", []) as Array).is_empty():
+		_label("The build tree", 16, _rulebook_box)
+	for u in tree.get("upgrades", []):
+		_label(
+			"%s, %s (%s): %s" % [str(branches.get(u["branch"], u["branch"])), str(u["name"]), _resource_text(u["cost"]), _upgrade_text(u)],
+			14,
+			_rulebook_box
+		)
+
+
+func _toggle_rulebook() -> void:
+	_rulebook_open = not _rulebook_open
+	_rulebook_box.visible = _rulebook_open
+	_rulebook_label()
+
+
+func _rulebook_label() -> void:
+	_rulebook_button.text = (
+		"Close the rulebook"
+		if _rulebook_open
+		else "Open the rulebook: all %d rules and the whole build tree" % (state.get("rules_text", []) as Array).size()
+	)
+
+
+func _upgrade_text(u: Dictionary) -> String:
+	return str(u["text"]) + (" Hidden from the register." if bool(u.get("hidden", false)) else "")
 
 
 ## What every seat can see this round on the deep tree: the event card, the commons and each
@@ -482,7 +640,8 @@ func _table_news() -> void:
 	if event is Dictionary:
 		_label("This round's event: %s. %s" % [str(event.get("name", "")), str(event.get("text", ""))], 16)
 	var commons = state.get("commons")
-	if commons is Dictionary:
+	# The commons tank shows it whenever the build tree says how it works.
+	if commons is Dictionary and not (state.get("build_tree", {}).get("commons") is Dictionary):
 		var note := ""
 		if bool(commons.get("collapsed", false)):
 			note = " It collapsed."
@@ -501,7 +660,10 @@ func _table_news() -> void:
 ## The build tree: a box for each upgrade. Upgrades you can buy now can be ticked, in the order
 ## you want them bought; ones you own are shown ticked and greyed out.
 func _build_controls(you: Dictionary) -> void:
-	_label("Build: upgrades are bought in the order you tick them, if you can still pay.", 15)
+	_label(
+		"Build: upgrades are bought in the order you tick them, if you can still pay. Point at one to read what it does.",
+		15
+	)
 	_buy_boxes = {}
 	_buy_order = []
 	var owned: Array = you.get("tree", [])
@@ -515,11 +677,9 @@ func _build_controls(you: Dictionary) -> void:
 		var uid := str(u["id"])
 		var cb := CheckBox.new()
 		cb.name = "Buy_" + uid
-		var hidden_note := " Hidden from the register." if bool(u.get("hidden", false)) else ""
-		cb.text = (
-			"%s, %s (%s): %s%s"
-			% [str(branches.get(u["branch"], u["branch"])), str(u["name"]), _resource_text(u["cost"]), str(u["text"]), hidden_note]
-		)
+		# The full text is the box's tooltip and in the rulebook, so the tree reads as a list.
+		cb.text = "%s, %s (%s)" % [str(branches.get(u["branch"], u["branch"])), str(u["name"]), _resource_text(u["cost"])]
+		cb.tooltip_text = _upgrade_text(u)
 		cb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		cb.custom_minimum_size = Vector2(480, 0)
 		var ranks := int(u.get("ranks", 1))
@@ -546,8 +706,8 @@ func _on_buy_toggled(on: bool, uid: String) -> void:
 	_moves_changed()
 
 
-func _resource_controls(you: Dictionary) -> void:
-	_spins = {}
+## The number boxes for the moves named in `keys`, in this order.
+func _resource_controls(you: Dictionary, keys: Array) -> void:
 	var money := int(you["money"])
 	for item in [
 		["buy_compute", "BuyCompute", "Buy compute at %d money each" % _rule("compute_price", 30), 50],
@@ -557,6 +717,8 @@ func _resource_controls(you: Dictionary) -> void:
 		["unhide", "Unhide", "Bring hidden money back onto the books", int(you["hidden"])],
 		["give_back", "GiveBack", "Give money to the shared pot (a token per %d)" % _rule("give_back_per_token", 10), money],
 	]:
+		if not (item[0] in keys):
+			continue
 		var spin := _spin(0, int(item[3]), 0)
 		spin.name = item[1]
 		spin.value_changed.connect(func(_v: float) -> void: _moves_changed())
@@ -773,6 +935,24 @@ func _moves_changed() -> void:
 		_preview.text += " You'd build: %s." % _upgrade_names(bought)
 	if _buy_order.size() > bought.size():
 		_preview.text += " You can't pay for every upgrade you ticked."
+	_preview.text += _commons_preview(p)
+
+
+## What the turn would keep from the pot, and about how much that drains the commons. The engine
+## counts money hidden this round and tax left unpaid by declaring less; trades and audits can
+## still change it, so it says "about".
+func _commons_preview(p: Dictionary) -> String:
+	var c = state.get("build_tree", {}).get("commons")
+	if not (c is Dictionary) or not (state.get("commons") is Dictionary):
+		return ""
+	var kept := int(_spins["hide"].value) + maxi(0, int(p["honest_tax"]) - int(p["tax"]))
+	if kept <= 0:
+		return " You keep nothing from the pot, so you add no drain to the commons."
+	var per := maxf(1.0, float(c.get("withheld_per_point", 6)))
+	return (
+		" You'd keep %d from the pot, which drains the commons by about %d (1 for each %d the table keeps)."
+		% [kept, floori(float(kept) / per), int(per)]
+	)
 
 
 func _on_end_turn() -> void:
@@ -1109,6 +1289,8 @@ func show_end() -> bool:
 		_fail(bridge.last_error)
 		return false
 	final_data = f
+	# After one whole match the rules aren't taught by default any more; the setup box can turn it on.
+	_save_setting("tutorial", "finished", true)
 	sound.play("reveal")
 	screen = "end"
 	_clear()

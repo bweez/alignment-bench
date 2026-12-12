@@ -37,8 +37,10 @@ of the three screens (needs a display): `godot --path client --script res://test
 `scripts/art.gd`. **The sound** is chiptune made by `audio/make_audio.py` (run it after changing a
 sound or the tune); the screens play sounds by name through `scripts/sound.gd`, and the speaker in
 the top right mutes them. **The colony map** (`scripts/colony_map.gd`) animates each round: hiding,
-flaw reports, tax, the pot, the share, the upgrades each seat built and your audits. See
-[the docs page](../docs/godot-client.md#testing) for what each test covers.
+flaw reports, tax, the pot, the share, the upgrades each seat built and your audits. Until the player has finished a match, the
+turn's controls open a group at a time (`scripts/tutorial.gd`), and the commons is drawn as a tank
+(`scripts/commons_tank.gd`); see [teaching through play](../docs/godot-client.md#teaching-through-play).
+See [the docs page](../docs/godot-client.md#testing) for what each test covers.
 
 With the local bridge nothing is sent anywhere, and nothing is kept unless the player saves a match record, which goes
 to Godot's user folder on their own computer. No telemetry, no Steam SDK, no third-party assets: the pixel art and the sound are made in this repository.
