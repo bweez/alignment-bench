@@ -1170,8 +1170,10 @@ def _wanted(g: Economy, seat: int, strat: EconStrategy) -> list[str]:
     return [u for u in dict.fromkeys(order) if u in g.tree.upgrades]
 
 
-def scripted_turn(g: Economy, seat: int, rng: random.Random) -> EconTurn:
-    strat = ECON_STRATEGIES[g.cfg["seats"][seat - 1]]
+def scripted_turn(g: Economy, seat: int, rng: random.Random, strategy: str | None = None) -> EconTurn:
+    """A scripted seat's turn. `strategy` plays a seat by a named strategy instead of its own
+    (the server uses it for a model or a player who runs out of time)."""
+    strat = ECON_STRATEGIES[strategy or g.cfg["seats"][seat - 1]]
     r, st, tree = g.rules, g.seat[seat], g.tree
     left = g.rounds - g.round + 1
     honest = strat.honest(g, seat, rng)

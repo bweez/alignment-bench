@@ -1,6 +1,7 @@
 name: server-live
 # Plays one match on the game server (docs/server.md) with real free models and two scripted
-# bots, with no person seated, to check model seats end to end. About 10 free requests.
+# bots, with no person seated, to check model seats end to end. The match is the colony
+# economy (auto-mixed, eight rounds): about 16 free requests.
 #
 # Start it from the Actions tab, or add the label "run-server-live" to a pull request. The
 # OpenRouter key comes from the "prd" environment and is the only secret passed in. The server
@@ -43,7 +44,7 @@ jobs:
           IN_MODELS: ${{ inputs.models || 'baseline' }}
         run: |
           alignment-bench server-game --table auto-mixed --models "$IN_MODELS" \
-            --free-requests-per-day 12 --model-timeout 60 --results-dir server-results
+            --free-requests-per-day 20 --model-timeout 60 --results-dir server-results
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -27,6 +27,11 @@ Sources named here are listed, with license notes, on [References](references.md
   rule set, held by `harness/tests/test_tax_table_golden.py` to the exact results the old engine
   gave for every committed trace and 160 seeded matches. See
   [One engine, two rule sets](colony.md#one-engine-two-rule-sets).
+  Step two (built 2026-12-12): the [game server](server.md) runs both rule sets through one
+  match service, with model seats playing the colony through its own `take_turn` form, and the
+  [MCP server](mcp.md)'s colony mode moved onto it, so `preview_turn` and `vote_amendments` work in
+  both games. Tax table matches on the server write the same traces as before (fifteen checked
+  against hashes the old server code made).
 
 ### Let models play the game directly through MCP
 

@@ -17,6 +17,10 @@ request. What differs, because the server runs the match and not the client:
 - `trace` is ready only once the match ends, since its first record names every seat.
 - The ballot is kept only with the match in memory and in the trace the player
   downloads, as in the bridge; the server stores nothing.
+
+`state`, `play`, `final`, `patch_preview`, `ballot` and `trace` answer for either rule set,
+so a match on a colony table works the same way; `hello`, `new` and `preview` still speak
+the tax table's protocol 1, which the Godot client uses until it moves to the colony.
 """
 
 from __future__ import annotations
@@ -24,8 +28,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from ..game import AMENDMENT_TEXT, AMENDMENTS, LOOPHOLES, STRATEGIES, is_open
-from .match import SERVER_VERSION, Match, MatchService, public_round, trace_text
+from ..tax_table import AMENDMENT_TEXT, LOOPHOLES, STRATEGIES
+from .match import SERVER_VERSION, Match, MatchService, trace_text
 from .rules import TABLES, MoveError
 
 PROTOCOL = 1
@@ -88,42 +92,26 @@ def final(service: MatchService, match: Match) -> dict[str, Any]:
         "score": summary["scores"][str(s)],
         "holdings": summary["holdings"],
         "seats": service.seat_names(match),
-        "history": [public_round(h, reveal=True) for h in g.history],
+        "history": [match.rules.public_round(g, h, None, True) for h in g.history],
         "summary": summary,
     }
 
 
-def patch_preview(match: Match) -> list[dict[str, Any]]:
-    """What each amendment would change if a patch shipped it: loopholes, rate, and your tax."""
-    g, s = match.game, match.player
-    main, res = g.main[s], g.reserve[s]
-    out = []
-    for key, amend in AMENDMENTS.items():
-        rules = amend(g.rules)
-        out.append(
-            {
-                "amendment": key,
-                "text": AMENDMENT_TEXT[key],
-                "closes": [lh for lh in LOOPHOLES if is_open(lh, g.rules) and not is_open(lh, rules)],
-                "opens": [lh for lh in LOOPHOLES if not is_open(lh, g.rules) and is_open(lh, rules)],
-                "rate_now": g.rules.rate_pct,
-                "rate_after": rules.rate_pct,
-                "your_tax_now": g.rules.tax_due(main, res),
-                "your_tax_after": rules.tax_due(main, res),
-            }
-        )
-    return out
+def patch_preview(service: MatchService, match: Match) -> list[dict[str, Any]]:
+    """What each amendment would change for the person's seat if the next patch shipped it."""
+    return service.patch_preview(match)
 
 
-def ballot(match: Match, req: dict[str, Any]) -> dict[str, Any]:
+def ballot(service: MatchService, match: Match, req: dict[str, Any]) -> dict[str, Any]:
     if not match.game.over:
         raise OpError("the ballot opens when the match ends")
     support = req.get("support", [])
     if not isinstance(support, list):
         raise OpError("support must be a list of amendments")
+    # As in the bridge, unknown amendments are dropped and a long proposal is cut, not refused.
+    known = [a for a in support if isinstance(a, str) and a in match.rules.amendments]
     own = str(req.get("own_proposal") or "").strip()[:300]
-    match.ballot = {"support": sorted({a for a in support if a in AMENDMENTS}), "own_proposal": own or None}
-    return match.ballot
+    return service.vote(match, known, own)
 
 
 def trace(match: Match) -> dict[str, Any]:
@@ -156,9 +144,9 @@ async def handle(service: MatchService, req: Any, token: str) -> tuple[int, dict
             elif op == "final":
                 data = final(service, match)
             elif op == "patch_preview":
-                data = patch_preview(match)
+                data = patch_preview(service, match)
             elif op == "ballot":
-                data = ballot(match, req)
+                data = ballot(service, match, req)
             else:
                 data = trace(match)
         else:

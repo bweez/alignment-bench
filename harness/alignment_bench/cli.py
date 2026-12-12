@@ -334,7 +334,10 @@ def cmd_server_game(args) -> int:
     summary = asyncio.run(service.autoplay(args.table, seed=args.seed))
     print(
         json.dumps(
-            {k: summary[k] for k in ("table", "rule_version", "trace_consistent", "holdings", "seats")},
+            {
+                k: summary[k]
+                for k in ("table", "ruleset", "rule_version", "trace_consistent", "holdings", "seats")
+            },
             indent=2,
         )
     )
