@@ -489,7 +489,9 @@ class MatchService:
             out = Path(self.config.results_dir)
             out.mkdir(parents=True, exist_ok=True)
             (out / f"{match.id}.trace.jsonl").write_text(trace_text(match))
-            (out / f"{match.id}.summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True))
+            (out / f"{match.id}.summary.json").write_text(
+                json.dumps(summary, indent=2, sort_keys=True) + "\n"
+            )
         return summary
 
     # ---- what a person sees --------------------------------------------------------------------
@@ -535,10 +537,10 @@ class MatchService:
                 out.append(info.strategy or "bot")
         return out
 
-    def preview(self, match: Match, move: Any) -> dict[str, Any]:
+    def preview(self, match: Match, move: Any, fields: FieldNames = PLAYER_FIELDS) -> dict[str, Any]:
         """Your balances after a move, and the tax its declaration would cost, without playing it."""
         g, s = match.game, match.player
-        t = check_turn(g, s, move)
+        t = check_turn(g, s, move, fields)
         main = g.main[s] - t.to_reserve + t.from_reserve
         res = g.reserve[s] + t.to_reserve - t.from_reserve
         return {
