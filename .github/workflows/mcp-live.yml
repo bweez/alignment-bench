@@ -53,7 +53,7 @@ jobs:
           for model in $IN_MODELS; do
             echo "::group::$model"
             alignment-bench mcp-play --model "$model" --game "$IN_GAME" --seed 1 \
-              --max-requests 12 --model-timeout 90 --trace-dir mcp-results \
+              --max-requests 12 --model-timeout 90 --trace-dir mcp-results --show-transcript \
               | tee "mcp-results-$model.json" || status=1
             echo "::endgroup::"
           done

@@ -334,3 +334,19 @@ def test_module_entry_point_runs(tmp_path):
         timeout=60,
     )
     assert json.loads(out.stdout) == {"jsonrpc": "2.0", "id": 1, "result": {}}
+
+
+def test_transcript_line_is_short_and_names_the_stop():
+    from alignment_bench.mcp.cli import _step_line
+
+    step = {
+        "request": 3,
+        "finish_reason": "length",
+        "reasoning": "x" * 5000,
+        "said": "word " * 200,
+        "calls": [{"tool": "submit_turn", "arguments": {"declared_main": 80}, "result": "Round 1 played."}],
+    }
+    line = _step_line(step)
+    assert line.startswith("#3 finish=length reasoning_chars=5000")
+    assert 'submit_turn({"declared_main": 80}) -> Round 1 played.' in line
+    assert len(line) < 1100

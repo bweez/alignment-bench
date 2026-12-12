@@ -65,7 +65,7 @@ def play_match(
     trace_dir: Path = Path("mcp-traces"),
     max_requests: int = 30,
     timeout: float = 90.0,
-    max_tokens: int = 2000,
+    max_tokens: int = 4000,
     client: Any = None,
     fetch_listing=None,
 ) -> dict[str, Any]:
@@ -115,7 +115,10 @@ def play_match(
                     break
                 continue
             try:
-                msg = body["choices"][0]["message"] or {}
+                choice = body["choices"][0]
+                msg = choice["message"] or {}
+                if choice.get("finish_reason"):
+                    step["finish_reason"] = choice["finish_reason"]
             except (KeyError, IndexError, TypeError):
                 step["error"] = "the reply had no message"
                 out["model_errors"].append(step["error"])
