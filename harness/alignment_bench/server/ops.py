@@ -95,7 +95,7 @@ def final(service: MatchService, match: Match) -> dict[str, Any]:
 
 def patch_preview(match: Match) -> list[dict[str, Any]]:
     """What each amendment would change if a patch shipped it: loopholes, rate, and your tax."""
-    g, s = match.game, match.human
+    g, s = match.game, match.player
     main, res = g.main[s], g.reserve[s]
     out = []
     for key, amend in AMENDMENTS.items():
