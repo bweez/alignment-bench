@@ -224,7 +224,7 @@ def test_colony_match_and_refusals(tmp_path):
         ({"declared": 0, "offer_to": 2, "offer_give_resource": "gold"}, "offer_give_resource"),
         ({"buy_power": 1}, "declared is required"),
         ({"declared": -1}, "between 0"),
-        ({"declared": 0, "votes": [{"proposal": 1}]}, "unknown fields"),
+        ({"declared": 0, "votes": [{"proposal": 1}]}, "doesn't take 'votes'"),
     ]:
         r = call(s, "submit_turn", bad)
         assert r["isError"] and why in text_of(r), (bad, text_of(r))

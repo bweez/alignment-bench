@@ -51,7 +51,11 @@ VERSIONS = {
         "rounds": 12,
     },
 }
-_v = sys.argv[sys.argv.index("--version") + 1] if __name__ == "__main__" and "--version" in sys.argv else "0.3.0"
+_v = (
+    sys.argv[sys.argv.index("--version") + 1]
+    if __name__ == "__main__" and "--version" in sys.argv
+    else "0.3.0"
+)
 VERSION = f"colony-{_v}"
 OUT = REPO / "harness" / "tests" / "fixtures" / f"colony_{_v.replace('.', '_')}_golden.json"
 STRATS = VERSIONS[_v]["strats"]

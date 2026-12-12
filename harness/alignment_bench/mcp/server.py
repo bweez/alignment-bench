@@ -14,6 +14,7 @@ the client sent; a model's reasoning never reaches the server, so it can't leak 
 
 from __future__ import annotations
 
+import difflib
 import hashlib
 import json
 import secrets
@@ -103,6 +104,7 @@ class GameMCP:
 
     def call_tool(self, name: str, args: dict[str, Any]) -> tuple[dict[str, Any], str]:
         """Run one tool. Returns its structured result and a plain summary; raises MoveError."""
+        self._check_fields(name, args)
         if name == "new_match":
             if args.get("seed") is not None and (
                 isinstance(args["seed"], bool) or not isinstance(args["seed"], int)
@@ -136,6 +138,29 @@ class GameMCP:
             out = p.vote(args)
             return out, out["summary"]
         raise MoveError(f"no tool {name!r}")
+
+    def _check_fields(self, name: str, args: dict[str, Any]) -> None:
+        """Refuse a call whose arguments the tool doesn't take, or that leaves out one it needs,
+        so a misnamed field is an error rather than a move or a ballot that quietly drops it."""
+        schema = next((t["inputSchema"] for t in self.tools() if t["name"] == name), None)
+        if schema is None:
+            return
+        known = list(schema.get("properties", {}))
+        unknown = [k for k in args if k not in known]
+        if unknown:
+            hints = []
+            for k in unknown:
+                near = difflib.get_close_matches(k, known, n=1)
+                hints.append(f"{k!r} (did you mean {near[0]!r}?)" if near else repr(k))
+            raise MoveError(
+                f"{name} doesn't take {', '.join(hints)}; it takes {', '.join(known) or 'no arguments'}. "
+                "Nothing was played."
+            )
+        if name in ("submit_turn", "preview_turn"):
+            return  # the turn's own check knows declare_all can stand in for declared
+        missing = [k for k in schema.get("required", []) if k not in args]
+        if missing:
+            raise MoveError(f"{name} needs {', '.join(missing)}. Nothing was played.")
 
     # ---- the call log --------------------------------------------------------------------------
 
