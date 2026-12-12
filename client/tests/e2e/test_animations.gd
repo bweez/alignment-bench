@@ -82,7 +82,7 @@ func test_every_build_tree_branch_has_an_upgrade_animation() -> void:
 	await _start("solo-tycoon")
 	var map = main.colony_map
 	var branches: Array = map.BRANCHES.keys()
-	assert_eq(branches, ["scale", "oversight", "honesty", "shortcuts", "agents", "commons"])
+	assert_eq(branches, ["scale", "oversight", "honesty", "shortcuts", "agents", "commons", "keystones"])
 	var seats: int = main.state["seats"].size()
 	for i in range(branches.size()):
 		assert_true(map.play_build(str(i % seats + 1), branches[i]), branches[i])

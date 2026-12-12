@@ -27,7 +27,7 @@ def add_server_args(sp: argparse.ArgumentParser) -> None:
     sp.add_argument(
         "--models",
         default=None,
-        help="free models for the tax table's model seats (agent-mixed); default none, so no network",
+        help="free models for the model seats (agent-mixed, colony-mixed, colony-models); default none, so no network",
     )
 
 

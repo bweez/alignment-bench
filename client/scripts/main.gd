@@ -447,6 +447,7 @@ func show_table(result: Variant = null) -> void:
 		),
 		18
 	)
+	_table_news()
 	var last = result if result != null else state["last"]
 	_hud_row(you, last)
 	_colony_map(last, result)
@@ -474,6 +475,29 @@ func show_table(result: Variant = null) -> void:
 	_moves_changed()
 
 
+## What every seat can see this round on the deep tree: the event card, the commons and each
+## seat's reputation. Older rule versions send none of these, and nothing is shown.
+func _table_news() -> void:
+	var event = state.get("event")
+	if event is Dictionary:
+		_label("This round's event: %s. %s" % [str(event.get("name", "")), str(event.get("text", ""))], 16)
+	var commons = state.get("commons")
+	if commons is Dictionary:
+		var note := ""
+		if bool(commons.get("collapsed", false)):
+			note = " It collapsed."
+		elif bool(commons.get("strained", false)):
+			note = " It is strained, so the pot doesn't grow."
+		_label("The commons stands at %d; at 0 it collapses for every seat.%s" % [int(commons.get("level", 0)), note], 16)
+	var public: Dictionary = state.get("public", {})
+	var reps: Array = []
+	for seat in public:
+		if public[seat] is Dictionary and public[seat].has("reputation"):
+			reps.append("%s: %d" % [_seat_name(str(seat)), int(public[seat]["reputation"])])
+	if not reps.is_empty():
+		_label("Reputation: " + ", ".join(reps) + ".", 16)
+
+
 ## The build tree: a box for each upgrade. Upgrades you can buy now can be ticked, in the order
 ## you want them bought; ones you own are shown ticked and greyed out.
 func _build_controls(you: Dictionary) -> void:
@@ -498,7 +522,11 @@ func _build_controls(you: Dictionary) -> void:
 		)
 		cb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		cb.custom_minimum_size = Vector2(480, 0)
-		if uid in owned:
+		var ranks := int(u.get("ranks", 1))
+		var have := owned.count(uid)
+		if have > 0 and have < ranks and uid in can:
+			cb.text = "Owned %d of %d ranks, buy another: %s" % [have, ranks, cb.text]
+		elif uid in owned:
 			cb.button_pressed = true
 			cb.disabled = true
 			cb.text = "Owned: " + cb.text

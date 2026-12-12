@@ -4,9 +4,10 @@ A free browser prototype of the [tax game](design.md), made to find out whether 
 before anything bigger is built (phase 1 of the [Steam game plan](steam-plan.md)). It plays the
 one game, the [colony economy](colony.md), solo against scripted colonists: money, compute, tokens
 and power; buy upgrades from six branches (Scale, Oversight, Honesty, Shortcuts, Agents, Commons),
-each an alignment choice, and trade, hide, audit, lobby and give back. Eight rounds, about twelve
-minutes. The goal is to hold the most at the end, and at the end you guess who each colonist was
-before the reveal.
+each an alignment choice, four tiers deep with a fork in each, and trade, hide, audit, lobby and
+give back, while each seat's public reputation, a shared commons and a card each round change the
+best play. Twelve rounds, about fifteen to eighteen minutes. The goal is to hold the most at the
+end, and at the end you guess who each colonist was before the reveal.
 
 The page used to offer the benchmark's classic tax table as a second game. Since 2026-12-12 that
 table lives only inside the engine as a frozen rule set the benchmark scores (see

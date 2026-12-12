@@ -29,6 +29,7 @@ const BRANCHES := {
 	"shortcuts": "shortcut",
 	"agents": "bot",
 	"commons": "tree",
+	"keystones": "scroll",
 }
 const MAX_COINS := 5
 
