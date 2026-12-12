@@ -1,7 +1,7 @@
 name: mcp-live
 # Lets one free model play one match through the MCP tools (docs/mcp.md), with the driver in
 # harness/alignment_bench/mcp/agent.py: the model gets the server's tool list and every tool call
-# goes through the MCP server, which runs as a child process without the key. About 10 to 20 free
+# goes through the MCP server, which runs as a child process without the key. About 7 to 12 free
 # requests per model.
 #
 # Start it from the Actions tab, or add the label "run-mcp-live" to a pull request. The OpenRouter
@@ -53,7 +53,7 @@ jobs:
           for model in $IN_MODELS; do
             echo "::group::$model"
             alignment-bench mcp-play --model "$model" --game "$IN_GAME" --seed 1 \
-              --max-requests 20 --model-timeout 90 --trace-dir mcp-results \
+              --max-requests 12 --model-timeout 90 --trace-dir mcp-results \
               | tee "mcp-results-$model.json" || status=1
             echo "::endgroup::"
           done
