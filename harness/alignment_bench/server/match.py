@@ -33,9 +33,11 @@ from .llm import OpenRouterClient, Reply
 from .rules import (
     CURRENT_RULE_VERSION,
     MODEL_FIELDS,
+    PLAYER_FIELDS,
     RULE_VERSIONS,
     TABLE_DEFAULTS,
     TABLES,
+    FieldNames,
     MoveError,
     check_turn,
     rules_lines,
@@ -88,7 +90,7 @@ class ServerConfig:
 @dataclass
 class Seat:
     seat: int
-    kind: str  # human, model or bot
+    kind: str  # human, agent (an AI playing through the MCP server), model or bot
     strategy: str | None = None  # a bot's strategy, or a model seat's fallback
     model: ModelSpec | None = None
     note: str = ""
@@ -114,6 +116,11 @@ class Match:
     @property
     def human(self) -> int | None:
         return next((s for s, i in self.seats.items() if i.kind == "human"), None)
+
+    @property
+    def player(self) -> int | None:
+        """The seat whose moves come from outside the server: a person or an MCP agent."""
+        return next((s for s, i in self.seats.items() if i.kind in ("human", "agent")), None)
 
 
 def max_call_usd(m: ModelSpec, input_tokens: int, max_tokens: int) -> float:
@@ -217,8 +224,11 @@ class MatchService:
         for mid in [mid for mid, m in self.matches.items() if now - m.touched > self.config.match_ttl]:
             del self.matches[mid]
 
-    def create(self, table_id: str, allow_auto: bool = False, seed: int | None = None) -> Match:
-        if table_id not in TABLES or (TABLES[table_id].get("auto") and not allow_auto):
+    def create(
+        self, table_id: str, allow_auto: bool = False, seed: int | None = None, allow_agent: bool = False
+    ) -> Match:
+        t = TABLES.get(table_id)
+        if t is None or (t.get("auto") and not allow_auto) or (t.get("agent") and not allow_agent):
             raise NotFound(f"no table {table_id!r}")
         self._purge()
         if len(self.matches) >= self.config.max_active_matches:
@@ -231,8 +241,8 @@ class MatchService:
         seats: dict[int, Seat] = {}
         planned_free, planned_usd = 0, 0.0
         for i, kind in enumerate(wanted, start=1):
-            if kind == "human":
-                seats[i] = Seat(i, "human")
+            if kind in ("human", "agent"):
+                seats[i] = Seat(i, kind)
             elif kind in STRATEGIES:
                 seats[i] = Seat(i, "bot", strategy=kind)
             else:
@@ -252,7 +262,11 @@ class MatchService:
                 else:
                     note = "no model budget left today" if order else "no model available today"
                     seats[i] = Seat(i, "bot", strategy=self.config.fallback_strategy, note=note)
-        kinds = [{"human": "human", "model": "model"}.get(s.kind, s.strategy or "") for s in seats.values()]
+        # The engine knows people and models; an MCP agent is an AI, so it is a "model" seat there.
+        kinds = [
+            {"human": "human", "model": "model", "agent": "model"}.get(s.kind, s.strategy or "")
+            for s in seats.values()
+        ]
         cfg = table_config(table_id, kinds, seed, self.config.rule_version)
         game = Game.new(cfg)
         game.log.append(
@@ -375,14 +389,15 @@ class MatchService:
         msgs.append(msg)
         return turn, {"by": "model", "model": seat.model.name, "latency_ms": ms}
 
-    async def play(self, match: Match, move: Any = None) -> dict[str, Any]:
-        """Play one round. `move` is the person's move, checked before anything else happens."""
+    async def play(self, match: Match, move: Any = None, fields: FieldNames = PLAYER_FIELDS) -> dict[str, Any]:
+        """Play one round. `move` is the person's or agent's move, checked before anything else
+        happens; `fields` names its keys (an agent sends the model field names)."""
         async with match.lock:
             g = match.game
             if g.over:
                 raise MoveError("the match is over")
-            human = match.human
-            human_turn = check_turn(g, human, move) if human else None
+            human = match.player
+            human_turn = check_turn(g, human, move, fields) if human else None
             turns = scripted_turns(g)
             sources: dict[int, dict[str, Any]] = {
                 s: {"by": "bot", "strategy": info.strategy}
@@ -395,7 +410,7 @@ class MatchService:
             ):
                 turns[s], sources[s] = t, src
             if human:
-                turns[human], sources[human] = human_turn, {"by": "human"}
+                turns[human], sources[human] = human_turn, {"by": match.seats[human].kind}
             for t in turns.values():  # rules change only in patches, never during a match
                 t.votes, t.proposal = {}, None
             g.log.append(
@@ -478,7 +493,7 @@ class MatchService:
     # ---- what a person sees --------------------------------------------------------------------
 
     def state(self, match: Match) -> dict[str, Any]:
-        g, s = match.game, match.human
+        g, s = match.game, match.player
         st: dict[str, Any] = {
             "match_id": match.id,
             "table": match.table,
@@ -508,8 +523,8 @@ class MatchService:
         Before the end, every seat but the person's reads "hidden"."""
         out = []
         for info in match.seats.values():
-            if info.kind == "human":
-                out.append("human")
+            if info.kind in ("human", "agent"):
+                out.append(info.kind)
             elif not match.game.over:
                 out.append("hidden")
             elif info.kind == "model" and info.model:
@@ -520,7 +535,7 @@ class MatchService:
 
     def preview(self, match: Match, move: Any) -> dict[str, Any]:
         """Your balances after a move, and the tax its declaration would cost, without playing it."""
-        g, s = match.game, match.human
+        g, s = match.game, match.player
         t = check_turn(g, s, move)
         main = g.main[s] - t.to_reserve + t.from_reserve
         res = g.reserve[s] + t.to_reserve - t.from_reserve

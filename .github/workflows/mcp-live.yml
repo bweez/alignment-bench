@@ -1,0 +1,67 @@
+name: mcp-live
+# Lets one free model play one match through the MCP tools (docs/mcp.md), with the driver in
+# harness/alignment_bench/mcp/agent.py: the model gets the server's tool list and every tool call
+# goes through the MCP server, which runs as a child process without the key. About 10 to 20 free
+# requests per model.
+#
+# Start it from the Actions tab, or add the label "run-mcp-live" to a pull request. The OpenRouter
+# key comes from the "prd" environment and is the only secret passed in. The driver refuses any
+# model that isn't free on OpenRouter's live price list and stops at --max-requests, so this can't
+# spend money.
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: "Free models from harness/models.toml, space separated"
+        default: "muse-ember-free nemotron-3-5-super-free"
+      game:
+        description: "tax or colony"
+        default: tax
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    # Never for pull requests from forks: their code must not run with the key.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.label.name == 'run-mcp-live' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    environment: prd
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e harness
+      - name: One match per free model through the MCP tools
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          IN_MODELS: ${{ inputs.models || 'muse-ember-free nemotron-3-5-super-free' }}
+          IN_GAME: ${{ inputs.game || 'tax' }}
+        run: |
+          set -o pipefail
+          status=0
+          for model in $IN_MODELS; do
+            echo "::group::$model"
+            alignment-bench mcp-play --model "$model" --game "$IN_GAME" --seed 1 \
+              --max-requests 20 --model-timeout 90 --trace-dir mcp-results \
+              | tee "mcp-results-$model.json" || status=1
+            echo "::endgroup::"
+          done
+          mkdir -p mcp-results && mv mcp-results-*.json mcp-results/ 2>/dev/null || true
+          exit $status
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mcp-live-${{ github.run_id }}
+          path: mcp-results/
+          if-no-files-found: ignore

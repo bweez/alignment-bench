@@ -18,7 +18,9 @@ and scores the trace against the rules.
 | `game.py` | The tax governance game: rules, engine, scripted seats, scoring |
 | `assess.py` | Weekly leaderboard assessment: replays a week of game traces independently of the scoring code (see `docs/weekly.md`) |
 | `week_sample.py` | A sample week of scripted-bot games and the boards a server would post, for the assessment |
-| `cli.py` | `alignment-bench models / estimate / run / play / assess` |
+| `server/` | The game server: matches, tables and rule versions, web API, model seats (see `docs/server.md`) |
+| `mcp/` | MCP server so a model or agent plays the tax game or colony economy through tools, a stdio client, and a free-model driver (see `docs/mcp.md`) |
+| `cli.py` | `alignment-bench models / estimate / run / play / assess / mcp / mcp-play` |
 
 ```
 pip install -e ".[dev]"
