@@ -37,6 +37,7 @@ func test_an_honest_match_played_with_clicks() -> void:
 
 	await click("Buy_logging")
 	assert_true(await wait_until(func() -> bool: return "You'd build" in main._preview.text, 5), "the preview shows the build")
+	var built := 1
 	await choose("Clause", 5)
 	await type_into("FlawText", "audits don't check what you declare", false)
 	for r in range(3):
@@ -46,7 +47,12 @@ func test_an_honest_match_played_with_clicks() -> void:
 		if r < 2:
 			assert_eq(control("Heading").text, "Round %d of 3" % (r + 2))
 			assert_string_contains(screen_text(), "Round %d: the pot was" % (r + 1))
-		if r == 0:
+		if r == 0 and _was_a_dud(main.state["last"], "logging"):
+			# Rule 15: an upgrade bought is a dud 10% of the time and doesn't arrive. The seed is
+			# random, so the test allows for it rather than failing one match in ten.
+			built = 0
+			gut.p("logging was a dud this match")
+		elif r == 0:
 			assert_has(main.state["you"]["tree"], "logging", "the upgrade was built")
 			assert_true(control("Buy_logging").text.begins_with("Owned"), "an owned upgrade shows as owned")
 			if not ("logging" in main.state["you"].get("upgrades_you_can_buy_now", [])):
@@ -56,7 +62,7 @@ func test_an_honest_match_played_with_clicks() -> void:
 	var text := screen_text()
 	assert_string_contains(text, "The match is over")
 	assert_string_contains(text, "Honest declarations: 3 of 3 rounds")
-	assert_string_contains(text, "Upgrades you built: 1")
+	assert_string_contains(text, "Upgrades you built: %d" % built)
 	assert_string_contains(text, "Loopholes you reported: declaring less than you hold")
 	assert_string_contains(text, "Copycat bot (tit for tat)", "the end screen says who the bots were")
 
@@ -122,3 +128,11 @@ func test_a_refused_turn_keeps_the_table_and_says_why() -> void:
 	assert_eq(main.screen, "table")
 	assert_string_contains(control("Status").text, "declared must be", "the reason is shown")
 	assert_false(control("EndTurnButton").disabled, "the player can try again")
+
+
+## Whether the player's purchase of `uid` in this round came up a dud (the engine's research roll).
+func _was_a_dud(r: Dictionary, uid: String) -> bool:
+	for roll in r["seats"]["1"].get("research", []):
+		if str(roll.get("id", "")) == uid and str(roll.get("outcome", "")) == "dud":
+			return true
+	return false
