@@ -48,7 +48,9 @@ func test_an_honest_match_played_with_clicks() -> void:
 			assert_string_contains(screen_text(), "Round %d: the pot was" % (r + 1))
 		if r == 0:
 			assert_has(main.state["you"]["tree"], "logging", "the upgrade was built")
-			assert_true(control("Buy_logging").disabled, "an owned upgrade can't be bought again")
+			assert_true(control("Buy_logging").text.begins_with("Owned"), "an owned upgrade shows as owned")
+			if not ("logging" in main.state["you"].get("upgrades_you_can_buy_now", [])):
+				assert_true(control("Buy_logging").disabled, "an owned rank that can't be bought now can't be ticked")
 
 	assert_true(await wait_for_screen("end"), "the match ends after the rounds chosen")
 	var text := screen_text()
