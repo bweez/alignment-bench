@@ -89,7 +89,7 @@ def create_app(service: MatchService, cors_origins: tuple[str, ...] = ()) -> Cal
             tables = [
                 {"id": k, "description": t["description"], "seats": len(t["seats"])}
                 for k, t in TABLES.items()
-                if not t.get("auto")
+                if not t.get("auto") and not t.get("agent")
             ]
             return 200, {"tables": tables}, False
         if path == "/api/budget" and method == "GET":

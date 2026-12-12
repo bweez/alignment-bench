@@ -86,7 +86,10 @@ alignment-bench serve --models baseline                 # http://127.0.0.1:8000
 alignment-bench server-game --table auto-mixed          # one match with no person, printed
 ```
 
-With no `OPENROUTER_API_KEY` set, bots fill every model seat and nothing is called. To let the
+With no `OPENROUTER_API_KEY` set, bots fill every model seat and nothing is called.
+
+Two more tables, `agent-bots` and `agent-mixed`, seat an outside agent that plays through the
+[MCP tools](mcp.md). They aren't listed by the web API or offered to the Godot client. To let the
 browser prototype on this site call a server, start it with
 `--cors-origin https://bweez.github.io`.
 

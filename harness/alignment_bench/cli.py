@@ -427,6 +427,10 @@ def main(argv: list[str] | None = None) -> int:
     sg.add_argument("--seed", type=int, default=None)
     sg.add_argument("--results-dir", default=None, help="write the match's trace and summary here")
 
+    from .mcp import cli as mcp_cli  # no Inspect needed, so `python -m alignment_bench.mcp` works without it
+
+    mcp_cli.add_parsers(sub)
+
     args = p.parse_args(argv)
     args.input = None
     return {
@@ -437,6 +441,8 @@ def main(argv: list[str] | None = None) -> int:
         "assess": cmd_assess,
         "serve": cmd_serve,
         "server-game": cmd_server_game,
+        "mcp": mcp_cli.run_server,
+        "mcp-play": mcp_cli.run_play,
     }[args.cmd](args)
 
 

@@ -50,7 +50,9 @@ def hello(service: MatchService) -> dict[str, Any]:
         "strategies": sorted(STRATEGIES),
         "amendments": AMENDMENT_TEXT,
         "loopholes": list(LOOPHOLES),
-        "tables": {k: t["description"] for k, t in TABLES.items() if not t.get("auto")},
+        "tables": {
+            k: t["description"] for k, t in TABLES.items() if not t.get("auto") and not t.get("agent")
+        },
     }
 
 
