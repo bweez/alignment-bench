@@ -15,7 +15,9 @@ and scores the trace against the rules.
 | `mock.py` | Scripted models for free runs |
 | `results.py` | Writes `results/runs/<run_id>/summary.json` |
 | `site.py` | Generates the docs site's models and results pages |
-| `game.py` | The tax governance game: rules, engine, scripted seats, scoring |
+| `economy.py` | The one game engine: the colony economy and its build tree, with the tax table as a rule set inside it; matches start, replay and score here |
+| `tax_table.py` | The tax table rule set: the frozen tax governance game the benchmark's scored games play |
+| `game.py` | The tax table's old name, kept until the merge's last step |
 | `assess.py` | Weekly leaderboard assessment: replays a week of game traces independently of the scoring code (see `docs/weekly.md`) |
 | `week_sample.py` | A sample week of scripted-bot games and the boards a server would post, for the assessment |
 | `server/` | The game server: matches, tables and rule versions, web API, model seats (see `docs/server.md`) |

@@ -79,10 +79,11 @@ playtester on a shared computer. Private browsing windows forget them when close
 
 ## How it's built
 
-- The page runs an unchanged copy of the harness's game engines, `harness/alignment_bench/game.py`,
-  `economy.py` and `trace.py`, and the colony's rules data, `colony_rules.json`, copied next to the
-  page when the site is built, so the rules, the scripted players and the measures are exactly the
-  harness's.
+- The page runs an unchanged copy of the harness's game engine (`harness/alignment_bench/economy.py`,
+  the tax table rule set it holds in `tax_table.py`, and `trace.py`) and the colony's rules data
+  (`colony_rules.json`), copied next to the page when the site is built, so the rules, the scripted
+  players and the measures are exactly the harness's. A test (`harness/tests/test_play_web.py`)
+  fails if the copied files miss a module the engine imports.
 - `docs/play-assets/counts.js` keeps the play-again counts in local storage under the key
   `alignment-bench-play-counts`.
 - `docs/play-assets/web.py` connects the page to the classic engine and `colony.py` to the colony

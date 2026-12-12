@@ -28,7 +28,7 @@ jobs:
       - name: Copy the game engine next to the browser game
         run: |
           mkdir -p docs/play-assets/engine/alignment_bench
-          cp harness/alignment_bench/__init__.py harness/alignment_bench/game.py \
+          cp harness/alignment_bench/__init__.py harness/alignment_bench/tax_table.py \
             harness/alignment_bench/economy.py harness/alignment_bench/colony_rules.json \
             harness/alignment_bench/trace.py docs/play-assets/engine/alignment_bench/
       - run: mkdocs build --strict

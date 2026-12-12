@@ -53,7 +53,7 @@ def _games_dir(args) -> Path:
 
 
 def _games(args) -> list[dict]:
-    from . import game
+    from . import tax_table as game
 
     d = _games_dir(args)
     cfgs = game.load_dir(d) if d.is_dir() else []
@@ -66,7 +66,7 @@ def _games(args) -> list[dict]:
 
 def cmd_play(args) -> int:
     """Play a tax game yourself, against the scripted seats, at the terminal."""
-    from . import game
+    from . import tax_table as game
 
     cfgs = {c["id"]: c for c in game.load_dir(_games_dir(args))}
     if args.game not in cfgs:
@@ -74,7 +74,7 @@ def cmd_play(args) -> int:
         return 2
     cfg = {**cfgs[args.game], "seats": ["human", *cfgs[args.game]["seats"][1:]]}
     print(game.system_prompt(cfg).replace("take_turn", "your turn"), "\n")
-    g = game.Game.new(cfg)
+    g = game.TaxTable.new(cfg)
     ask = args.input or input
     print(g.view(1))
     while not g.over:

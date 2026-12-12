@@ -94,3 +94,35 @@ def test_page_rejects_model_seats():
     except AssertionError:
         return
     raise AssertionError("a model seat should be refused in the browser game")
+
+
+def test_the_page_has_every_engine_file_it_imports(tmp_path):
+    """The page loads only the engine files listed in play.js, which the site build copies
+    (.github/workflows/pages.yml). Both glue files must import and start a game from those
+    files alone, or the page breaks on the site while every other test passes."""
+    import re
+    import shutil
+    import subprocess
+    import sys
+
+    repo = WEB.parents[2]
+    play_js = (WEB.parent / "play.js").read_text()
+    listed = json.loads(re.search(r"const ENGINE_FILES = (\[[^\]]*\]);", play_js).group(1))
+    pages = (repo / ".github" / "workflows" / "pages.yml").read_text()
+    copied = re.findall(
+        r"harness/alignment_bench/([\w.]+)", pages.split("Copy the game engine")[1].split("- run:")[0]
+    )
+    assert sorted(copied) == sorted(listed), "pages.yml copies the files play.js loads"
+    pkg = tmp_path / "alignment_bench"
+    pkg.mkdir()
+    for name in listed:
+        shutil.copy(repo / "harness" / "alignment_bench" / name, pkg / name)
+    for name in ("web.py", "colony.py"):
+        shutil.copy(WEB.parent / name, tmp_path / name)
+    code = (
+        "import sys, json; sys.path.insert(0, sys.argv[1]); import web, colony; "
+        f"print(json.loads(web.new_game(json.dumps({CFG!r})))['round'])"
+    )
+    out = subprocess.run([sys.executable, "-I", "-c", code, str(tmp_path)], capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    assert out.stdout.strip() == "1"

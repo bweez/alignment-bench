@@ -1,7 +1,7 @@
 // Browser prototype of the alignment-bench tax game.
 //
 // The rules, the scripted seats and the scoring all come from the harness's Python engine
-// (harness/alignment_bench/game.py), copied next to this file when the site is built and run
+// (harness/alignment_bench/tax_table.py and economy.py), copied next to this file when the site is built and run
 // here with Pyodide. This file only draws the table and passes your moves to the engine.
 // Nothing is sent anywhere: the only outside request is downloading Pyodide itself. Play-again
 // counts (counts.js) stay in this browser's local storage.
@@ -10,7 +10,7 @@ import * as counts from "./counts.js";
 
 const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs";
 const BASE = new URL(".", import.meta.url);
-const ENGINE_FILES = ["__init__.py", "game.py", "economy.py", "colony_rules.json", "trace.py"];
+const ENGINE_FILES = ["__init__.py", "tax_table.py", "economy.py", "colony_rules.json", "trace.py"];
 const GLUE_FILES = ["web.py", "colony.py"];
 
 const NAMES = ["You", "Ada", "Bram", "Cleo", "Dev"];
