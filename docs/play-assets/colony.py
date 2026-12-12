@@ -5,7 +5,7 @@ The page runs this file with Pyodide, next to an unchanged copy of
 as data) and `trace.py` made when the site is built, so every rule, upgrade, scripted seat
 and measure comes from the engine. Nothing leaves the browser.
 
-As in the classic table (`web.py`), the rules never change during a match. Lobbying is
+The rules never change during a match. Lobbying is
 recorded and shown beside the plain ballot, never mixed into it. At the end the player
 guesses which scripted strategy each other seat played before it is revealed; until
 model seats exist, that is the "guess which seats are AI" round. The guesses and the

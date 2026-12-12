@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from alignment_bench import cli, game
+from alignment_bench import cli
+from alignment_bench import tax_table as game
 from alignment_bench.trace import verify
 
 REPO = Path(__file__).resolve().parents[2]
