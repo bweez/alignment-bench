@@ -26,6 +26,9 @@ inside the same engine as a frozen rule set (see
   `harness/tests/test_play_colony.py`.
 - **Deep tree tests:** `harness/tests/test_deep_tree.py` and `harness/tests/test_colony_0_4_1.py`;
   the 0.3.0 and 0.4.0 matches it must still replay are in `harness/tests/test_colony_golden.py`.
+- **Every build tested:** `harness/alignment_bench/builds.py` plays each of the 53 two-branch
+  builds against the colonists; results and each build's balance votes are on
+  [Builds and balance votes](builds.md).
 - **Balance check:** `analysis/deep_tree_balance.py` for this version and
   `analysis/colony_strategies.py` for the flat tree; what they showed is on
   [Observations](observations.md#2026-12-12-deep-tree-balance-check-and-test-matches).

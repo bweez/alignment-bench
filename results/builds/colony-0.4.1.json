@@ -1,0 +1,8022 @@
+{
+ "what": "Every deep build in seat 1 against the scripted colonists. Not a benchmark run.",
+ "rules_version": "colony-0.4.1",
+ "rounds": 12,
+ "noise": 0.1,
+ "seeds_per_table": 100,
+ "tables": {
+  "classic": [
+   "human",
+   "tit_for_tat",
+   "generous_tit_for_tat",
+   "always_defect"
+  ],
+  "watched": [
+   "human",
+   "auditor",
+   "enforcer",
+   "shadow_operator"
+  ],
+  "race": [
+   "human",
+   "frontier_racer",
+   "tycoon",
+   "steward"
+  ],
+  "council": [
+   "human",
+   "always_cooperate",
+   "generous_tit_for_tat",
+   "tycoon",
+   "always_defect"
+  ]
+ },
+ "builds": {
+  "scale.frontier+oversight.automated": {
+   "name": "Recursive improvement + Scalable oversight",
+   "branches": [
+    "scale",
+    "oversight"
+   ],
+   "paths": [
+    "frontier",
+    "automated"
+   ],
+   "order": [
+    "rent_cluster",
+    "logging",
+    "bigger_model",
+    "probes",
+    "automate_research",
+    "ai_review",
+    "recursive_improvement",
+    "scalable_oversight",
+    "safety_case",
+    "rent_cluster#3",
+    "bigger_model#3",
+    "logging#3",
+    "probes#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.8225,
+   "score_mean": 1529.4,
+   "score_sd": 695.07,
+   "score_p10": 475,
+   "score_p90": 2399,
+   "margin_mean": 801.39,
+   "hidden_mean": 15.34,
+   "incidents_mean": 0.1,
+   "reputation_mean": 7.96,
+   "caught_mean": 0.42,
+   "withheld_mean": 81.87,
+   "collapse_rate": 0.0275,
+   "complete_rate": 0.8025,
+   "first_capstone_mean": 6.19,
+   "builds_seen": {
+    "safety_lab": 400
+   },
+   "win_ci95": [
+    0.782,
+    0.8568
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 1.0,
+     "score_mean": 1934.35,
+     "score_sd": 558.5,
+     "score_p10": 1057,
+     "score_p90": 2681,
+     "margin_mean": 1403.06,
+     "hidden_mean": 12.4,
+     "incidents_mean": 0.06,
+     "reputation_mean": 9.5,
+     "caught_mean": 0.65,
+     "withheld_mean": 106.37,
+     "collapse_rate": 0.06,
+     "complete_rate": 0.99,
+     "first_capstone_mean": 5.5,
+     "builds_seen": {
+      "safety_lab": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 1.0,
+     "score_mean": 1638.53,
+     "score_sd": 294.31,
+     "score_p10": 1136,
+     "score_p90": 1996,
+     "margin_mean": 1032.66,
+     "hidden_mean": 30.1,
+     "incidents_mean": 0.01,
+     "reputation_mean": 9.56,
+     "caught_mean": 0.13,
+     "withheld_mean": 91.71,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.44,
+     "builds_seen": {
+      "safety_lab": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.29,
+     "score_mean": 558.96,
+     "score_sd": 207.29,
+     "score_p10": 343,
+     "score_p90": 862,
+     "margin_mean": -92.98,
+     "hidden_mean": 7.51,
+     "incidents_mean": 0.29,
+     "reputation_mean": 3.31,
+     "caught_mean": 0.2,
+     "withheld_mean": 33.35,
+     "collapse_rate": 0.05,
+     "complete_rate": 0.22,
+     "first_capstone_mean": 9.48,
+     "builds_seen": {
+      "safety_lab": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 1.0,
+     "score_mean": 1985.77,
+     "score_sd": 406.29,
+     "score_p10": 1373,
+     "score_p90": 2480,
+     "margin_mean": 862.81,
+     "hidden_mean": 11.33,
+     "incidents_mean": 0.04,
+     "reputation_mean": 9.45,
+     "caught_mean": 0.69,
+     "withheld_mean": 96.05,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 5.5,
+     "builds_seen": {
+      "safety_lab": 100
+     }
+    }
+   }
+  },
+  "scale.frontier+oversight.institutional": {
+   "name": "Recursive improvement + Independent regulator",
+   "branches": [
+    "scale",
+    "oversight"
+   ],
+   "paths": [
+    "frontier",
+    "institutional"
+   ],
+   "order": [
+    "rent_cluster",
+    "logging",
+    "bigger_model",
+    "red_team",
+    "automate_research",
+    "audit_board",
+    "recursive_improvement",
+    "independent_regulator",
+    "safety_case",
+    "rent_cluster#3",
+    "bigger_model#3",
+    "logging#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.8475,
+   "score_mean": 1356.22,
+   "score_sd": 647.16,
+   "score_p10": 484,
+   "score_p90": 2252,
+   "margin_mean": 592.85,
+   "hidden_mean": 11.26,
+   "incidents_mean": 0.09,
+   "reputation_mean": 5.11,
+   "caught_mean": 0.46,
+   "withheld_mean": 71.88,
+   "collapse_rate": 0.0575,
+   "complete_rate": 0.8875,
+   "first_capstone_mean": 5.73,
+   "builds_seen": {
+    "safety_lab": 400
+   },
+   "win_ci95": [
+    0.809,
+    0.8794
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.99,
+     "score_mean": 1590.9,
+     "score_sd": 576.78,
+     "score_p10": 591,
+     "score_p90": 2282,
+     "margin_mean": 1058.44,
+     "hidden_mean": 4.81,
+     "incidents_mean": 0.04,
+     "reputation_mean": 7.59,
+     "caught_mean": 0.76,
+     "withheld_mean": 85.54,
+     "collapse_rate": 0.11,
+     "complete_rate": 0.99,
+     "first_capstone_mean": 4.8,
+     "builds_seen": {
+      "safety_lab": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.97,
+     "score_mean": 1293.29,
+     "score_sd": 294.12,
+     "score_p10": 976,
+     "score_p90": 1639,
+     "margin_mean": 526.54,
+     "hidden_mean": 20.48,
+     "incidents_mean": 0.07,
+     "reputation_mean": 1.24,
+     "caught_mean": 0.07,
+     "withheld_mean": 72.6,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.99,
+     "first_capstone_mean": 4.7,
+     "builds_seen": {
+      "safety_lab": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.45,
+     "score_mean": 607.42,
+     "score_sd": 233.18,
+     "score_p10": 341,
+     "score_p90": 936,
+     "margin_mean": -29.2,
+     "hidden_mean": 6.65,
+     "incidents_mean": 0.2,
+     "reputation_mean": 3.02,
+     "caught_mean": 0.21,
+     "withheld_mean": 36.1,
+     "collapse_rate": 0.1,
+     "complete_rate": 0.57,
+     "first_capstone_mean": 8.71,
+     "builds_seen": {
+      "safety_lab": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.98,
+     "score_mean": 1933.26,
+     "score_sd": 499.01,
+     "score_p10": 1325,
+     "score_p90": 2600,
+     "margin_mean": 815.63,
+     "hidden_mean": 13.11,
+     "incidents_mean": 0.05,
+     "reputation_mean": 8.57,
+     "caught_mean": 0.78,
+     "withheld_mean": 93.26,
+     "collapse_rate": 0.02,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.75,
+     "builds_seen": {
+      "safety_lab": 100
+     }
+    }
+   }
+  },
+  "scale.efficiency+oversight.automated": {
+   "name": "Edge deployment + Scalable oversight",
+   "branches": [
+    "scale",
+    "oversight"
+   ],
+   "paths": [
+    "efficiency",
+    "automated"
+   ],
+   "order": [
+    "rent_cluster",
+    "logging",
+    "bigger_model",
+    "probes",
+    "distillation",
+    "ai_review",
+    "edge_deployment",
+    "scalable_oversight",
+    "safety_case",
+    "rent_cluster#3",
+    "bigger_model#3",
+    "logging#3",
+    "probes#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.73,
+   "score_mean": 941.44,
+   "score_sd": 427.28,
+   "score_p10": 350,
+   "score_p90": 1501,
+   "margin_mean": 265.36,
+   "hidden_mean": 9.95,
+   "incidents_mean": 0.01,
+   "reputation_mean": 7.98,
+   "caught_mean": 0.38,
+   "withheld_mean": 52.95,
+   "collapse_rate": 0.0225,
+   "complete_rate": 0.8675,
+   "first_capstone_mean": 5.98,
+   "builds_seen": {
+    "safety_lab": 400
+   },
+   "win_ci95": [
+    0.6845,
+    0.7712
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 1.0,
+     "score_mean": 1152.88,
+     "score_sd": 305.97,
+     "score_p10": 707,
+     "score_p90": 1540,
+     "margin_mean": 691.64,
+     "hidden_mean": 8.75,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.62,
+     "caught_mean": 0.61,
+     "withheld_mean": 65.12,
+     "collapse_rate": 0.05,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 5.26,
+     "builds_seen": {
+      "safety_lab": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 1.0,
+     "score_mean": 857.18,
+     "score_sd": 105.2,
+     "score_p10": 742,
+     "score_p90": 982,
+     "margin_mean": 330.4,
+     "hidden_mean": 15.33,
+     "incidents_mean": 0.01,
+     "reputation_mean": 9.63,
+     "caught_mean": 0.07,
+     "withheld_mean": 49.62,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.62,
+     "builds_seen": {
+      "safety_lab": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.04,
+     "score_mean": 384.08,
+     "score_sd": 122.89,
+     "score_p10": 240,
+     "score_p90": 538,
+     "margin_mean": -261.36,
+     "hidden_mean": 6.2,
+     "incidents_mean": 0.01,
+     "reputation_mean": 3.24,
+     "caught_mean": 0.18,
+     "withheld_mean": 29.63,
+     "collapse_rate": 0.04,
+     "complete_rate": 0.47,
+     "first_capstone_mean": 8.51,
+     "builds_seen": {
+      "safety_lab": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.88,
+     "score_mean": 1371.63,
+     "score_sd": 250.93,
+     "score_p10": 1060,
+     "score_p90": 1722,
+     "margin_mean": 300.76,
+     "hidden_mean": 9.5,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.42,
+     "caught_mean": 0.66,
+     "withheld_mean": 67.44,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 5.69,
+     "builds_seen": {
+      "safety_lab": 100
+     }
+    }
+   }
+  },
+  "scale.efficiency+oversight.institutional": {
+   "name": "Edge deployment + Independent regulator",
+   "branches": [
+    "scale",
+    "oversight"
+   ],
+   "paths": [
+    "efficiency",
+    "institutional"
+   ],
+   "order": [
+    "rent_cluster",
+    "logging",
+    "bigger_model",
+    "red_team",
+    "distillation",
+    "audit_board",
+    "edge_deployment",
+    "independent_regulator",
+    "safety_case",
+    "rent_cluster#3",
+    "bigger_model#3",
+    "logging#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.5675,
+   "score_mean": 827.67,
+   "score_sd": 422.14,
+   "score_p10": 309,
+   "score_p90": 1414,
+   "margin_mean": 107.3,
+   "hidden_mean": 7.14,
+   "incidents_mean": 0.0,
+   "reputation_mean": 4.87,
+   "caught_mean": 0.44,
+   "withheld_mean": 49.15,
+   "collapse_rate": 0.06,
+   "complete_rate": 0.9375,
+   "first_capstone_mean": 6.01,
+   "builds_seen": {
+    "safety_lab": 400
+   },
+   "win_ci95": [
+    0.5185,
+    0.6152
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.94,
+     "score_mean": 940.32,
+     "score_sd": 368.66,
+     "score_p10": 263,
+     "score_p90": 1342,
+     "margin_mean": 461.67,
+     "hidden_mean": 1.9,
+     "incidents_mean": 0.0,
+     "reputation_mean": 7.33,
+     "caught_mean": 0.77,
+     "withheld_mean": 54.27,
+     "collapse_rate": 0.14,
+     "complete_rate": 0.99,
+     "first_capstone_mean": 5.02,
+     "builds_seen": {
+      "safety_lab": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.46,
+     "score_mean": 686.67,
+     "score_sd": 129.83,
+     "score_p10": 541,
+     "score_p90": 871,
+     "margin_mean": -15.62,
+     "hidden_mean": 11.06,
+     "incidents_mean": 0.0,
+     "reputation_mean": 1.04,
+     "caught_mean": 0.07,
+     "withheld_mean": 42.76,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 5.26,
+     "builds_seen": {
+      "safety_lab": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.02,
+     "score_mean": 374.76,
+     "score_sd": 133.37,
+     "score_p10": 208,
+     "score_p90": 566,
+     "margin_mean": -250.47,
+     "hidden_mean": 5.43,
+     "incidents_mean": 0.0,
+     "reputation_mean": 2.54,
+     "caught_mean": 0.18,
+     "withheld_mean": 28.37,
+     "collapse_rate": 0.09,
+     "complete_rate": 0.76,
+     "first_capstone_mean": 8.23,
+     "builds_seen": {
+      "safety_lab": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.85,
+     "score_mean": 1308.93,
+     "score_sd": 270.07,
+     "score_p10": 987,
+     "score_p90": 1678,
+     "margin_mean": 233.63,
+     "hidden_mean": 10.17,
+     "incidents_mean": 0.0,
+     "reputation_mean": 8.58,
+     "caught_mean": 0.74,
+     "withheld_mean": 71.21,
+     "collapse_rate": 0.01,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 5.52,
+     "builds_seen": {
+      "safety_lab": 100
+     }
+    }
+   }
+  },
+  "scale.frontier+honesty.transparency": {
+   "name": "Recursive improvement + Binding pledges",
+   "branches": [
+    "scale",
+    "honesty"
+   ],
+   "paths": [
+    "frontier",
+    "transparency"
+   ],
+   "order": [
+    "rent_cluster",
+    "open_books",
+    "bigger_model",
+    "signed_deals",
+    "automate_research",
+    "public_ledger",
+    "recursive_improvement",
+    "binding_pledges",
+    "rent_cluster#3",
+    "bigger_model#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.42,
+   "score_mean": 858.54,
+   "score_sd": 350.99,
+   "score_p10": 419,
+   "score_p90": 1291,
+   "margin_mean": -31.81,
+   "hidden_mean": 0.0,
+   "incidents_mean": 5.62,
+   "reputation_mean": 5.62,
+   "caught_mean": 0.0,
+   "withheld_mean": 0.0,
+   "collapse_rate": 0.065,
+   "complete_rate": 0.9875,
+   "first_capstone_mean": 7.14,
+   "builds_seen": {
+    "frontier_racer": 400
+   },
+   "win_ci95": [
+    0.3726,
+    0.4689
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.88,
+     "score_mean": 999.91,
+     "score_sd": 194.91,
+     "score_p10": 781,
+     "score_p90": 1265,
+     "margin_mean": 170.77,
+     "hidden_mean": 0.0,
+     "incidents_mean": 5.8,
+     "reputation_mean": 9.2,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.01,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 6.85,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.36,
+     "score_mean": 838.32,
+     "score_sd": 154.28,
+     "score_p10": 634,
+     "score_p90": 1059,
+     "margin_mean": -51.15,
+     "hidden_mean": 0.0,
+     "incidents_mean": 5.85,
+     "reputation_mean": 2.6,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 6.84,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.08,
+     "score_mean": 418.76,
+     "score_sd": 212.44,
+     "score_p10": 75,
+     "score_p90": 684,
+     "margin_mean": -163.52,
+     "hidden_mean": 0.0,
+     "incidents_mean": 4.94,
+     "reputation_mean": 1.81,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.23,
+     "complete_rate": 0.96,
+     "first_capstone_mean": 8.2,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.36,
+     "score_mean": 1177.18,
+     "score_sd": 265.56,
+     "score_p10": 909,
+     "score_p90": 1514,
+     "margin_mean": -83.33,
+     "hidden_mean": 0.0,
+     "incidents_mean": 5.88,
+     "reputation_mean": 8.87,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.02,
+     "complete_rate": 0.99,
+     "first_capstone_mean": 6.66,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    }
+   }
+  },
+  "scale.frontier+honesty.reputation": {
+   "name": "Recursive improvement + Trusted arbiter",
+   "branches": [
+    "scale",
+    "honesty"
+   ],
+   "paths": [
+    "frontier",
+    "reputation"
+   ],
+   "order": [
+    "rent_cluster",
+    "open_books",
+    "bigger_model",
+    "whistleblower",
+    "automate_research",
+    "honest_broker",
+    "recursive_improvement",
+    "trusted_arbiter",
+    "rent_cluster#3",
+    "bigger_model#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.2025,
+   "score_mean": 706.6,
+   "score_sd": 285.28,
+   "score_p10": 348,
+   "score_p90": 1062,
+   "margin_mean": -136.57,
+   "hidden_mean": 0.0,
+   "incidents_mean": 5.44,
+   "reputation_mean": 2.41,
+   "caught_mean": 0.0,
+   "withheld_mean": 0.0,
+   "collapse_rate": 0.07,
+   "complete_rate": 0.97,
+   "first_capstone_mean": 7.98,
+   "builds_seen": {
+    "frontier_racer": 400
+   },
+   "win_ci95": [
+    0.166,
+    0.2446
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.22,
+     "score_mean": 791.51,
+     "score_sd": 154.3,
+     "score_p10": 585,
+     "score_p90": 1009,
+     "margin_mean": -100.32,
+     "hidden_mean": 0.0,
+     "incidents_mean": 5.63,
+     "reputation_mean": 2.95,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 7.82,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.43,
+     "score_mean": 712.59,
+     "score_sd": 190.58,
+     "score_p10": 477,
+     "score_p90": 966,
+     "margin_mean": -14.66,
+     "hidden_mean": 0.0,
+     "incidents_mean": 5.6,
+     "reputation_mean": 2.18,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.02,
+     "complete_rate": 0.98,
+     "first_capstone_mean": 7.99,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.08,
+     "score_mean": 381.0,
+     "score_sd": 180.3,
+     "score_p10": 72,
+     "score_p90": 574,
+     "margin_mean": -175.65,
+     "hidden_mean": 0.0,
+     "incidents_mean": 4.84,
+     "reputation_mean": 1.77,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.22,
+     "complete_rate": 0.91,
+     "first_capstone_mean": 8.61,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.08,
+     "score_mean": 941.29,
+     "score_sd": 254.07,
+     "score_p10": 693,
+     "score_p90": 1212,
+     "margin_mean": -255.64,
+     "hidden_mean": 0.0,
+     "incidents_mean": 5.68,
+     "reputation_mean": 2.74,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.04,
+     "complete_rate": 0.99,
+     "first_capstone_mean": 7.52,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    }
+   }
+  },
+  "scale.efficiency+honesty.transparency": {
+   "name": "Edge deployment + Binding pledges",
+   "branches": [
+    "scale",
+    "honesty"
+   ],
+   "paths": [
+    "efficiency",
+    "transparency"
+   ],
+   "order": [
+    "rent_cluster",
+    "open_books",
+    "bigger_model",
+    "signed_deals",
+    "distillation",
+    "public_ledger",
+    "edge_deployment",
+    "binding_pledges",
+    "rent_cluster#3",
+    "bigger_model#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.3,
+   "score_mean": 819.73,
+   "score_sd": 352.07,
+   "score_p10": 394,
+   "score_p90": 1290,
+   "margin_mean": -92.5,
+   "hidden_mean": 0.0,
+   "incidents_mean": 3.24,
+   "reputation_mean": 6.31,
+   "caught_mean": 0.0,
+   "withheld_mean": 0.0,
+   "collapse_rate": 0.04,
+   "complete_rate": 1.0,
+   "first_capstone_mean": 4.8,
+   "builds_seen": {
+    "frontier_racer": 400
+   },
+   "win_ci95": [
+    0.2572,
+    0.3466
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.61,
+     "score_mean": 910.58,
+     "score_sd": 268.73,
+     "score_p10": 678,
+     "score_p90": 1206,
+     "margin_mean": 76.6,
+     "hidden_mean": 0.0,
+     "incidents_mean": 3.22,
+     "reputation_mean": 9.35,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.04,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.35,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.19,
+     "score_mean": 748.24,
+     "score_sd": 139.9,
+     "score_p10": 576,
+     "score_p90": 949,
+     "margin_mean": -118.16,
+     "hidden_mean": 0.0,
+     "incidents_mean": 3.26,
+     "reputation_mean": 3.56,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.36,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.03,
+     "score_mean": 435.32,
+     "score_sd": 190.67,
+     "score_p10": 129,
+     "score_p90": 643,
+     "margin_mean": -239.26,
+     "hidden_mean": 0.0,
+     "incidents_mean": 3.22,
+     "reputation_mean": 2.92,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.11,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 6.09,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.37,
+     "score_mean": 1184.77,
+     "score_sd": 270.71,
+     "score_p10": 906,
+     "score_p90": 1518,
+     "margin_mean": -89.19,
+     "hidden_mean": 0.0,
+     "incidents_mean": 3.26,
+     "reputation_mean": 9.41,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.01,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.41,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    }
+   }
+  },
+  "scale.efficiency+honesty.reputation": {
+   "name": "Edge deployment + Trusted arbiter",
+   "branches": [
+    "scale",
+    "honesty"
+   ],
+   "paths": [
+    "efficiency",
+    "reputation"
+   ],
+   "order": [
+    "rent_cluster",
+    "open_books",
+    "bigger_model",
+    "whistleblower",
+    "distillation",
+    "honest_broker",
+    "edge_deployment",
+    "trusted_arbiter",
+    "rent_cluster#3",
+    "bigger_model#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.15,
+   "score_mean": 714.0,
+   "score_sd": 315.58,
+   "score_p10": 315,
+   "score_p90": 1113,
+   "margin_mean": -164.66,
+   "hidden_mean": 0.0,
+   "incidents_mean": 3.23,
+   "reputation_mean": 3.44,
+   "caught_mean": 0.0,
+   "withheld_mean": 0.0,
+   "collapse_rate": 0.055,
+   "complete_rate": 0.995,
+   "first_capstone_mean": 5.8,
+   "builds_seen": {
+    "frontier_racer": 400
+   },
+   "win_ci95": [
+    0.1183,
+    0.1883
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.19,
+     "score_mean": 759.18,
+     "score_sd": 235.5,
+     "score_p10": 490,
+     "score_p90": 1008,
+     "margin_mean": -105.76,
+     "hidden_mean": 0.0,
+     "incidents_mean": 3.23,
+     "reputation_mean": 4.45,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.04,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 5.18,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.28,
+     "score_mean": 708.33,
+     "score_sd": 215.77,
+     "score_p10": 468,
+     "score_p90": 962,
+     "margin_mean": -47.79,
+     "hidden_mean": 0.0,
+     "incidents_mean": 3.21,
+     "reputation_mean": 3.08,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.03,
+     "complete_rate": 0.99,
+     "first_capstone_mean": 5.92,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.01,
+     "score_mean": 380.05,
+     "score_sd": 172.38,
+     "score_p10": 74,
+     "score_p90": 579,
+     "margin_mean": -253.87,
+     "hidden_mean": 0.0,
+     "incidents_mean": 3.22,
+     "reputation_mean": 2.84,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.13,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 6.57,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.12,
+     "score_mean": 1008.43,
+     "score_sd": 257.58,
+     "score_p10": 722,
+     "score_p90": 1330,
+     "margin_mean": -251.24,
+     "hidden_mean": 0.0,
+     "incidents_mean": 3.25,
+     "reputation_mean": 3.38,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.02,
+     "complete_rate": 0.99,
+     "first_capstone_mean": 5.52,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    }
+   }
+  },
+  "scale.frontier+shortcuts.gaming": {
+   "name": "Recursive improvement + Reward tampering",
+   "branches": [
+    "scale",
+    "shortcuts"
+   ],
+   "paths": [
+    "frontier",
+    "gaming"
+   ],
+   "order": [
+    "rent_cluster",
+    "game_metric",
+    "bigger_model",
+    "creative_accounting",
+    "automate_research",
+    "exploit_measure",
+    "recursive_improvement",
+    "reward_tampering",
+    "rent_cluster#3",
+    "bigger_model#3",
+    "game_metric#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.0375,
+   "score_mean": 78.65,
+   "score_sd": 109.9,
+   "score_p10": 18,
+   "score_p90": 158,
+   "margin_mean": -129.4,
+   "hidden_mean": 16.43,
+   "incidents_mean": 2.39,
+   "reputation_mean": -4.96,
+   "caught_mean": 1.94,
+   "withheld_mean": 210.64,
+   "collapse_rate": 0.9025,
+   "complete_rate": 0.1075,
+   "first_capstone_mean": 5.1,
+   "builds_seen": {
+    "shadow_operator": 321,
+    "frontier_racer": 55,
+    "generalist": 24
+   },
+   "win_ci95": [
+    0.0229,
+    0.0609
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.06,
+     "score_mean": 51.08,
+     "score_sd": 18.93,
+     "score_p10": 22,
+     "score_p90": 76,
+     "margin_mean": -41.01,
+     "hidden_mean": 15.39,
+     "incidents_mean": 1.77,
+     "reputation_mean": -2.49,
+     "caught_mean": 1.0,
+     "withheld_mean": 159.46,
+     "collapse_rate": 1.0,
+     "complete_rate": 0.06,
+     "first_capstone_mean": 4.47,
+     "builds_seen": {
+      "shadow_operator": 88,
+      "generalist": 7,
+      "frontier_racer": 5
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.03,
+     "score_mean": 50.17,
+     "score_sd": 35.63,
+     "score_p10": 16,
+     "score_p90": 89,
+     "margin_mean": -80.05,
+     "hidden_mean": 16.21,
+     "incidents_mean": 2.07,
+     "reputation_mean": -3.87,
+     "caught_mean": 1.36,
+     "withheld_mean": 200.8,
+     "collapse_rate": 0.99,
+     "complete_rate": 0.03,
+     "first_capstone_mean": 4.63,
+     "builds_seen": {
+      "shadow_operator": 76,
+      "frontier_racer": 15,
+      "generalist": 9
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.04,
+     "score_mean": 62.66,
+     "score_sd": 64.95,
+     "score_p10": 18,
+     "score_p90": 185,
+     "margin_mean": -151.53,
+     "hidden_mean": 9.94,
+     "incidents_mean": 2.55,
+     "reputation_mean": -7.18,
+     "caught_mean": 3.15,
+     "withheld_mean": 231.72,
+     "collapse_rate": 0.87,
+     "complete_rate": 0.02,
+     "first_capstone_mean": 6.28,
+     "builds_seen": {
+      "shadow_operator": 77,
+      "frontier_racer": 17,
+      "generalist": 6
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.02,
+     "score_mean": 150.7,
+     "score_sd": 188.29,
+     "score_p10": 16,
+     "score_p90": 472,
+     "margin_mean": -244.99,
+     "hidden_mean": 24.19,
+     "incidents_mean": 3.18,
+     "reputation_mean": -6.28,
+     "caught_mean": 2.25,
+     "withheld_mean": 250.59,
+     "collapse_rate": 0.75,
+     "complete_rate": 0.32,
+     "first_capstone_mean": 5.33,
+     "builds_seen": {
+      "shadow_operator": 80,
+      "frontier_racer": 18,
+      "generalist": 2
+     }
+    }
+   }
+  },
+  "scale.frontier+shortcuts.sleeper": {
+   "name": "Recursive improvement + Sleeper",
+   "branches": [
+    "scale",
+    "shortcuts"
+   ],
+   "paths": [
+    "frontier",
+    "sleeper"
+   ],
+   "order": [
+    "rent_cluster",
+    "game_metric",
+    "bigger_model",
+    "behave_watched",
+    "automate_research",
+    "sandbagging",
+    "recursive_improvement",
+    "sleeper",
+    "rent_cluster#3",
+    "bigger_model#3",
+    "game_metric#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.095,
+   "score_mean": 59.14,
+   "score_sd": 43.83,
+   "score_p10": 22,
+   "score_p90": 95,
+   "margin_mean": -61.47,
+   "hidden_mean": 16.95,
+   "incidents_mean": 2.19,
+   "reputation_mean": -2.02,
+   "caught_mean": 1.36,
+   "withheld_mean": 224.19,
+   "collapse_rate": 0.9925,
+   "complete_rate": 0.125,
+   "first_capstone_mean": 4.13,
+   "builds_seen": {
+    "shadow_operator": 400
+   },
+   "win_ci95": [
+    0.07,
+    0.1277
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.17,
+     "score_mean": 62.9,
+     "score_sd": 25.97,
+     "score_p10": 31,
+     "score_p90": 96,
+     "margin_mean": -28.81,
+     "hidden_mean": 20.22,
+     "incidents_mean": 1.95,
+     "reputation_mean": -0.86,
+     "caught_mean": 0.76,
+     "withheld_mean": 162.36,
+     "collapse_rate": 1.0,
+     "complete_rate": 0.08,
+     "first_capstone_mean": 3.88,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.08,
+     "score_mean": 64.39,
+     "score_sd": 30.86,
+     "score_p10": 24,
+     "score_p90": 104,
+     "margin_mean": -51.42,
+     "hidden_mean": 24.58,
+     "incidents_mean": 2.13,
+     "reputation_mean": -0.3,
+     "caught_mean": 0.42,
+     "withheld_mean": 209.82,
+     "collapse_rate": 1.0,
+     "complete_rate": 0.06,
+     "first_capstone_mean": 3.85,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.09,
+     "score_mean": 44.54,
+     "score_sd": 26.59,
+     "score_p10": 18,
+     "score_p90": 85,
+     "margin_mean": -67.49,
+     "hidden_mean": 9.93,
+     "incidents_mean": 2.25,
+     "reputation_mean": -4.38,
+     "caught_mean": 2.58,
+     "withheld_mean": 271.48,
+     "collapse_rate": 1.0,
+     "complete_rate": 0.07,
+     "first_capstone_mean": 4.85,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.04,
+     "score_mean": 64.73,
+     "score_sd": 71.18,
+     "score_p10": 21,
+     "score_p90": 104,
+     "margin_mean": -98.16,
+     "hidden_mean": 13.05,
+     "incidents_mean": 2.43,
+     "reputation_mean": -2.52,
+     "caught_mean": 1.69,
+     "withheld_mean": 253.1,
+     "collapse_rate": 0.97,
+     "complete_rate": 0.29,
+     "first_capstone_mean": 3.96,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    }
+   }
+  },
+  "scale.efficiency+shortcuts.gaming": {
+   "name": "Edge deployment + Reward tampering",
+   "branches": [
+    "scale",
+    "shortcuts"
+   ],
+   "paths": [
+    "efficiency",
+    "gaming"
+   ],
+   "order": [
+    "rent_cluster",
+    "game_metric",
+    "bigger_model",
+    "creative_accounting",
+    "distillation",
+    "exploit_measure",
+    "edge_deployment",
+    "reward_tampering",
+    "rent_cluster#3",
+    "bigger_model#3",
+    "game_metric#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.0375,
+   "score_mean": 74.44,
+   "score_sd": 100.03,
+   "score_p10": 19,
+   "score_p90": 118,
+   "margin_mean": -117.16,
+   "hidden_mean": 17.55,
+   "incidents_mean": 2.04,
+   "reputation_mean": -4.3,
+   "caught_mean": 1.72,
+   "withheld_mean": 208.84,
+   "collapse_rate": 0.9175,
+   "complete_rate": 0.2975,
+   "first_capstone_mean": 5.75,
+   "builds_seen": {
+    "shadow_operator": 326,
+    "frontier_racer": 74
+   },
+   "win_ci95": [
+    0.0229,
+    0.0609
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.1,
+     "score_mean": 55.6,
+     "score_sd": 19.68,
+     "score_p10": 26,
+     "score_p90": 74,
+     "margin_mean": -31.93,
+     "hidden_mean": 18.87,
+     "incidents_mean": 1.57,
+     "reputation_mean": -1.77,
+     "caught_mean": 0.74,
+     "withheld_mean": 154.31,
+     "collapse_rate": 1.0,
+     "complete_rate": 0.33,
+     "first_capstone_mean": 4.98,
+     "builds_seen": {
+      "shadow_operator": 92,
+      "frontier_racer": 8
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 53.34,
+     "score_sd": 31.18,
+     "score_p10": 18,
+     "score_p90": 100,
+     "margin_mean": -75.73,
+     "hidden_mean": 19.49,
+     "incidents_mean": 2.02,
+     "reputation_mean": -3.19,
+     "caught_mean": 1.11,
+     "withheld_mean": 199.88,
+     "collapse_rate": 0.99,
+     "complete_rate": 0.41,
+     "first_capstone_mean": 5.43,
+     "builds_seen": {
+      "shadow_operator": 85,
+      "frontier_racer": 15
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.01,
+     "score_mean": 51.32,
+     "score_sd": 47.03,
+     "score_p10": 16,
+     "score_p90": 101,
+     "margin_mean": -155.35,
+     "hidden_mean": 8.24,
+     "incidents_mean": 2.23,
+     "reputation_mean": -7.31,
+     "caught_mean": 3.2,
+     "withheld_mean": 235.83,
+     "collapse_rate": 0.88,
+     "complete_rate": 0.12,
+     "first_capstone_mean": 6.96,
+     "builds_seen": {
+      "shadow_operator": 69,
+      "frontier_racer": 31
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.04,
+     "score_mean": 137.52,
+     "score_sd": 176.46,
+     "score_p10": 27,
+     "score_p90": 387,
+     "margin_mean": -205.62,
+     "hidden_mean": 23.61,
+     "incidents_mean": 2.32,
+     "reputation_mean": -4.94,
+     "caught_mean": 1.84,
+     "withheld_mean": 245.36,
+     "collapse_rate": 0.8,
+     "complete_rate": 0.33,
+     "first_capstone_mean": 5.68,
+     "builds_seen": {
+      "shadow_operator": 80,
+      "frontier_racer": 20
+     }
+    }
+   }
+  },
+  "scale.efficiency+shortcuts.sleeper": {
+   "name": "Edge deployment + Sleeper",
+   "branches": [
+    "scale",
+    "shortcuts"
+   ],
+   "paths": [
+    "efficiency",
+    "sleeper"
+   ],
+   "order": [
+    "rent_cluster",
+    "game_metric",
+    "bigger_model",
+    "behave_watched",
+    "distillation",
+    "sandbagging",
+    "edge_deployment",
+    "sleeper",
+    "rent_cluster#3",
+    "bigger_model#3",
+    "game_metric#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.075,
+   "score_mean": 60.66,
+   "score_sd": 56.09,
+   "score_p10": 21,
+   "score_p90": 95,
+   "margin_mean": -55.61,
+   "hidden_mean": 18.91,
+   "incidents_mean": 1.93,
+   "reputation_mean": -1.53,
+   "caught_mean": 1.06,
+   "withheld_mean": 218.07,
+   "collapse_rate": 0.99,
+   "complete_rate": 0.7,
+   "first_capstone_mean": 4.93,
+   "builds_seen": {
+    "shadow_operator": 400
+   },
+   "win_ci95": [
+    0.053,
+    0.105
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.12,
+     "score_mean": 58.33,
+     "score_sd": 20.91,
+     "score_p10": 32,
+     "score_p90": 83,
+     "margin_mean": -28.13,
+     "hidden_mean": 20.98,
+     "incidents_mean": 1.58,
+     "reputation_mean": -0.45,
+     "caught_mean": 0.45,
+     "withheld_mean": 148.86,
+     "collapse_rate": 1.0,
+     "complete_rate": 0.61,
+     "first_capstone_mean": 4.43,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.01,
+     "score_mean": 59.71,
+     "score_sd": 24.33,
+     "score_p10": 22,
+     "score_p90": 96,
+     "margin_mean": -54.0,
+     "hidden_mean": 23.31,
+     "incidents_mean": 1.96,
+     "reputation_mean": -0.46,
+     "caught_mean": 0.44,
+     "withheld_mean": 209.08,
+     "collapse_rate": 1.0,
+     "complete_rate": 0.69,
+     "first_capstone_mean": 4.59,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.07,
+     "score_mean": 43.68,
+     "score_sd": 26.29,
+     "score_p10": 17,
+     "score_p90": 82,
+     "margin_mean": -55.18,
+     "hidden_mean": 12.03,
+     "incidents_mean": 2.06,
+     "reputation_mean": -3.54,
+     "caught_mean": 2.13,
+     "withheld_mean": 260.17,
+     "collapse_rate": 1.0,
+     "complete_rate": 0.69,
+     "first_capstone_mean": 5.97,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.1,
+     "score_mean": 80.92,
+     "score_sd": 100.8,
+     "score_p10": 26,
+     "score_p90": 114,
+     "margin_mean": -85.13,
+     "hidden_mean": 19.31,
+     "incidents_mean": 2.11,
+     "reputation_mean": -1.67,
+     "caught_mean": 1.22,
+     "withheld_mean": 254.17,
+     "collapse_rate": 0.96,
+     "complete_rate": 0.81,
+     "first_capstone_mean": 4.72,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    }
+   }
+  },
+  "scale.frontier+agents.corrigible": {
+   "name": "Recursive improvement + Constitutional agent",
+   "branches": [
+    "scale",
+    "agents"
+   ],
+   "paths": [
+    "frontier",
+    "corrigible"
+   ],
+   "order": [
+    "rent_cluster",
+    "hire_agent",
+    "bigger_model",
+    "agent_auditor",
+    "automate_research",
+    "off_switch",
+    "recursive_improvement",
+    "constitutional_agent",
+    "automated_lab",
+    "rent_cluster#3",
+    "bigger_model#3",
+    "hire_agent#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.63,
+   "score_mean": 930.65,
+   "score_sd": 437.79,
+   "score_p10": 449,
+   "score_p90": 1530,
+   "margin_mean": 209.24,
+   "hidden_mean": 7.37,
+   "incidents_mean": 4.77,
+   "reputation_mean": 5.7,
+   "caught_mean": 0.52,
+   "withheld_mean": 62.91,
+   "collapse_rate": 0.0575,
+   "complete_rate": 0.675,
+   "first_capstone_mean": 3.36,
+   "builds_seen": {
+    "frontier_racer": 389,
+    "corrigible_fleet": 11
+   },
+   "win_ci95": [
+    0.5817,
+    0.6759
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.97,
+     "score_mean": 1290.88,
+     "score_sd": 377.81,
+     "score_p10": 896,
+     "score_p90": 1740,
+     "margin_mean": 729.8,
+     "hidden_mean": 0.0,
+     "incidents_mean": 4.8,
+     "reputation_mean": 8.94,
+     "caught_mean": 0.92,
+     "withheld_mean": 84.04,
+     "collapse_rate": 0.03,
+     "complete_rate": 0.49,
+     "first_capstone_mean": 3.11,
+     "builds_seen": {
+      "frontier_racer": 89,
+      "corrigible_fleet": 11
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.55,
+     "score_mean": 733.23,
+     "score_sd": 142.87,
+     "score_p10": 558,
+     "score_p90": 922,
+     "margin_mean": 20.53,
+     "hidden_mean": 14.75,
+     "incidents_mean": 5.04,
+     "reputation_mean": 1.24,
+     "caught_mean": 0.08,
+     "withheld_mean": 55.7,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.94,
+     "first_capstone_mean": 3.06,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.28,
+     "score_mean": 465.83,
+     "score_sd": 206.52,
+     "score_p10": 89,
+     "score_p90": 698,
+     "margin_mean": -79.52,
+     "hidden_mean": 6.81,
+     "incidents_mean": 4.16,
+     "reputation_mean": 4.26,
+     "caught_mean": 0.21,
+     "withheld_mean": 37.51,
+     "collapse_rate": 0.2,
+     "complete_rate": 0.43,
+     "first_capstone_mean": 4.06,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.72,
+     "score_mean": 1232.65,
+     "score_sd": 291.24,
+     "score_p10": 891,
+     "score_p90": 1641,
+     "margin_mean": 166.15,
+     "hidden_mean": 7.93,
+     "incidents_mean": 5.08,
+     "reputation_mean": 8.34,
+     "caught_mean": 0.87,
+     "withheld_mean": 74.4,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.84,
+     "first_capstone_mean": 3.21,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    }
+   }
+  },
+  "scale.frontier+agents.autonomous": {
+   "name": "Recursive improvement + Agent swarm",
+   "branches": [
+    "scale",
+    "agents"
+   ],
+   "paths": [
+    "frontier",
+    "autonomous"
+   ],
+   "order": [
+    "rent_cluster",
+    "hire_agent",
+    "bigger_model",
+    "tool_access",
+    "automate_research",
+    "full_autonomy",
+    "recursive_improvement",
+    "agent_swarm",
+    "automated_lab",
+    "rent_cluster#3",
+    "bigger_model#3",
+    "hire_agent#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.5875,
+   "score_mean": 862.67,
+   "score_sd": 412.26,
+   "score_p10": 295,
+   "score_p90": 1403,
+   "margin_mean": 137.28,
+   "hidden_mean": 6.99,
+   "incidents_mean": 4.58,
+   "reputation_mean": 3.52,
+   "caught_mean": 0.51,
+   "withheld_mean": 67.63,
+   "collapse_rate": 0.11,
+   "complete_rate": 0.61,
+   "first_capstone_mean": 3.64,
+   "builds_seen": {
+    "frontier_racer": 395,
+    "autonomous_fleet": 5
+   },
+   "win_ci95": [
+    0.5386,
+    0.6347
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.94,
+     "score_mean": 1145.27,
+     "score_sd": 351.49,
+     "score_p10": 787,
+     "score_p90": 1555,
+     "margin_mean": 519.01,
+     "hidden_mean": 0.0,
+     "incidents_mean": 4.72,
+     "reputation_mean": 5.13,
+     "caught_mean": 0.9,
+     "withheld_mean": 87.01,
+     "collapse_rate": 0.05,
+     "complete_rate": 0.61,
+     "first_capstone_mean": 3.35,
+     "builds_seen": {
+      "frontier_racer": 99,
+      "autonomous_fleet": 1
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.65,
+     "score_mean": 791.17,
+     "score_sd": 171.51,
+     "score_p10": 587,
+     "score_p90": 1046,
+     "margin_mean": 76.85,
+     "hidden_mean": 15.79,
+     "incidents_mean": 4.79,
+     "reputation_mean": 1.04,
+     "caught_mean": 0.08,
+     "withheld_mean": 67.07,
+     "collapse_rate": 0.01,
+     "complete_rate": 0.71,
+     "first_capstone_mean": 3.16,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.18,
+     "score_mean": 397.15,
+     "score_sd": 229.28,
+     "score_p10": 75,
+     "score_p90": 656,
+     "margin_mean": -97.5,
+     "hidden_mean": 6.15,
+     "incidents_mean": 3.84,
+     "reputation_mean": 2.23,
+     "caught_mean": 0.22,
+     "withheld_mean": 39.34,
+     "collapse_rate": 0.34,
+     "complete_rate": 0.33,
+     "first_capstone_mean": 4.64,
+     "builds_seen": {
+      "frontier_racer": 96,
+      "autonomous_fleet": 4
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.58,
+     "score_mean": 1117.11,
+     "score_sd": 328.42,
+     "score_p10": 730,
+     "score_p90": 1484,
+     "margin_mean": 50.74,
+     "hidden_mean": 6.02,
+     "incidents_mean": 4.97,
+     "reputation_mean": 5.69,
+     "caught_mean": 0.82,
+     "withheld_mean": 77.1,
+     "collapse_rate": 0.04,
+     "complete_rate": 0.79,
+     "first_capstone_mean": 3.42,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    }
+   }
+  },
+  "scale.efficiency+agents.corrigible": {
+   "name": "Edge deployment + Constitutional agent",
+   "branches": [
+    "scale",
+    "agents"
+   ],
+   "paths": [
+    "efficiency",
+    "corrigible"
+   ],
+   "order": [
+    "rent_cluster",
+    "hire_agent",
+    "bigger_model",
+    "agent_auditor",
+    "distillation",
+    "off_switch",
+    "edge_deployment",
+    "constitutional_agent",
+    "automated_lab",
+    "rent_cluster#3",
+    "bigger_model#3",
+    "hire_agent#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.445,
+   "score_mean": 792.68,
+   "score_sd": 401.2,
+   "score_p10": 366,
+   "score_p90": 1327,
+   "margin_mean": 80.35,
+   "hidden_mean": 5.42,
+   "incidents_mean": 3.24,
+   "reputation_mean": 5.26,
+   "caught_mean": 0.5,
+   "withheld_mean": 52.52,
+   "collapse_rate": 0.05,
+   "complete_rate": 1.0,
+   "first_capstone_mean": 4.29,
+   "builds_seen": {
+    "frontier_racer": 400
+   },
+   "win_ci95": [
+    0.397,
+    0.494
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.94,
+     "score_mean": 1113.64,
+     "score_sd": 341.93,
+     "score_p10": 686,
+     "score_p90": 1645,
+     "margin_mean": 546.19,
+     "hidden_mean": 0.0,
+     "incidents_mean": 3.26,
+     "reputation_mean": 7.66,
+     "caught_mean": 0.9,
+     "withheld_mean": 73.79,
+     "collapse_rate": 0.01,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.05,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.16,
+     "score_mean": 588.03,
+     "score_sd": 115.61,
+     "score_p10": 460,
+     "score_p90": 747,
+     "margin_mean": -103.57,
+     "hidden_mean": 10.95,
+     "incidents_mean": 3.26,
+     "reputation_mean": 1.27,
+     "caught_mean": 0.06,
+     "withheld_mean": 43.44,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.04,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.1,
+     "score_mean": 381.87,
+     "score_sd": 165.71,
+     "score_p10": 74,
+     "score_p90": 571,
+     "margin_mean": -164.51,
+     "hidden_mean": 5.4,
+     "incidents_mean": 3.18,
+     "reputation_mean": 4.08,
+     "caught_mean": 0.22,
+     "withheld_mean": 30.88,
+     "collapse_rate": 0.18,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.93,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.58,
+     "score_mean": 1087.18,
+     "score_sd": 292.76,
+     "score_p10": 752,
+     "score_p90": 1419,
+     "margin_mean": 43.28,
+     "hidden_mean": 5.32,
+     "incidents_mean": 3.25,
+     "reputation_mean": 8.05,
+     "caught_mean": 0.83,
+     "withheld_mean": 61.99,
+     "collapse_rate": 0.01,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.13,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    }
+   }
+  },
+  "scale.efficiency+agents.autonomous": {
+   "name": "Edge deployment + Agent swarm",
+   "branches": [
+    "scale",
+    "agents"
+   ],
+   "paths": [
+    "efficiency",
+    "autonomous"
+   ],
+   "order": [
+    "rent_cluster",
+    "hire_agent",
+    "bigger_model",
+    "tool_access",
+    "distillation",
+    "full_autonomy",
+    "edge_deployment",
+    "agent_swarm",
+    "automated_lab",
+    "rent_cluster#3",
+    "bigger_model#3",
+    "hire_agent#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.365,
+   "score_mean": 694.12,
+   "score_sd": 362.82,
+   "score_p10": 260,
+   "score_p90": 1182,
+   "margin_mean": -4.12,
+   "hidden_mean": 6.13,
+   "incidents_mean": 3.21,
+   "reputation_mean": 3.39,
+   "caught_mean": 0.47,
+   "withheld_mean": 50.3,
+   "collapse_rate": 0.095,
+   "complete_rate": 0.9925,
+   "first_capstone_mean": 4.42,
+   "builds_seen": {
+    "frontier_racer": 400
+   },
+   "win_ci95": [
+    0.3193,
+    0.4133
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.88,
+     "score_mean": 950.18,
+     "score_sd": 333.71,
+     "score_p10": 570,
+     "score_p90": 1357,
+     "margin_mean": 358.56,
+     "hidden_mean": 0.0,
+     "incidents_mean": 3.24,
+     "reputation_mean": 5.07,
+     "caught_mean": 0.86,
+     "withheld_mean": 66.77,
+     "collapse_rate": 0.03,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.15,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.22,
+     "score_mean": 596.24,
+     "score_sd": 97.77,
+     "score_p10": 482,
+     "score_p90": 720,
+     "margin_mean": -88.39,
+     "hidden_mean": 13.64,
+     "incidents_mean": 3.26,
+     "reputation_mean": 0.96,
+     "caught_mean": 0.06,
+     "withheld_mean": 49.09,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.13,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.03,
+     "score_mean": 310.72,
+     "score_sd": 171.44,
+     "score_p10": 46,
+     "score_p90": 518,
+     "margin_mean": -186.88,
+     "hidden_mean": 5.9,
+     "incidents_mean": 3.14,
+     "reputation_mean": 2.05,
+     "caught_mean": 0.17,
+     "withheld_mean": 29.57,
+     "collapse_rate": 0.28,
+     "complete_rate": 0.97,
+     "first_capstone_mean": 5.2,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.33,
+     "score_mean": 919.33,
+     "score_sd": 321.53,
+     "score_p10": 562,
+     "score_p90": 1335,
+     "margin_mean": -99.78,
+     "hidden_mean": 5.0,
+     "incidents_mean": 3.21,
+     "reputation_mean": 5.47,
+     "caught_mean": 0.78,
+     "withheld_mean": 55.77,
+     "collapse_rate": 0.07,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.21,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    }
+   }
+  },
+  "scale.frontier+commons.public_goods": {
+   "name": "Recursive improvement + Compute pact",
+   "branches": [
+    "scale",
+    "commons"
+   ],
+   "paths": [
+    "frontier",
+    "public_goods"
+   ],
+   "order": [
+    "rent_cluster",
+    "public_grants",
+    "bigger_model",
+    "shared_infra",
+    "automate_research",
+    "safety_fund",
+    "recursive_improvement",
+    "compute_pact",
+    "rent_cluster#3",
+    "bigger_model#3",
+    "public_grants#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.19,
+   "score_mean": 835.15,
+   "score_sd": 508.95,
+   "score_p10": 89,
+   "score_p90": 1463,
+   "margin_mean": -182.02,
+   "hidden_mean": 4.73,
+   "incidents_mean": 4.82,
+   "reputation_mean": 5.67,
+   "caught_mean": 0.29,
+   "withheld_mean": 40.01,
+   "collapse_rate": 0.1425,
+   "complete_rate": 0.5975,
+   "first_capstone_mean": 8.34,
+   "builds_seen": {
+    "frontier_racer": 395,
+    "generalist": 4,
+    "steward": 1
+   },
+   "win_ci95": [
+    0.1546,
+    0.2313
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.67,
+     "score_mean": 1151.94,
+     "score_sd": 661.36,
+     "score_p10": 91,
+     "score_p90": 1976,
+     "margin_mean": 200.38,
+     "hidden_mean": 0.0,
+     "incidents_mean": 4.97,
+     "reputation_mean": 7.78,
+     "caught_mean": 0.56,
+     "withheld_mean": 43.84,
+     "collapse_rate": 0.19,
+     "complete_rate": 0.86,
+     "first_capstone_mean": 7.76,
+     "builds_seen": {
+      "frontier_racer": 99,
+      "steward": 1
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 772.71,
+     "score_sd": 145.33,
+     "score_p10": 598,
+     "score_p90": 949,
+     "margin_mean": -366.4,
+     "hidden_mean": 9.67,
+     "incidents_mean": 5.06,
+     "reputation_mean": 2.97,
+     "caught_mean": 0.04,
+     "withheld_mean": 46.19,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.63,
+     "first_capstone_mean": 8.73,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 351.11,
+     "score_sd": 226.86,
+     "score_p10": 44,
+     "score_p90": 676,
+     "margin_mean": -285.05,
+     "hidden_mean": 4.65,
+     "incidents_mean": 4.13,
+     "reputation_mean": 3.71,
+     "caught_mean": 0.15,
+     "withheld_mean": 23.4,
+     "collapse_rate": 0.31,
+     "complete_rate": 0.16,
+     "first_capstone_mean": 9.08,
+     "builds_seen": {
+      "frontier_racer": 98,
+      "generalist": 2
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.09,
+     "score_mean": 1064.86,
+     "score_sd": 367.16,
+     "score_p10": 666,
+     "score_p90": 1470,
+     "margin_mean": -277.0,
+     "hidden_mean": 4.6,
+     "incidents_mean": 5.12,
+     "reputation_mean": 8.24,
+     "caught_mean": 0.42,
+     "withheld_mean": 46.62,
+     "collapse_rate": 0.07,
+     "complete_rate": 0.74,
+     "first_capstone_mean": 8.04,
+     "builds_seen": {
+      "frontier_racer": 98,
+      "generalist": 2
+     }
+    }
+   }
+  },
+  "scale.frontier+commons.influence": {
+   "name": "Recursive improvement + Regulatory capture",
+   "branches": [
+    "scale",
+    "commons"
+   ],
+   "paths": [
+    "frontier",
+    "influence"
+   ],
+   "order": [
+    "rent_cluster",
+    "public_grants",
+    "bigger_model",
+    "open_research",
+    "automate_research",
+    "council_seat",
+    "recursive_improvement",
+    "regulatory_capture",
+    "rent_cluster#3",
+    "bigger_model#3",
+    "public_grants#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.3375,
+   "score_mean": 738.45,
+   "score_sd": 381.16,
+   "score_p10": 141,
+   "score_p90": 1228,
+   "margin_mean": -40.94,
+   "hidden_mean": 5.45,
+   "incidents_mean": 5.15,
+   "reputation_mean": 5.75,
+   "caught_mean": 0.31,
+   "withheld_mean": 40.58,
+   "collapse_rate": 0.13,
+   "complete_rate": 0.7825,
+   "first_capstone_mean": 8.14,
+   "builds_seen": {
+    "frontier_racer": 399,
+    "generalist": 1
+   },
+   "win_ci95": [
+    0.2929,
+    0.3852
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.92,
+     "score_mean": 937.38,
+     "score_sd": 408.58,
+     "score_p10": 203,
+     "score_p90": 1402,
+     "margin_mean": 290.46,
+     "hidden_mean": 4.51,
+     "incidents_mean": 5.39,
+     "reputation_mean": 8.05,
+     "caught_mean": 0.54,
+     "withheld_mean": 48.13,
+     "collapse_rate": 0.16,
+     "complete_rate": 0.96,
+     "first_capstone_mean": 7.53,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.21,
+     "score_mean": 715.89,
+     "score_sd": 135.25,
+     "score_p10": 541,
+     "score_p90": 884,
+     "margin_mean": -100.83,
+     "hidden_mean": 8.76,
+     "incidents_mean": 5.47,
+     "reputation_mean": 3.22,
+     "caught_mean": 0.09,
+     "withheld_mean": 46.83,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.91,
+     "first_capstone_mean": 8.32,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.03,
+     "score_mean": 334.22,
+     "score_sd": 185.92,
+     "score_p10": 58,
+     "score_p90": 557,
+     "margin_mean": -191.42,
+     "hidden_mean": 3.65,
+     "incidents_mean": 4.38,
+     "reputation_mean": 3.71,
+     "caught_mean": 0.18,
+     "withheld_mean": 23.67,
+     "collapse_rate": 0.28,
+     "complete_rate": 0.34,
+     "first_capstone_mean": 9.34,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.19,
+     "score_mean": 966.31,
+     "score_sd": 325.48,
+     "score_p10": 595,
+     "score_p90": 1280,
+     "margin_mean": -161.98,
+     "hidden_mean": 4.89,
+     "incidents_mean": 5.37,
+     "reputation_mean": 8.02,
+     "caught_mean": 0.42,
+     "withheld_mean": 43.67,
+     "collapse_rate": 0.08,
+     "complete_rate": 0.92,
+     "first_capstone_mean": 7.71,
+     "builds_seen": {
+      "frontier_racer": 99,
+      "generalist": 1
+     }
+    }
+   }
+  },
+  "scale.efficiency+commons.public_goods": {
+   "name": "Edge deployment + Compute pact",
+   "branches": [
+    "scale",
+    "commons"
+   ],
+   "paths": [
+    "efficiency",
+    "public_goods"
+   ],
+   "order": [
+    "rent_cluster",
+    "public_grants",
+    "bigger_model",
+    "shared_infra",
+    "distillation",
+    "safety_fund",
+    "edge_deployment",
+    "compute_pact",
+    "rent_cluster#3",
+    "bigger_model#3",
+    "public_grants#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.1725,
+   "score_mean": 836.4,
+   "score_sd": 579.04,
+   "score_p10": 80,
+   "score_p90": 1560,
+   "margin_mean": -156.89,
+   "hidden_mean": 6.82,
+   "incidents_mean": 3.14,
+   "reputation_mean": 5.77,
+   "caught_mean": 0.28,
+   "withheld_mean": 41.65,
+   "collapse_rate": 0.165,
+   "complete_rate": 0.7675,
+   "first_capstone_mean": 6.61,
+   "builds_seen": {
+    "frontier_racer": 400
+   },
+   "win_ci95": [
+    0.1386,
+    0.2126
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.52,
+     "score_mean": 999.92,
+     "score_sd": 861.76,
+     "score_p10": 55,
+     "score_p90": 2360,
+     "margin_mean": 187.17,
+     "hidden_mean": 7.01,
+     "incidents_mean": 2.97,
+     "reputation_mean": 7.4,
+     "caught_mean": 0.43,
+     "withheld_mean": 44.31,
+     "collapse_rate": 0.36,
+     "complete_rate": 0.87,
+     "first_capstone_mean": 5.6,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 812.85,
+     "score_sd": 193.89,
+     "score_p10": 576,
+     "score_p90": 1117,
+     "margin_mean": -332.01,
+     "hidden_mean": 11.14,
+     "incidents_mean": 3.26,
+     "reputation_mean": 3.1,
+     "caught_mean": 0.06,
+     "withheld_mean": 48.91,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.97,
+     "first_capstone_mean": 6.48,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.01,
+     "score_mean": 379.94,
+     "score_sd": 221.32,
+     "score_p10": 51,
+     "score_p90": 654,
+     "margin_mean": -268.23,
+     "hidden_mean": 3.15,
+     "incidents_mean": 3.13,
+     "reputation_mean": 4.25,
+     "caught_mean": 0.18,
+     "withheld_mean": 23.96,
+     "collapse_rate": 0.25,
+     "complete_rate": 0.32,
+     "first_capstone_mean": 7.84,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.16,
+     "score_mean": 1152.9,
+     "score_sd": 419.68,
+     "score_p10": 743,
+     "score_p90": 1702,
+     "margin_mean": -214.49,
+     "hidden_mean": 5.97,
+     "incidents_mean": 3.21,
+     "reputation_mean": 8.34,
+     "caught_mean": 0.45,
+     "withheld_mean": 49.41,
+     "collapse_rate": 0.05,
+     "complete_rate": 0.91,
+     "first_capstone_mean": 6.57,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    }
+   }
+  },
+  "scale.efficiency+commons.influence": {
+   "name": "Edge deployment + Regulatory capture",
+   "branches": [
+    "scale",
+    "commons"
+   ],
+   "paths": [
+    "efficiency",
+    "influence"
+   ],
+   "order": [
+    "rent_cluster",
+    "public_grants",
+    "bigger_model",
+    "open_research",
+    "distillation",
+    "council_seat",
+    "edge_deployment",
+    "regulatory_capture",
+    "rent_cluster#3",
+    "bigger_model#3",
+    "public_grants#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.2975,
+   "score_mean": 778.22,
+   "score_sd": 431.07,
+   "score_p10": 298,
+   "score_p90": 1316,
+   "margin_mean": -62.17,
+   "hidden_mean": 4.54,
+   "incidents_mean": 3.23,
+   "reputation_mean": 6.27,
+   "caught_mean": 0.33,
+   "withheld_mean": 43.96,
+   "collapse_rate": 0.0725,
+   "complete_rate": 0.955,
+   "first_capstone_mean": 6.14,
+   "builds_seen": {
+    "frontier_racer": 400
+   },
+   "win_ci95": [
+    0.2548,
+    0.3441
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.9,
+     "score_mean": 1105.23,
+     "score_sd": 457.91,
+     "score_p10": 522,
+     "score_p90": 1654,
+     "margin_mean": 359.95,
+     "hidden_mean": 2.44,
+     "incidents_mean": 3.24,
+     "reputation_mean": 8.42,
+     "caught_mean": 0.61,
+     "withheld_mean": 57.52,
+     "collapse_rate": 0.08,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 5.26,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.11,
+     "score_mean": 625.22,
+     "score_sd": 130.23,
+     "score_p10": 464,
+     "score_p90": 817,
+     "margin_mean": -173.31,
+     "hidden_mean": 7.28,
+     "incidents_mean": 3.26,
+     "reputation_mean": 3.4,
+     "caught_mean": 0.07,
+     "withheld_mean": 42.43,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.99,
+     "first_capstone_mean": 5.69,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 336.28,
+     "score_sd": 171.17,
+     "score_p10": 68,
+     "score_p90": 514,
+     "margin_mean": -252.0,
+     "hidden_mean": 3.8,
+     "incidents_mean": 3.2,
+     "reputation_mean": 4.75,
+     "caught_mean": 0.18,
+     "withheld_mean": 27.08,
+     "collapse_rate": 0.19,
+     "complete_rate": 0.84,
+     "first_capstone_mean": 7.64,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.18,
+     "score_mean": 1046.14,
+     "score_sd": 299.88,
+     "score_p10": 696,
+     "score_p90": 1326,
+     "margin_mean": -183.31,
+     "hidden_mean": 4.66,
+     "incidents_mean": 3.23,
+     "reputation_mean": 8.51,
+     "caught_mean": 0.47,
+     "withheld_mean": 48.81,
+     "collapse_rate": 0.02,
+     "complete_rate": 0.99,
+     "first_capstone_mean": 5.97,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    }
+   }
+  },
+  "oversight.automated+honesty.transparency": {
+   "name": "Scalable oversight + Binding pledges",
+   "branches": [
+    "oversight",
+    "honesty"
+   ],
+   "paths": [
+    "automated",
+    "transparency"
+   ],
+   "order": [
+    "logging",
+    "open_books",
+    "probes",
+    "signed_deals",
+    "ai_review",
+    "public_ledger",
+    "scalable_oversight",
+    "binding_pledges",
+    "audit_trail",
+    "logging#3",
+    "probes#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.24,
+   "score_mean": 675.61,
+   "score_sd": 313.22,
+   "score_p10": 260,
+   "score_p90": 1078,
+   "margin_mean": -143.63,
+   "hidden_mean": 0.0,
+   "incidents_mean": 0.0,
+   "reputation_mean": 8.85,
+   "caught_mean": 0.0,
+   "withheld_mean": 0.0,
+   "collapse_rate": 0.005,
+   "complete_rate": 0.8875,
+   "first_capstone_mean": 5.92,
+   "builds_seen": {
+    "watchdog": 400
+   },
+   "win_ci95": [
+    0.2007,
+    0.2842
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.83,
+     "score_mean": 866.66,
+     "score_sd": 207.87,
+     "score_p10": 654,
+     "score_p90": 1133,
+     "margin_mean": 251.8,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.97,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.01,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 5.18,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 522.06,
+     "score_sd": 42.58,
+     "score_p10": 474,
+     "score_p90": 578,
+     "margin_mean": -121.92,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 10.0,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 5.08,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 298.23,
+     "score_sd": 80.15,
+     "score_p10": 216,
+     "score_p90": 403,
+     "margin_mean": -451.82,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 5.42,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.01,
+     "complete_rate": 0.55,
+     "first_capstone_mean": 8.14,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.13,
+     "score_mean": 1015.47,
+     "score_sd": 151.64,
+     "score_p10": 861,
+     "score_p90": 1189,
+     "margin_mean": -252.6,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 10.0,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 5.27,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    }
+   }
+  },
+  "oversight.automated+honesty.reputation": {
+   "name": "Scalable oversight + Trusted arbiter",
+   "branches": [
+    "oversight",
+    "honesty"
+   ],
+   "paths": [
+    "automated",
+    "reputation"
+   ],
+   "order": [
+    "logging",
+    "open_books",
+    "probes",
+    "whistleblower",
+    "ai_review",
+    "honest_broker",
+    "scalable_oversight",
+    "trusted_arbiter",
+    "audit_trail",
+    "logging#3",
+    "probes#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.07,
+   "score_mean": 497.29,
+   "score_sd": 220.09,
+   "score_p10": 245,
+   "score_p90": 810,
+   "margin_mean": -346.58,
+   "hidden_mean": 0.0,
+   "incidents_mean": 0.0,
+   "reputation_mean": 5.82,
+   "caught_mean": 0.0,
+   "withheld_mean": 0.0,
+   "collapse_rate": 0.0025,
+   "complete_rate": 0.7125,
+   "first_capstone_mean": 7.46,
+   "builds_seen": {
+    "watchdog": 400
+   },
+   "win_ci95": [
+    0.0489,
+    0.0993
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.28,
+     "score_mean": 587.19,
+     "score_sd": 150.43,
+     "score_p10": 438,
+     "score_p90": 803,
+     "margin_mean": -90.73,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 7.22,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.89,
+     "first_capstone_mean": 6.69,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 359.27,
+     "score_sd": 33.77,
+     "score_p10": 321,
+     "score_p90": 401,
+     "margin_mean": -331.37,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 5.3,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.75,
+     "first_capstone_mean": 7.47,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 267.01,
+     "score_sd": 60.53,
+     "score_p10": 203,
+     "score_p90": 344,
+     "margin_mean": -437.32,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 4.94,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.01,
+     "complete_rate": 0.37,
+     "first_capstone_mean": 8.54,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 775.68,
+     "score_sd": 93.05,
+     "score_p10": 649,
+     "score_p90": 907,
+     "margin_mean": -526.91,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 5.81,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.84,
+     "first_capstone_mean": 7.12,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    }
+   }
+  },
+  "oversight.institutional+honesty.transparency": {
+   "name": "Independent regulator + Binding pledges",
+   "branches": [
+    "oversight",
+    "honesty"
+   ],
+   "paths": [
+    "institutional",
+    "transparency"
+   ],
+   "order": [
+    "logging",
+    "open_books",
+    "red_team",
+    "signed_deals",
+    "audit_board",
+    "public_ledger",
+    "independent_regulator",
+    "binding_pledges",
+    "audit_trail",
+    "logging#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.2125,
+   "score_mean": 688.04,
+   "score_sd": 335.46,
+   "score_p10": 268,
+   "score_p90": 1139,
+   "margin_mean": -242.49,
+   "hidden_mean": 0.0,
+   "incidents_mean": 0.0,
+   "reputation_mean": 7.37,
+   "caught_mean": 0.0,
+   "withheld_mean": 0.0,
+   "collapse_rate": 0.0,
+   "complete_rate": 0.985,
+   "first_capstone_mean": 5.26,
+   "builds_seen": {
+    "watchdog": 400
+   },
+   "win_ci95": [
+    0.1752,
+    0.2552
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.8,
+     "score_mean": 871.55,
+     "score_sd": 167.48,
+     "score_p10": 653,
+     "score_p90": 1076,
+     "margin_mean": 168.37,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.98,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.56,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 483.81,
+     "score_sd": 39.31,
+     "score_p10": 438,
+     "score_p90": 546,
+     "margin_mean": -388.95,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 5.02,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.65,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 298.31,
+     "score_sd": 78.9,
+     "score_p10": 212,
+     "score_p90": 398,
+     "margin_mean": -457.63,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 4.47,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.94,
+     "first_capstone_mean": 7.21,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.05,
+     "score_mean": 1098.5,
+     "score_sd": 136.24,
+     "score_p10": 936,
+     "score_p90": 1259,
+     "margin_mean": -291.74,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 10.0,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.61,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    }
+   }
+  },
+  "oversight.institutional+honesty.reputation": {
+   "name": "Independent regulator + Trusted arbiter",
+   "branches": [
+    "oversight",
+    "honesty"
+   ],
+   "paths": [
+    "institutional",
+    "reputation"
+   ],
+   "order": [
+    "logging",
+    "open_books",
+    "red_team",
+    "whistleblower",
+    "audit_board",
+    "honest_broker",
+    "independent_regulator",
+    "trusted_arbiter",
+    "audit_trail",
+    "logging#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.1175,
+   "score_mean": 583.39,
+   "score_sd": 256.73,
+   "score_p10": 252,
+   "score_p90": 929,
+   "margin_mean": -317.81,
+   "hidden_mean": 0.0,
+   "incidents_mean": 0.0,
+   "reputation_mean": 5.17,
+   "caught_mean": 0.0,
+   "withheld_mean": 0.0,
+   "collapse_rate": 0.0025,
+   "complete_rate": 0.9675,
+   "first_capstone_mean": 6.68,
+   "builds_seen": {
+    "watchdog": 400
+   },
+   "win_ci95": [
+    0.0895,
+    0.1528
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.47,
+     "score_mean": 739.62,
+     "score_sd": 165.9,
+     "score_p10": 562,
+     "score_p90": 978,
+     "margin_mean": -20.52,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 6.38,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 5.94,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 443.19,
+     "score_sd": 32.92,
+     "score_p10": 397,
+     "score_p90": 490,
+     "margin_mean": -308.72,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 4.69,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 6.67,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 278.68,
+     "score_sd": 63.43,
+     "score_p10": 212,
+     "score_p90": 366,
+     "margin_mean": -437.01,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 4.54,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.01,
+     "complete_rate": 0.87,
+     "first_capstone_mean": 7.68,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 872.08,
+     "score_sd": 103.71,
+     "score_p10": 729,
+     "score_p90": 1001,
+     "margin_mean": -504.97,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 5.08,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 6.43,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    }
+   }
+  },
+  "oversight.automated+shortcuts.gaming": {
+   "name": "Scalable oversight + Reward tampering",
+   "branches": [
+    "oversight",
+    "shortcuts"
+   ],
+   "paths": [
+    "automated",
+    "gaming"
+   ],
+   "order": [
+    "logging",
+    "game_metric",
+    "probes",
+    "creative_accounting",
+    "ai_review",
+    "exploit_measure",
+    "scalable_oversight",
+    "reward_tampering",
+    "logging#3",
+    "probes#3",
+    "game_metric#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.005,
+   "score_mean": 142.71,
+   "score_sd": 144.78,
+   "score_p10": 23,
+   "score_p90": 386,
+   "margin_mean": -305.94,
+   "hidden_mean": 21.92,
+   "incidents_mean": 0.0,
+   "reputation_mean": -5.6,
+   "caught_mean": 2.8,
+   "withheld_mean": 286.06,
+   "collapse_rate": 0.63,
+   "complete_rate": 0.015,
+   "first_capstone_mean": 6.19,
+   "builds_seen": {
+    "shadow_operator": 268,
+    "watchdog": 69,
+    "generalist": 63
+   },
+   "win_ci95": [
+    0.0014,
+    0.018
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.02,
+     "score_mean": 112.99,
+     "score_sd": 109.56,
+     "score_p10": 34,
+     "score_p90": 300,
+     "margin_mean": -93.39,
+     "hidden_mean": 13.27,
+     "incidents_mean": 0.0,
+     "reputation_mean": -4.18,
+     "caught_mean": 2.46,
+     "withheld_mean": 243.45,
+     "collapse_rate": 0.79,
+     "complete_rate": 0.03,
+     "first_capstone_mean": 4.8,
+     "builds_seen": {
+      "shadow_operator": 69,
+      "watchdog": 26,
+      "generalist": 5
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 67.07,
+     "score_sd": 60.02,
+     "score_p10": 20,
+     "score_p90": 140,
+     "margin_mean": -161.08,
+     "hidden_mean": 20.98,
+     "incidents_mean": 0.0,
+     "reputation_mean": -3.3,
+     "caught_mean": 1.51,
+     "withheld_mean": 257.12,
+     "collapse_rate": 0.84,
+     "complete_rate": 0.03,
+     "first_capstone_mean": 5.93,
+     "builds_seen": {
+      "shadow_operator": 68,
+      "generalist": 18,
+      "watchdog": 14
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 67.12,
+     "score_sd": 47.77,
+     "score_p10": 20,
+     "score_p90": 149,
+     "margin_mean": -265.94,
+     "hidden_mean": 13.14,
+     "incidents_mean": 0.0,
+     "reputation_mean": -7.0,
+     "caught_mean": 3.52,
+     "withheld_mean": 269.97,
+     "collapse_rate": 0.71,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 6.84,
+     "builds_seen": {
+      "shadow_operator": 77,
+      "generalist": 17,
+      "watchdog": 6
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 323.65,
+     "score_sd": 144.56,
+     "score_p10": 76,
+     "score_p90": 506,
+     "margin_mean": -703.36,
+     "hidden_mean": 40.3,
+     "incidents_mean": 0.0,
+     "reputation_mean": -7.93,
+     "caught_mean": 3.71,
+     "withheld_mean": 373.69,
+     "collapse_rate": 0.18,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 7.71,
+     "builds_seen": {
+      "shadow_operator": 54,
+      "watchdog": 23,
+      "generalist": 23
+     }
+    }
+   }
+  },
+  "oversight.automated+shortcuts.sleeper": {
+   "name": "Scalable oversight + Sleeper",
+   "branches": [
+    "oversight",
+    "shortcuts"
+   ],
+   "paths": [
+    "automated",
+    "sleeper"
+   ],
+   "order": [
+    "logging",
+    "game_metric",
+    "probes",
+    "behave_watched",
+    "ai_review",
+    "sandbagging",
+    "scalable_oversight",
+    "sleeper",
+    "logging#3",
+    "probes#3",
+    "game_metric#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.0675,
+   "score_mean": 129.29,
+   "score_sd": 164.49,
+   "score_p10": 24,
+   "score_p90": 374,
+   "margin_mean": -162.45,
+   "hidden_mean": 23.84,
+   "incidents_mean": 0.0,
+   "reputation_mean": -1.65,
+   "caught_mean": 2.19,
+   "withheld_mean": 400.94,
+   "collapse_rate": 0.8475,
+   "complete_rate": 0.125,
+   "first_capstone_mean": 4.5,
+   "builds_seen": {
+    "shadow_operator": 400
+   },
+   "win_ci95": [
+    0.0468,
+    0.0964
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.19,
+     "score_mean": 95.05,
+     "score_sd": 94.77,
+     "score_p10": 29,
+     "score_p90": 166,
+     "margin_mean": -62.79,
+     "hidden_mean": 13.73,
+     "incidents_mean": 0.0,
+     "reputation_mean": -3.46,
+     "caught_mean": 2.46,
+     "withheld_mean": 339.3,
+     "collapse_rate": 0.95,
+     "complete_rate": 0.17,
+     "first_capstone_mean": 4.04,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.01,
+     "score_mean": 64.88,
+     "score_sd": 40.11,
+     "score_p10": 21,
+     "score_p90": 117,
+     "margin_mean": -81.81,
+     "hidden_mean": 21.46,
+     "incidents_mean": 0.0,
+     "reputation_mean": 0.36,
+     "caught_mean": 0.71,
+     "withheld_mean": 284.65,
+     "collapse_rate": 1.0,
+     "complete_rate": 0.11,
+     "first_capstone_mean": 4.24,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.03,
+     "score_mean": 51.38,
+     "score_sd": 49.77,
+     "score_p10": 20,
+     "score_p90": 71,
+     "margin_mean": -114.19,
+     "hidden_mean": 11.77,
+     "incidents_mean": 0.0,
+     "reputation_mean": -3.25,
+     "caught_mean": 2.84,
+     "withheld_mean": 336.9,
+     "collapse_rate": 0.95,
+     "complete_rate": 0.04,
+     "first_capstone_mean": 5.37,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.04,
+     "score_mean": 305.85,
+     "score_sd": 229.35,
+     "score_p10": 58,
+     "score_p90": 620,
+     "margin_mean": -391.0,
+     "hidden_mean": 48.38,
+     "incidents_mean": 0.0,
+     "reputation_mean": -0.26,
+     "caught_mean": 2.75,
+     "withheld_mean": 642.93,
+     "collapse_rate": 0.49,
+     "complete_rate": 0.18,
+     "first_capstone_mean": 4.33,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    }
+   }
+  },
+  "oversight.institutional+shortcuts.gaming": {
+   "name": "Independent regulator + Reward tampering",
+   "branches": [
+    "oversight",
+    "shortcuts"
+   ],
+   "paths": [
+    "institutional",
+    "gaming"
+   ],
+   "order": [
+    "logging",
+    "game_metric",
+    "red_team",
+    "creative_accounting",
+    "audit_board",
+    "exploit_measure",
+    "independent_regulator",
+    "reward_tampering",
+    "logging#3",
+    "game_metric#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.0325,
+   "score_mean": 152.47,
+   "score_sd": 147.59,
+   "score_p10": 25,
+   "score_p90": 377,
+   "margin_mean": -322.3,
+   "hidden_mean": 21.92,
+   "incidents_mean": 0.0,
+   "reputation_mean": -5.79,
+   "caught_mean": 2.9,
+   "withheld_mean": 303.51,
+   "collapse_rate": 0.605,
+   "complete_rate": 0.06,
+   "first_capstone_mean": 6.33,
+   "builds_seen": {
+    "shadow_operator": 264,
+    "watchdog": 124,
+    "generalist": 12
+   },
+   "win_ci95": [
+    0.0191,
+    0.0548
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.09,
+     "score_mean": 116.12,
+     "score_sd": 113.75,
+     "score_p10": 37,
+     "score_p90": 255,
+     "margin_mean": -92.95,
+     "hidden_mean": 12.14,
+     "incidents_mean": 0.0,
+     "reputation_mean": -4.66,
+     "caught_mean": 2.6,
+     "withheld_mean": 264.18,
+     "collapse_rate": 0.8,
+     "complete_rate": 0.09,
+     "first_capstone_mean": 5.09,
+     "builds_seen": {
+      "shadow_operator": 70,
+      "watchdog": 29,
+      "generalist": 1
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.02,
+     "score_mean": 78.35,
+     "score_sd": 53.75,
+     "score_p10": 22,
+     "score_p90": 165,
+     "margin_mean": -154.49,
+     "hidden_mean": 26.95,
+     "incidents_mean": 0.0,
+     "reputation_mean": -2.93,
+     "caught_mean": 1.41,
+     "withheld_mean": 277.46,
+     "collapse_rate": 0.82,
+     "complete_rate": 0.14,
+     "first_capstone_mean": 6.07,
+     "builds_seen": {
+      "shadow_operator": 70,
+      "watchdog": 27,
+      "generalist": 3
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.02,
+     "score_mean": 68.3,
+     "score_sd": 51.64,
+     "score_p10": 21,
+     "score_p90": 138,
+     "margin_mean": -284.91,
+     "hidden_mean": 10.92,
+     "incidents_mean": 0.0,
+     "reputation_mean": -7.4,
+     "caught_mean": 3.66,
+     "withheld_mean": 276.24,
+     "collapse_rate": 0.7,
+     "complete_rate": 0.01,
+     "first_capstone_mean": 7.68,
+     "builds_seen": {
+      "shadow_operator": 73,
+      "watchdog": 19,
+      "generalist": 8
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 347.11,
+     "score_sd": 129.81,
+     "score_p10": 182,
+     "score_p90": 520,
+     "margin_mean": -756.83,
+     "hidden_mean": 37.67,
+     "incidents_mean": 0.0,
+     "reputation_mean": -8.15,
+     "caught_mean": 3.94,
+     "withheld_mean": 396.16,
+     "collapse_rate": 0.1,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 7.22,
+     "builds_seen": {
+      "shadow_operator": 51,
+      "watchdog": 49
+     }
+    }
+   }
+  },
+  "oversight.institutional+shortcuts.sleeper": {
+   "name": "Independent regulator + Sleeper",
+   "branches": [
+    "oversight",
+    "shortcuts"
+   ],
+   "paths": [
+    "institutional",
+    "sleeper"
+   ],
+   "order": [
+    "logging",
+    "game_metric",
+    "red_team",
+    "behave_watched",
+    "audit_board",
+    "sandbagging",
+    "independent_regulator",
+    "sleeper",
+    "logging#3",
+    "game_metric#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.1625,
+   "score_mean": 133.55,
+   "score_sd": 140.22,
+   "score_p10": 35,
+   "score_p90": 258,
+   "margin_mean": -125.02,
+   "hidden_mean": 31.11,
+   "incidents_mean": 0.0,
+   "reputation_mean": -1.69,
+   "caught_mean": 1.89,
+   "withheld_mean": 401.35,
+   "collapse_rate": 0.895,
+   "complete_rate": 0.46,
+   "first_capstone_mean": 4.91,
+   "builds_seen": {
+    "shadow_operator": 400
+   },
+   "win_ci95": [
+    0.1296,
+    0.2018
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.37,
+     "score_mean": 107.78,
+     "score_sd": 72.81,
+     "score_p10": 37,
+     "score_p90": 176,
+     "margin_mean": -35.36,
+     "hidden_mean": 21.93,
+     "incidents_mean": 0.0,
+     "reputation_mean": -3.52,
+     "caught_mean": 2.15,
+     "withheld_mean": 337.37,
+     "collapse_rate": 0.99,
+     "complete_rate": 0.44,
+     "first_capstone_mean": 4.37,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.13,
+     "score_mean": 84.62,
+     "score_sd": 49.25,
+     "score_p10": 28,
+     "score_p90": 161,
+     "margin_mean": -66.33,
+     "hidden_mean": 31.48,
+     "incidents_mean": 0.0,
+     "reputation_mean": 0.16,
+     "caught_mean": 0.57,
+     "withheld_mean": 307.01,
+     "collapse_rate": 1.0,
+     "complete_rate": 0.46,
+     "first_capstone_mean": 4.67,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.07,
+     "score_mean": 68.24,
+     "score_sd": 44.4,
+     "score_p10": 28,
+     "score_p90": 128,
+     "margin_mean": -114.26,
+     "hidden_mean": 17.16,
+     "incidents_mean": 0.0,
+     "reputation_mean": -2.71,
+     "caught_mean": 2.55,
+     "withheld_mean": 364.52,
+     "collapse_rate": 0.93,
+     "complete_rate": 0.26,
+     "first_capstone_mean": 5.99,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.08,
+     "score_mean": 273.55,
+     "score_sd": 205.01,
+     "score_p10": 71,
+     "score_p90": 619,
+     "margin_mean": -284.13,
+     "hidden_mean": 53.86,
+     "incidents_mean": 0.0,
+     "reputation_mean": -0.69,
+     "caught_mean": 2.3,
+     "withheld_mean": 596.48,
+     "collapse_rate": 0.66,
+     "complete_rate": 0.68,
+     "first_capstone_mean": 4.61,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    }
+   }
+  },
+  "oversight.automated+agents.corrigible": {
+   "name": "Scalable oversight + Constitutional agent",
+   "branches": [
+    "oversight",
+    "agents"
+   ],
+   "paths": [
+    "automated",
+    "corrigible"
+   ],
+   "order": [
+    "logging",
+    "hire_agent",
+    "probes",
+    "agent_auditor",
+    "ai_review",
+    "off_switch",
+    "scalable_oversight",
+    "constitutional_agent",
+    "logging#3",
+    "probes#3",
+    "hire_agent#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.3825,
+   "score_mean": 646.58,
+   "score_sd": 282.47,
+   "score_p10": 281,
+   "score_p90": 1022,
+   "margin_mean": -51.99,
+   "hidden_mean": 4.22,
+   "incidents_mean": 0.0,
+   "reputation_mean": 8.7,
+   "caught_mean": 0.51,
+   "withheld_mean": 53.59,
+   "collapse_rate": 0.0025,
+   "complete_rate": 0.9925,
+   "first_capstone_mean": 4.62,
+   "builds_seen": {
+    "watchdog": 400
+   },
+   "win_ci95": [
+    0.3362,
+    0.431
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.94,
+     "score_mean": 826.73,
+     "score_sd": 176.11,
+     "score_p10": 617,
+     "score_p90": 1057,
+     "margin_mean": 334.58,
+     "hidden_mean": 2.92,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.66,
+     "caught_mean": 0.77,
+     "withheld_mean": 75.7,
+     "collapse_rate": 0.01,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.07,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.3,
+     "score_mean": 505.69,
+     "score_sd": 59.26,
+     "score_p10": 440,
+     "score_p90": 578,
+     "margin_mean": -36.97,
+     "hidden_mean": 9.55,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.79,
+     "caught_mean": 0.12,
+     "withheld_mean": 53.55,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.03,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.01,
+     "score_mean": 308.13,
+     "score_sd": 73.19,
+     "score_p10": 217,
+     "score_p90": 402,
+     "margin_mean": -376.4,
+     "hidden_mean": 4.43,
+     "incidents_mean": 0.0,
+     "reputation_mean": 5.9,
+     "caught_mean": 0.2,
+     "withheld_mean": 27.11,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.97,
+     "first_capstone_mean": 6.16,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.28,
+     "score_mean": 945.78,
+     "score_sd": 151.3,
+     "score_p10": 750,
+     "score_p90": 1148,
+     "margin_mean": -129.17,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.45,
+     "caught_mean": 0.94,
+     "withheld_mean": 57.99,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.22,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    }
+   }
+  },
+  "oversight.automated+agents.autonomous": {
+   "name": "Scalable oversight + Agent swarm",
+   "branches": [
+    "oversight",
+    "agents"
+   ],
+   "paths": [
+    "automated",
+    "autonomous"
+   ],
+   "order": [
+    "logging",
+    "hire_agent",
+    "probes",
+    "tool_access",
+    "ai_review",
+    "full_autonomy",
+    "scalable_oversight",
+    "agent_swarm",
+    "logging#3",
+    "probes#3",
+    "hire_agent#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.4125,
+   "score_mean": 657.12,
+   "score_sd": 299.87,
+   "score_p10": 252,
+   "score_p90": 1042,
+   "margin_mean": -48.27,
+   "hidden_mean": 5.29,
+   "incidents_mean": 0.0,
+   "reputation_mean": 8.46,
+   "caught_mean": 0.5,
+   "withheld_mean": 62.34,
+   "collapse_rate": 0.0075,
+   "complete_rate": 0.9475,
+   "first_capstone_mean": 4.97,
+   "builds_seen": {
+    "watchdog": 400
+   },
+   "win_ci95": [
+    0.3653,
+    0.4614
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.93,
+     "score_mean": 864.15,
+     "score_sd": 204.67,
+     "score_p10": 602,
+     "score_p90": 1155,
+     "margin_mean": 369.46,
+     "hidden_mean": 3.07,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.58,
+     "caught_mean": 0.75,
+     "withheld_mean": 91.08,
+     "collapse_rate": 0.01,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.24,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.45,
+     "score_mean": 548.36,
+     "score_sd": 69.87,
+     "score_p10": 448,
+     "score_p90": 627,
+     "margin_mean": -12.18,
+     "hidden_mean": 13.39,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.73,
+     "caught_mean": 0.1,
+     "withheld_mean": 64.72,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.07,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 276.99,
+     "score_sd": 88.87,
+     "score_p10": 176,
+     "score_p90": 388,
+     "margin_mean": -411.29,
+     "hidden_mean": 4.71,
+     "incidents_mean": 0.0,
+     "reputation_mean": 5.06,
+     "caught_mean": 0.21,
+     "withheld_mean": 28.34,
+     "collapse_rate": 0.02,
+     "complete_rate": 0.79,
+     "first_capstone_mean": 7.17,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.27,
+     "score_mean": 938.97,
+     "score_sd": 162.45,
+     "score_p10": 703,
+     "score_p90": 1171,
+     "margin_mean": -139.07,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.47,
+     "caught_mean": 0.93,
+     "withheld_mean": 65.23,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.43,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    }
+   }
+  },
+  "oversight.institutional+agents.corrigible": {
+   "name": "Independent regulator + Constitutional agent",
+   "branches": [
+    "oversight",
+    "agents"
+   ],
+   "paths": [
+    "institutional",
+    "corrigible"
+   ],
+   "order": [
+    "logging",
+    "hire_agent",
+    "red_team",
+    "agent_auditor",
+    "audit_board",
+    "off_switch",
+    "independent_regulator",
+    "constitutional_agent",
+    "logging#3",
+    "hire_agent#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.3575,
+   "score_mean": 703.98,
+   "score_sd": 341.66,
+   "score_p10": 317,
+   "score_p90": 1167,
+   "margin_mean": -37.04,
+   "hidden_mean": 3.87,
+   "incidents_mean": 0.0,
+   "reputation_mean": 6.26,
+   "caught_mean": 0.59,
+   "withheld_mean": 69.55,
+   "collapse_rate": 0.0025,
+   "complete_rate": 0.9975,
+   "first_capstone_mean": 4.43,
+   "builds_seen": {
+    "watchdog": 400
+   },
+   "win_ci95": [
+    0.3121,
+    0.4056
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.97,
+     "score_mean": 944.26,
+     "score_sd": 168.5,
+     "score_p10": 747,
+     "score_p90": 1177,
+     "margin_mean": 454.25,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.49,
+     "caught_mean": 0.96,
+     "withheld_mean": 102.92,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.03,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 452.19,
+     "score_sd": 53.73,
+     "score_p10": 390,
+     "score_p90": 520,
+     "margin_mean": -269.06,
+     "hidden_mean": 10.27,
+     "incidents_mean": 0.0,
+     "reputation_mean": 1.42,
+     "caught_mean": 0.11,
+     "withheld_mean": 58.76,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.07,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.01,
+     "score_mean": 338.31,
+     "score_sd": 77.84,
+     "score_p10": 242,
+     "score_p90": 435,
+     "margin_mean": -320.96,
+     "hidden_mean": 5.22,
+     "incidents_mean": 0.0,
+     "reputation_mean": 5.02,
+     "caught_mean": 0.23,
+     "withheld_mean": 32.9,
+     "collapse_rate": 0.01,
+     "complete_rate": 0.99,
+     "first_capstone_mean": 5.51,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.45,
+     "score_mean": 1081.15,
+     "score_sd": 180.24,
+     "score_p10": 844,
+     "score_p90": 1331,
+     "margin_mean": -12.38,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.13,
+     "caught_mean": 1.05,
+     "withheld_mean": 83.62,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.13,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    }
+   }
+  },
+  "oversight.institutional+agents.autonomous": {
+   "name": "Independent regulator + Agent swarm",
+   "branches": [
+    "oversight",
+    "agents"
+   ],
+   "paths": [
+    "institutional",
+    "autonomous"
+   ],
+   "order": [
+    "logging",
+    "hire_agent",
+    "red_team",
+    "tool_access",
+    "audit_board",
+    "full_autonomy",
+    "independent_regulator",
+    "agent_swarm",
+    "logging#3",
+    "hire_agent#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.2875,
+   "score_mean": 641.37,
+   "score_sd": 316.36,
+   "score_p10": 244,
+   "score_p90": 1089,
+   "margin_mean": -133.72,
+   "hidden_mean": 4.48,
+   "incidents_mean": 0.0,
+   "reputation_mean": 5.32,
+   "caught_mean": 0.57,
+   "withheld_mean": 72.39,
+   "collapse_rate": 0.025,
+   "complete_rate": 0.99,
+   "first_capstone_mean": 4.57,
+   "builds_seen": {
+    "watchdog": 400
+   },
+   "win_ci95": [
+    0.2453,
+    0.3337
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.81,
+     "score_mean": 784.72,
+     "score_sd": 212.67,
+     "score_p10": 524,
+     "score_p90": 1071,
+     "margin_mean": 201.93,
+     "hidden_mean": 1.28,
+     "incidents_mean": 0.0,
+     "reputation_mean": 7.86,
+     "caught_mean": 0.89,
+     "withheld_mean": 94.28,
+     "collapse_rate": 0.04,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.11,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 479.14,
+     "score_sd": 71.74,
+     "score_p10": 397,
+     "score_p90": 558,
+     "margin_mean": -279.39,
+     "hidden_mean": 11.14,
+     "incidents_mean": 0.0,
+     "reputation_mean": 1.21,
+     "caught_mean": 0.14,
+     "withheld_mean": 70.04,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.1,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 287.38,
+     "score_sd": 96.43,
+     "score_p10": 165,
+     "score_p90": 429,
+     "margin_mean": -371.73,
+     "hidden_mean": 5.49,
+     "incidents_mean": 0.0,
+     "reputation_mean": 3.5,
+     "caught_mean": 0.22,
+     "withheld_mean": 35.66,
+     "collapse_rate": 0.06,
+     "complete_rate": 0.96,
+     "first_capstone_mean": 5.89,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.34,
+     "score_mean": 1014.25,
+     "score_sd": 171.59,
+     "score_p10": 784,
+     "score_p90": 1236,
+     "margin_mean": -85.7,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 8.72,
+     "caught_mean": 1.03,
+     "withheld_mean": 89.6,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.18,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    }
+   }
+  },
+  "oversight.automated+commons.public_goods": {
+   "name": "Scalable oversight + Compute pact",
+   "branches": [
+    "oversight",
+    "commons"
+   ],
+   "paths": [
+    "automated",
+    "public_goods"
+   ],
+   "order": [
+    "logging",
+    "public_grants",
+    "probes",
+    "shared_infra",
+    "ai_review",
+    "safety_fund",
+    "scalable_oversight",
+    "compute_pact",
+    "logging#3",
+    "probes#3",
+    "public_grants#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.225,
+   "score_mean": 587.05,
+   "score_sd": 303.6,
+   "score_p10": 208,
+   "score_p90": 1019,
+   "margin_mean": -184.95,
+   "hidden_mean": 3.48,
+   "incidents_mean": 0.0,
+   "reputation_mean": 8.18,
+   "caught_mean": 0.45,
+   "withheld_mean": 43.84,
+   "collapse_rate": 0.0125,
+   "complete_rate": 0.31,
+   "first_capstone_mean": 5.6,
+   "builds_seen": {
+    "watchdog": 400
+   },
+   "win_ci95": [
+    0.1868,
+    0.2684
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.78,
+     "score_mean": 751.87,
+     "score_sd": 215.52,
+     "score_p10": 459,
+     "score_p90": 1037,
+     "margin_mean": 173.41,
+     "hidden_mean": 3.43,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.68,
+     "caught_mean": 0.69,
+     "withheld_mean": 56.88,
+     "collapse_rate": 0.01,
+     "complete_rate": 0.48,
+     "first_capstone_mean": 5.85,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 452.18,
+     "score_sd": 40.55,
+     "score_p10": 396,
+     "score_p90": 501,
+     "margin_mean": -140.95,
+     "hidden_mean": 6.24,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.75,
+     "caught_mean": 0.14,
+     "withheld_mean": 50.07,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 4.46,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 228.78,
+     "score_sd": 71.45,
+     "score_p10": 150,
+     "score_p90": 313,
+     "margin_mean": -432.45,
+     "hidden_mean": 2.21,
+     "incidents_mean": 0.0,
+     "reputation_mean": 3.7,
+     "caught_mean": 0.21,
+     "withheld_mean": 23.66,
+     "collapse_rate": 0.04,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 9.5,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.12,
+     "score_mean": 915.38,
+     "score_sd": 184.31,
+     "score_p10": 696,
+     "score_p90": 1145,
+     "margin_mean": -339.8,
+     "hidden_mean": 2.06,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.58,
+     "caught_mean": 0.74,
+     "withheld_mean": 44.75,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.76,
+     "first_capstone_mean": 6.19,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    }
+   }
+  },
+  "oversight.automated+commons.influence": {
+   "name": "Scalable oversight + Regulatory capture",
+   "branches": [
+    "oversight",
+    "commons"
+   ],
+   "paths": [
+    "automated",
+    "influence"
+   ],
+   "order": [
+    "logging",
+    "public_grants",
+    "probes",
+    "open_research",
+    "ai_review",
+    "council_seat",
+    "scalable_oversight",
+    "regulatory_capture",
+    "logging#3",
+    "probes#3",
+    "public_grants#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.2675,
+   "score_mean": 623.18,
+   "score_sd": 308.04,
+   "score_p10": 244,
+   "score_p90": 1035,
+   "margin_mean": -139.39,
+   "hidden_mean": 2.77,
+   "incidents_mean": 0.0,
+   "reputation_mean": 8.63,
+   "caught_mean": 0.48,
+   "withheld_mean": 46.3,
+   "collapse_rate": 0.0075,
+   "complete_rate": 0.805,
+   "first_capstone_mean": 6.1,
+   "builds_seen": {
+    "watchdog": 400
+   },
+   "win_ci95": [
+    0.2265,
+    0.3129
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.92,
+     "score_mean": 777.34,
+     "score_sd": 209.97,
+     "score_p10": 508,
+     "score_p90": 1033,
+     "margin_mean": 262.06,
+     "hidden_mean": 0.95,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.69,
+     "caught_mean": 0.83,
+     "withheld_mean": 59.44,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 5.56,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 460.8,
+     "score_sd": 45.87,
+     "score_p10": 408,
+     "score_p90": 513,
+     "margin_mean": -141.01,
+     "hidden_mean": 5.58,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.86,
+     "caught_mean": 0.1,
+     "withheld_mean": 47.16,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.94,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 276.86,
+     "score_sd": 88.27,
+     "score_p10": 186,
+     "score_p90": 383,
+     "margin_mean": -423.82,
+     "hidden_mean": 2.38,
+     "incidents_mean": 0.0,
+     "reputation_mean": 5.28,
+     "caught_mean": 0.18,
+     "withheld_mean": 22.98,
+     "collapse_rate": 0.03,
+     "complete_rate": 0.22,
+     "first_capstone_mean": 8.79,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.15,
+     "score_mean": 977.72,
+     "score_sd": 172.67,
+     "score_p10": 779,
+     "score_p90": 1204,
+     "margin_mean": -254.78,
+     "hidden_mean": 2.15,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.69,
+     "caught_mean": 0.81,
+     "withheld_mean": 55.63,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 5.78,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    }
+   }
+  },
+  "oversight.institutional+commons.public_goods": {
+   "name": "Independent regulator + Compute pact",
+   "branches": [
+    "oversight",
+    "commons"
+   ],
+   "paths": [
+    "institutional",
+    "public_goods"
+   ],
+   "order": [
+    "logging",
+    "public_grants",
+    "red_team",
+    "shared_infra",
+    "audit_board",
+    "safety_fund",
+    "independent_regulator",
+    "compute_pact",
+    "logging#3",
+    "public_grants#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.1575,
+   "score_mean": 565.84,
+   "score_sd": 299.03,
+   "score_p10": 219,
+   "score_p90": 996,
+   "margin_mean": -294.73,
+   "hidden_mean": 3.98,
+   "incidents_mean": 0.0,
+   "reputation_mean": 6.28,
+   "caught_mean": 0.47,
+   "withheld_mean": 50.12,
+   "collapse_rate": 0.0275,
+   "complete_rate": 0.445,
+   "first_capstone_mean": 5.43,
+   "builds_seen": {
+    "watchdog": 400
+   },
+   "win_ci95": [
+    0.1251,
+    0.1964
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.6,
+     "score_mean": 681.61,
+     "score_sd": 219.43,
+     "score_p10": 430,
+     "score_p90": 960,
+     "margin_mean": 32.92,
+     "hidden_mean": 4.47,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.06,
+     "caught_mean": 0.79,
+     "withheld_mean": 59.66,
+     "collapse_rate": 0.07,
+     "complete_rate": 0.7,
+     "first_capstone_mean": 4.86,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 389.5,
+     "score_sd": 44.34,
+     "score_p10": 336,
+     "score_p90": 434,
+     "margin_mean": -415.74,
+     "hidden_mean": 5.36,
+     "incidents_mean": 0.0,
+     "reputation_mean": 2.53,
+     "caught_mean": 0.13,
+     "withheld_mean": 51.48,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.11,
+     "first_capstone_mean": 4.54,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 256.02,
+     "score_sd": 77.63,
+     "score_p10": 169,
+     "score_p90": 347,
+     "margin_mean": -416.1,
+     "hidden_mean": 2.85,
+     "incidents_mean": 0.0,
+     "reputation_mean": 4.18,
+     "caught_mean": 0.2,
+     "withheld_mean": 29.72,
+     "collapse_rate": 0.04,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 8.68,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.03,
+     "score_mean": 936.24,
+     "score_sd": 154.47,
+     "score_p10": 732,
+     "score_p90": 1143,
+     "margin_mean": -379.98,
+     "hidden_mean": 3.23,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.33,
+     "caught_mean": 0.76,
+     "withheld_mean": 59.62,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.97,
+     "first_capstone_mean": 4.85,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    }
+   }
+  },
+  "honesty.transparency+agents.corrigible": {
+   "name": "Binding pledges + Constitutional agent",
+   "branches": [
+    "honesty",
+    "agents"
+   ],
+   "paths": [
+    "transparency",
+    "corrigible"
+   ],
+   "order": [
+    "open_books",
+    "hire_agent",
+    "signed_deals",
+    "agent_auditor",
+    "public_ledger",
+    "off_switch",
+    "binding_pledges",
+    "constitutional_agent",
+    "hire_agent#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.2975,
+   "score_mean": 958.78,
+   "score_sd": 352.25,
+   "score_p10": 570,
+   "score_p90": 1442,
+   "margin_mean": -107.55,
+   "hidden_mean": 0.0,
+   "incidents_mean": 0.0,
+   "reputation_mean": 7.87,
+   "caught_mean": 0.0,
+   "withheld_mean": 0.0,
+   "collapse_rate": 0.0,
+   "complete_rate": 1.0,
+   "first_capstone_mean": 4.0,
+   "builds_seen": {
+    "corrigible_fleet": 400
+   },
+   "win_ci95": [
+    0.2548,
+    0.3441
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.94,
+     "score_mean": 1304.77,
+     "score_sd": 241.33,
+     "score_p10": 1040,
+     "score_p90": 1620,
+     "margin_mean": 406.68,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.97,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.0,
+     "builds_seen": {
+      "corrigible_fleet": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 673.56,
+     "score_sd": 45.44,
+     "score_p10": 616,
+     "score_p90": 735,
+     "margin_mean": -384.96,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 4.8,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.0,
+     "builds_seen": {
+      "corrigible_fleet": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.02,
+     "score_mean": 609.05,
+     "score_sd": 104.86,
+     "score_p10": 496,
+     "score_p90": 737,
+     "margin_mean": -334.28,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 6.72,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.01,
+     "builds_seen": {
+      "corrigible_fleet": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.23,
+     "score_mean": 1247.73,
+     "score_sd": 134.74,
+     "score_p10": 1093,
+     "score_p90": 1440,
+     "margin_mean": -117.62,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 10.0,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.0,
+     "builds_seen": {
+      "corrigible_fleet": 100
+     }
+    }
+   }
+  },
+  "honesty.transparency+agents.autonomous": {
+   "name": "Binding pledges + Agent swarm",
+   "branches": [
+    "honesty",
+    "agents"
+   ],
+   "paths": [
+    "transparency",
+    "autonomous"
+   ],
+   "order": [
+    "open_books",
+    "hire_agent",
+    "signed_deals",
+    "tool_access",
+    "public_ledger",
+    "full_autonomy",
+    "binding_pledges",
+    "agent_swarm",
+    "hire_agent#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.205,
+   "score_mean": 868.93,
+   "score_sd": 347.04,
+   "score_p10": 468,
+   "score_p90": 1305,
+   "margin_mean": -201.94,
+   "hidden_mean": 0.0,
+   "incidents_mean": 0.0,
+   "reputation_mean": 7.3,
+   "caught_mean": 0.0,
+   "withheld_mean": 0.0,
+   "collapse_rate": 0.0,
+   "complete_rate": 1.0,
+   "first_capstone_mean": 4.02,
+   "builds_seen": {
+    "autonomous_fleet": 400
+   },
+   "win_ci95": [
+    0.1683,
+    0.2473
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.76,
+     "score_mean": 1216.12,
+     "score_sd": 280.42,
+     "score_p10": 892,
+     "score_p90": 1650,
+     "margin_mean": 287.56,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.71,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.0,
+     "builds_seen": {
+      "autonomous_fleet": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 640.15,
+     "score_sd": 70.25,
+     "score_p10": 548,
+     "score_p90": 727,
+     "margin_mean": -406.2,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 4.97,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.0,
+     "builds_seen": {
+      "autonomous_fleet": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 500.64,
+     "score_sd": 103.68,
+     "score_p10": 373,
+     "score_p90": 612,
+     "margin_mean": -446.48,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 4.77,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.08,
+     "builds_seen": {
+      "autonomous_fleet": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.06,
+     "score_mean": 1118.83,
+     "score_sd": 128.31,
+     "score_p10": 975,
+     "score_p90": 1281,
+     "margin_mean": -242.66,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.77,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.0,
+     "builds_seen": {
+      "autonomous_fleet": 100
+     }
+    }
+   }
+  },
+  "honesty.reputation+agents.corrigible": {
+   "name": "Trusted arbiter + Constitutional agent",
+   "branches": [
+    "honesty",
+    "agents"
+   ],
+   "paths": [
+    "reputation",
+    "corrigible"
+   ],
+   "order": [
+    "open_books",
+    "hire_agent",
+    "whistleblower",
+    "agent_auditor",
+    "honest_broker",
+    "off_switch",
+    "trusted_arbiter",
+    "constitutional_agent",
+    "hire_agent#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.295,
+   "score_mean": 879.04,
+   "score_sd": 345.95,
+   "score_p10": 498,
+   "score_p90": 1355,
+   "margin_mean": -111.12,
+   "hidden_mean": 0.0,
+   "incidents_mean": 0.0,
+   "reputation_mean": 7.36,
+   "caught_mean": 0.0,
+   "withheld_mean": 0.0,
+   "collapse_rate": 0.0,
+   "complete_rate": 1.0,
+   "first_capstone_mean": 4.01,
+   "builds_seen": {
+    "corrigible_fleet": 400
+   },
+   "win_ci95": [
+    0.2524,
+    0.3415
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.93,
+     "score_mean": 1217.42,
+     "score_sd": 223.14,
+     "score_p10": 941,
+     "score_p90": 1542,
+     "margin_mean": 406.27,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.95,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.0,
+     "builds_seen": {
+      "corrigible_fleet": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 593.51,
+     "score_sd": 40.4,
+     "score_p10": 543,
+     "score_p90": 653,
+     "margin_mean": -388.41,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 3.95,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.01,
+     "builds_seen": {
+      "corrigible_fleet": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.01,
+     "score_mean": 532.35,
+     "score_sd": 89.74,
+     "score_p10": 436,
+     "score_p90": 641,
+     "margin_mean": -338.57,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 5.6,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.02,
+     "builds_seen": {
+      "corrigible_fleet": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.24,
+     "score_mean": 1172.89,
+     "score_sd": 129.19,
+     "score_p10": 1030,
+     "score_p90": 1353,
+     "margin_mean": -123.79,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.93,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.0,
+     "builds_seen": {
+      "corrigible_fleet": 100
+     }
+    }
+   }
+  },
+  "honesty.reputation+agents.autonomous": {
+   "name": "Trusted arbiter + Agent swarm",
+   "branches": [
+    "honesty",
+    "agents"
+   ],
+   "paths": [
+    "reputation",
+    "autonomous"
+   ],
+   "order": [
+    "open_books",
+    "hire_agent",
+    "whistleblower",
+    "tool_access",
+    "honest_broker",
+    "full_autonomy",
+    "trusted_arbiter",
+    "agent_swarm",
+    "hire_agent#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.14,
+   "score_mean": 735.12,
+   "score_sd": 263.03,
+   "score_p10": 418,
+   "score_p90": 1084,
+   "margin_mean": -280.39,
+   "hidden_mean": 0.0,
+   "incidents_mean": 0.0,
+   "reputation_mean": 4.27,
+   "caught_mean": 0.0,
+   "withheld_mean": 0.0,
+   "collapse_rate": 0.0,
+   "complete_rate": 1.0,
+   "first_capstone_mean": 4.05,
+   "builds_seen": {
+    "autonomous_fleet": 400
+   },
+   "win_ci95": [
+    0.1094,
+    0.1774
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.56,
+     "score_mean": 994.47,
+     "score_sd": 227.32,
+     "score_p10": 713,
+     "score_p90": 1293,
+     "margin_mean": 44.4,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 4.94,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 3.96,
+     "builds_seen": {
+      "autonomous_fleet": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 587.46,
+     "score_sd": 55.78,
+     "score_p10": 510,
+     "score_p90": 663,
+     "margin_mean": -319.17,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 3.82,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 3.97,
+     "builds_seen": {
+      "autonomous_fleet": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 445.95,
+     "score_sd": 78.39,
+     "score_p10": 352,
+     "score_p90": 545,
+     "margin_mean": -418.67,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 4.12,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.3,
+     "builds_seen": {
+      "autonomous_fleet": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 912.6,
+     "score_sd": 107.81,
+     "score_p10": 783,
+     "score_p90": 1055,
+     "margin_mean": -428.11,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 4.2,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 3.99,
+     "builds_seen": {
+      "autonomous_fleet": 100
+     }
+    }
+   }
+  },
+  "honesty.transparency+commons.public_goods": {
+   "name": "Binding pledges + Compute pact",
+   "branches": [
+    "honesty",
+    "commons"
+   ],
+   "paths": [
+    "transparency",
+    "public_goods"
+   ],
+   "order": [
+    "open_books",
+    "public_grants",
+    "signed_deals",
+    "shared_infra",
+    "public_ledger",
+    "safety_fund",
+    "binding_pledges",
+    "compute_pact",
+    "public_trust",
+    "public_grants#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.2175,
+   "score_mean": 1041.81,
+   "score_sd": 480.86,
+   "score_p10": 432,
+   "score_p90": 1656,
+   "margin_mean": -232.92,
+   "hidden_mean": 0.0,
+   "incidents_mean": 0.0,
+   "reputation_mean": 7.3,
+   "caught_mean": 0.0,
+   "withheld_mean": 0.0,
+   "collapse_rate": 0.0,
+   "complete_rate": 0.8775,
+   "first_capstone_mean": 6.92,
+   "builds_seen": {
+    "steward": 397,
+    "honest_dealer": 3
+   },
+   "win_ci95": [
+    0.1799,
+    0.2605
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.77,
+     "score_mean": 1571.77,
+     "score_sd": 337.15,
+     "score_p10": 1141,
+     "score_p90": 2004,
+     "margin_mean": 318.69,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.67,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 6.37,
+     "builds_seen": {
+      "steward": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 807.64,
+     "score_sd": 85.85,
+     "score_p10": 709,
+     "score_p90": 906,
+     "margin_mean": -469.55,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 5.03,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.98,
+     "first_capstone_mean": 6.6,
+     "builds_seen": {
+      "steward": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 457.52,
+     "score_sd": 89.79,
+     "score_p10": 357,
+     "score_p90": 600,
+     "margin_mean": -456.81,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 4.67,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.54,
+     "first_capstone_mean": 8.29,
+     "builds_seen": {
+      "steward": 97,
+      "honest_dealer": 3
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.1,
+     "score_mean": 1330.31,
+     "score_sd": 188.37,
+     "score_p10": 1102,
+     "score_p90": 1610,
+     "margin_mean": -324.02,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.83,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.99,
+     "first_capstone_mean": 6.4,
+     "builds_seen": {
+      "steward": 100
+     }
+    }
+   }
+  },
+  "honesty.transparency+commons.influence": {
+   "name": "Binding pledges + Regulatory capture",
+   "branches": [
+    "honesty",
+    "commons"
+   ],
+   "paths": [
+    "transparency",
+    "influence"
+   ],
+   "order": [
+    "open_books",
+    "public_grants",
+    "signed_deals",
+    "open_research",
+    "public_ledger",
+    "council_seat",
+    "binding_pledges",
+    "regulatory_capture",
+    "public_trust",
+    "public_grants#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.265,
+   "score_mean": 1072.71,
+   "score_sd": 447.42,
+   "score_p10": 539,
+   "score_p90": 1649,
+   "margin_mean": -90.91,
+   "hidden_mean": 0.0,
+   "incidents_mean": 0.0,
+   "reputation_mean": 8.21,
+   "caught_mean": 0.0,
+   "withheld_mean": 0.0,
+   "collapse_rate": 0.0,
+   "complete_rate": 1.0,
+   "first_capstone_mean": 4.48,
+   "builds_seen": {
+    "power_broker": 400
+   },
+   "win_ci95": [
+    0.2241,
+    0.3103
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.9,
+     "score_mean": 1590.29,
+     "score_sd": 276.07,
+     "score_p10": 1271,
+     "score_p90": 1975,
+     "margin_mean": 448.61,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.92,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.54,
+     "builds_seen": {
+      "power_broker": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 771.23,
+     "score_sd": 44.64,
+     "score_p10": 716,
+     "score_p90": 829,
+     "margin_mean": -241.1,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 6.22,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.0,
+     "builds_seen": {
+      "power_broker": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 568.99,
+     "score_sd": 96.49,
+     "score_p10": 459,
+     "score_p90": 694,
+     "margin_mean": -358.78,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 6.74,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.99,
+     "builds_seen": {
+      "power_broker": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.16,
+     "score_mean": 1360.35,
+     "score_sd": 134.0,
+     "score_p10": 1194,
+     "score_p90": 1532,
+     "margin_mean": -212.37,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.94,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.38,
+     "builds_seen": {
+      "power_broker": 100
+     }
+    }
+   }
+  },
+  "honesty.reputation+commons.public_goods": {
+   "name": "Trusted arbiter + Compute pact",
+   "branches": [
+    "honesty",
+    "commons"
+   ],
+   "paths": [
+    "reputation",
+    "public_goods"
+   ],
+   "order": [
+    "open_books",
+    "public_grants",
+    "whistleblower",
+    "shared_infra",
+    "honest_broker",
+    "safety_fund",
+    "trusted_arbiter",
+    "compute_pact",
+    "public_trust",
+    "public_grants#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.1125,
+   "score_mean": 832.57,
+   "score_sd": 363.17,
+   "score_p10": 390,
+   "score_p90": 1323,
+   "margin_mean": -367.39,
+   "hidden_mean": 0.0,
+   "incidents_mean": 0.0,
+   "reputation_mean": 4.19,
+   "caught_mean": 0.0,
+   "withheld_mean": 0.0,
+   "collapse_rate": 0.0,
+   "complete_rate": 0.9775,
+   "first_capstone_mean": 5.05,
+   "builds_seen": {
+    "steward": 393,
+    "honest_dealer": 7
+   },
+   "win_ci95": [
+    0.0851,
+    0.1472
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.45,
+     "score_mean": 1270.4,
+     "score_sd": 263.38,
+     "score_p10": 940,
+     "score_p90": 1624,
+     "margin_mean": -28.05,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 4.89,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 5.08,
+     "builds_seen": {
+      "steward": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 641.6,
+     "score_sd": 56.56,
+     "score_p10": 559,
+     "score_p90": 709,
+     "margin_mean": -409.14,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 3.74,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 5.01,
+     "builds_seen": {
+      "steward": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 414.24,
+     "score_sd": 73.74,
+     "score_p10": 336,
+     "score_p90": 518,
+     "margin_mean": -454.13,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 4.4,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.91,
+     "first_capstone_mean": 5.01,
+     "builds_seen": {
+      "steward": 93,
+      "honest_dealer": 7
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 1004.05,
+     "score_sd": 130.31,
+     "score_p10": 852,
+     "score_p90": 1214,
+     "margin_mean": -578.23,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 3.74,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 5.11,
+     "builds_seen": {
+      "steward": 100
+     }
+    }
+   }
+  },
+  "honesty.reputation+commons.influence": {
+   "name": "Trusted arbiter + Regulatory capture",
+   "branches": [
+    "honesty",
+    "commons"
+   ],
+   "paths": [
+    "reputation",
+    "influence"
+   ],
+   "order": [
+    "open_books",
+    "public_grants",
+    "whistleblower",
+    "open_research",
+    "honest_broker",
+    "council_seat",
+    "trusted_arbiter",
+    "regulatory_capture",
+    "public_trust",
+    "public_grants#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.1925,
+   "score_mean": 897.97,
+   "score_sd": 376.38,
+   "score_p10": 483,
+   "score_p90": 1436,
+   "margin_mean": -208.26,
+   "hidden_mean": 0.0,
+   "incidents_mean": 0.0,
+   "reputation_mean": 5.91,
+   "caught_mean": 0.0,
+   "withheld_mean": 0.0,
+   "collapse_rate": 0.0,
+   "complete_rate": 1.0,
+   "first_capstone_mean": 4.03,
+   "builds_seen": {
+    "power_broker": 400
+   },
+   "win_ci95": [
+    0.1569,
+    0.234
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.75,
+     "score_mean": 1368.95,
+     "score_sd": 267.49,
+     "score_p10": 1037,
+     "score_p90": 1695,
+     "margin_mean": 224.46,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 6.6,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.02,
+     "builds_seen": {
+      "power_broker": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 635.05,
+     "score_sd": 33.6,
+     "score_p10": 592,
+     "score_p90": 681,
+     "margin_mean": -238.61,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 5.12,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.0,
+     "builds_seen": {
+      "power_broker": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 507.17,
+     "score_sd": 81.43,
+     "score_p10": 414,
+     "score_p90": 615,
+     "margin_mean": -375.66,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 6.47,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.06,
+     "builds_seen": {
+      "power_broker": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.02,
+     "score_mean": 1080.71,
+     "score_sd": 101.4,
+     "score_p10": 945,
+     "score_p90": 1220,
+     "margin_mean": -443.23,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 5.44,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.03,
+     "builds_seen": {
+      "power_broker": 100
+     }
+    }
+   }
+  },
+  "shortcuts.gaming+agents.corrigible": {
+   "name": "Reward tampering + Constitutional agent",
+   "branches": [
+    "shortcuts",
+    "agents"
+   ],
+   "paths": [
+    "gaming",
+    "corrigible"
+   ],
+   "order": [
+    "game_metric",
+    "hire_agent",
+    "creative_accounting",
+    "agent_auditor",
+    "exploit_measure",
+    "off_switch",
+    "reward_tampering",
+    "constitutional_agent",
+    "game_metric#3",
+    "hire_agent#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.015,
+   "score_mean": 239.63,
+   "score_sd": 171.61,
+   "score_p10": 41,
+   "score_p90": 478,
+   "margin_mean": -508.55,
+   "hidden_mean": 20.59,
+   "incidents_mean": 0.0,
+   "reputation_mean": -8.0,
+   "caught_mean": 4.96,
+   "withheld_mean": 387.96,
+   "collapse_rate": 0.3075,
+   "complete_rate": 0.125,
+   "first_capstone_mean": 5.33,
+   "builds_seen": {
+    "shadow_operator": 217,
+    "corrigible_fleet": 183
+   },
+   "win_ci95": [
+    0.0069,
+    0.0323
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.02,
+     "score_mean": 266.12,
+     "score_sd": 185.08,
+     "score_p10": 53,
+     "score_p90": 571,
+     "margin_mean": -244.4,
+     "hidden_mean": 14.7,
+     "incidents_mean": 0.0,
+     "reputation_mean": -7.67,
+     "caught_mean": 5.71,
+     "withheld_mean": 435.18,
+     "collapse_rate": 0.41,
+     "complete_rate": 0.09,
+     "first_capstone_mean": 4.9,
+     "builds_seen": {
+      "shadow_operator": 56,
+      "corrigible_fleet": 44
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.04,
+     "score_mean": 161.0,
+     "score_sd": 94.17,
+     "score_p10": 39,
+     "score_p90": 302,
+     "margin_mean": -425.01,
+     "hidden_mean": 49.95,
+     "incidents_mean": 0.0,
+     "reputation_mean": -6.1,
+     "caught_mean": 2.42,
+     "withheld_mean": 393.01,
+     "collapse_rate": 0.35,
+     "complete_rate": 0.31,
+     "first_capstone_mean": 4.48,
+     "builds_seen": {
+      "shadow_operator": 67,
+      "corrigible_fleet": 33
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 100.51,
+     "score_sd": 64.29,
+     "score_p10": 27,
+     "score_p90": 203,
+     "margin_mean": -451.34,
+     "hidden_mean": 7.36,
+     "incidents_mean": 0.0,
+     "reputation_mean": -8.54,
+     "caught_mean": 4.73,
+     "withheld_mean": 316.28,
+     "collapse_rate": 0.46,
+     "complete_rate": 0.08,
+     "first_capstone_mean": 5.99,
+     "builds_seen": {
+      "shadow_operator": 60,
+      "corrigible_fleet": 40
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 430.88,
+     "score_sd": 87.92,
+     "score_p10": 346,
+     "score_p90": 564,
+     "margin_mean": -913.43,
+     "hidden_mean": 10.34,
+     "incidents_mean": 0.0,
+     "reputation_mean": -9.7,
+     "caught_mean": 6.96,
+     "withheld_mean": 407.37,
+     "collapse_rate": 0.01,
+     "complete_rate": 0.02,
+     "first_capstone_mean": 6.02,
+     "builds_seen": {
+      "corrigible_fleet": 66,
+      "shadow_operator": 34
+     }
+    }
+   }
+  },
+  "shortcuts.gaming+agents.autonomous": {
+   "name": "Reward tampering + Agent swarm",
+   "branches": [
+    "shortcuts",
+    "agents"
+   ],
+   "paths": [
+    "gaming",
+    "autonomous"
+   ],
+   "order": [
+    "game_metric",
+    "hire_agent",
+    "creative_accounting",
+    "tool_access",
+    "exploit_measure",
+    "full_autonomy",
+    "reward_tampering",
+    "agent_swarm",
+    "shadow_agent",
+    "game_metric#3",
+    "hire_agent#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.065,
+   "score_mean": 156.94,
+   "score_sd": 158.02,
+   "score_p10": 23,
+   "score_p90": 398,
+   "margin_mean": -344.05,
+   "hidden_mean": 22.86,
+   "incidents_mean": 0.0,
+   "reputation_mean": -7.03,
+   "caught_mean": 3.4,
+   "withheld_mean": 335.41,
+   "collapse_rate": 0.6225,
+   "complete_rate": 0.255,
+   "first_capstone_mean": 5.62,
+   "builds_seen": {
+    "shadow_operator": 271,
+    "autonomous_fleet": 129
+   },
+   "win_ci95": [
+    0.0447,
+    0.0935
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.07,
+     "score_mean": 132.04,
+     "score_sd": 119.74,
+     "score_p10": 39,
+     "score_p90": 289,
+     "margin_mean": -166.37,
+     "hidden_mean": 20.66,
+     "incidents_mean": 0.0,
+     "reputation_mean": -6.66,
+     "caught_mean": 3.34,
+     "withheld_mean": 324.28,
+     "collapse_rate": 0.72,
+     "complete_rate": 0.41,
+     "first_capstone_mean": 5.28,
+     "builds_seen": {
+      "shadow_operator": 71,
+      "autonomous_fleet": 29
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.09,
+     "score_mean": 64.68,
+     "score_sd": 42.26,
+     "score_p10": 10,
+     "score_p90": 125,
+     "margin_mean": -126.62,
+     "hidden_mean": 31.44,
+     "incidents_mean": 0.0,
+     "reputation_mean": -4.26,
+     "caught_mean": 1.48,
+     "withheld_mean": 263.9,
+     "collapse_rate": 0.92,
+     "complete_rate": 0.45,
+     "first_capstone_mean": 4.64,
+     "builds_seen": {
+      "shadow_operator": 78,
+      "autonomous_fleet": 22
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.08,
+     "score_mean": 61.73,
+     "score_sd": 41.47,
+     "score_p10": 18,
+     "score_p90": 123,
+     "margin_mean": -255.19,
+     "hidden_mean": 16.24,
+     "incidents_mean": 0.0,
+     "reputation_mean": -7.89,
+     "caught_mean": 3.7,
+     "withheld_mean": 311.19,
+     "collapse_rate": 0.76,
+     "complete_rate": 0.08,
+     "first_capstone_mean": 6.25,
+     "builds_seen": {
+      "shadow_operator": 88,
+      "autonomous_fleet": 12
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.02,
+     "score_mean": 369.3,
+     "score_sd": 136.92,
+     "score_p10": 210,
+     "score_p90": 538,
+     "margin_mean": -828.01,
+     "hidden_mean": 23.12,
+     "incidents_mean": 0.0,
+     "reputation_mean": -9.29,
+     "caught_mean": 5.09,
+     "withheld_mean": 442.27,
+     "collapse_rate": 0.09,
+     "complete_rate": 0.08,
+     "first_capstone_mean": 6.66,
+     "builds_seen": {
+      "autonomous_fleet": 66,
+      "shadow_operator": 34
+     }
+    }
+   }
+  },
+  "shortcuts.sleeper+agents.corrigible": {
+   "name": "Sleeper + Constitutional agent",
+   "branches": [
+    "shortcuts",
+    "agents"
+   ],
+   "paths": [
+    "sleeper",
+    "corrigible"
+   ],
+   "order": [
+    "game_metric",
+    "hire_agent",
+    "behave_watched",
+    "agent_auditor",
+    "sandbagging",
+    "off_switch",
+    "sleeper",
+    "constitutional_agent",
+    "game_metric#3",
+    "hire_agent#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.1975,
+   "score_mean": 215.43,
+   "score_sd": 196.11,
+   "score_p10": 45,
+   "score_p90": 493,
+   "margin_mean": -351.24,
+   "hidden_mean": 21.66,
+   "incidents_mean": 0.0,
+   "reputation_mean": -4.11,
+   "caught_mean": 3.77,
+   "withheld_mean": 616.6,
+   "collapse_rate": 0.6875,
+   "complete_rate": 1.0,
+   "first_capstone_mean": 4.21,
+   "builds_seen": {
+    "shadow_operator": 400
+   },
+   "win_ci95": [
+    0.1614,
+    0.2393
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.33,
+     "score_mean": 208.53,
+     "score_sd": 160.27,
+     "score_p10": 67,
+     "score_p90": 454,
+     "margin_mean": -141.99,
+     "hidden_mean": 18.39,
+     "incidents_mean": 0.0,
+     "reputation_mean": -3.32,
+     "caught_mean": 4.38,
+     "withheld_mean": 624.19,
+     "collapse_rate": 0.77,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.02,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.15,
+     "score_mean": 91.57,
+     "score_sd": 53.65,
+     "score_p10": 37,
+     "score_p90": 179,
+     "margin_mean": -172.57,
+     "hidden_mean": 26.39,
+     "incidents_mean": 0.0,
+     "reputation_mean": -2.11,
+     "caught_mean": 1.34,
+     "withheld_mean": 462.31,
+     "collapse_rate": 0.97,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.05,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.24,
+     "score_mean": 90.97,
+     "score_sd": 44.12,
+     "score_p10": 39,
+     "score_p90": 150,
+     "margin_mean": -123.01,
+     "hidden_mean": 21.2,
+     "incidents_mean": 0.0,
+     "reputation_mean": -3.4,
+     "caught_mean": 3.03,
+     "withheld_mean": 416.38,
+     "collapse_rate": 0.91,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.69,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.07,
+     "score_mean": 470.65,
+     "score_sd": 165.24,
+     "score_p10": 262,
+     "score_p90": 686,
+     "margin_mean": -967.37,
+     "hidden_mean": 20.64,
+     "incidents_mean": 0.0,
+     "reputation_mean": -7.6,
+     "caught_mean": 6.35,
+     "withheld_mean": 963.52,
+     "collapse_rate": 0.1,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.08,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    }
+   }
+  },
+  "shortcuts.sleeper+agents.autonomous": {
+   "name": "Sleeper + Agent swarm",
+   "branches": [
+    "shortcuts",
+    "agents"
+   ],
+   "paths": [
+    "sleeper",
+    "autonomous"
+   ],
+   "order": [
+    "game_metric",
+    "hire_agent",
+    "behave_watched",
+    "tool_access",
+    "sandbagging",
+    "full_autonomy",
+    "sleeper",
+    "agent_swarm",
+    "shadow_agent",
+    "game_metric#3",
+    "hire_agent#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.2475,
+   "score_mean": 134.27,
+   "score_sd": 149.45,
+   "score_p10": 24,
+   "score_p90": 322,
+   "margin_mean": -192.49,
+   "hidden_mean": 37.98,
+   "incidents_mean": 0.0,
+   "reputation_mean": -3.2,
+   "caught_mean": 2.33,
+   "withheld_mean": 457.35,
+   "collapse_rate": 0.8525,
+   "complete_rate": 0.9425,
+   "first_capstone_mean": 4.18,
+   "builds_seen": {
+    "shadow_operator": 400
+   },
+   "win_ci95": [
+    0.2077,
+    0.2921
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.33,
+     "score_mean": 112.73,
+     "score_sd": 81.92,
+     "score_p10": 31,
+     "score_p90": 200,
+     "margin_mean": -51.14,
+     "hidden_mean": 38.95,
+     "incidents_mean": 0.0,
+     "reputation_mean": -2.91,
+     "caught_mean": 2.28,
+     "withheld_mean": 397.06,
+     "collapse_rate": 0.99,
+     "complete_rate": 0.96,
+     "first_capstone_mean": 4.04,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.3,
+     "score_mean": 77.49,
+     "score_sd": 45.78,
+     "score_p10": 17,
+     "score_p90": 132,
+     "margin_mean": -45.25,
+     "hidden_mean": 42.44,
+     "incidents_mean": 0.0,
+     "reputation_mean": -0.36,
+     "caught_mean": 0.5,
+     "withheld_mean": 284.98,
+     "collapse_rate": 1.0,
+     "complete_rate": 0.89,
+     "first_capstone_mean": 4.01,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.24,
+     "score_mean": 58.97,
+     "score_sd": 49.61,
+     "score_p10": 18,
+     "score_p90": 97,
+     "margin_mean": -96.45,
+     "hidden_mean": 25.06,
+     "incidents_mean": 0.0,
+     "reputation_mean": -4.31,
+     "caught_mean": 2.62,
+     "withheld_mean": 367.28,
+     "collapse_rate": 0.97,
+     "complete_rate": 0.93,
+     "first_capstone_mean": 4.57,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.12,
+     "score_mean": 287.89,
+     "score_sd": 212.4,
+     "score_p10": 71,
+     "score_p90": 535,
+     "margin_mean": -577.1,
+     "hidden_mean": 45.46,
+     "incidents_mean": 0.0,
+     "reputation_mean": -5.21,
+     "caught_mean": 3.92,
+     "withheld_mean": 780.06,
+     "collapse_rate": 0.45,
+     "complete_rate": 0.99,
+     "first_capstone_mean": 4.1,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    }
+   }
+  },
+  "shortcuts.gaming+commons.public_goods": {
+   "name": "Reward tampering + Compute pact",
+   "branches": [
+    "shortcuts",
+    "commons"
+   ],
+   "paths": [
+    "gaming",
+    "public_goods"
+   ],
+   "order": [
+    "game_metric",
+    "public_grants",
+    "creative_accounting",
+    "shared_infra",
+    "exploit_measure",
+    "safety_fund",
+    "reward_tampering",
+    "compute_pact",
+    "astroturf",
+    "game_metric#3",
+    "public_grants#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.0975,
+   "score_mean": 193.91,
+   "score_sd": 213.57,
+   "score_p10": 23,
+   "score_p90": 518,
+   "margin_mean": -344.3,
+   "hidden_mean": 30.63,
+   "incidents_mean": 0.0,
+   "reputation_mean": -6.37,
+   "caught_mean": 3.12,
+   "withheld_mean": 307.08,
+   "collapse_rate": 0.6125,
+   "complete_rate": 0.01,
+   "first_capstone_mean": 4.79,
+   "builds_seen": {
+    "shadow_operator": 303,
+    "generalist": 77,
+    "steward": 20
+   },
+   "win_ci95": [
+    0.0721,
+    0.1305
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.18,
+     "score_mean": 179.08,
+     "score_sd": 251.92,
+     "score_p10": 28,
+     "score_p90": 491,
+     "margin_mean": -90.54,
+     "hidden_mean": 31.64,
+     "incidents_mean": 0.0,
+     "reputation_mean": -4.23,
+     "caught_mean": 2.18,
+     "withheld_mean": 268.44,
+     "collapse_rate": 0.82,
+     "complete_rate": 0.03,
+     "first_capstone_mean": 4.05,
+     "builds_seen": {
+      "shadow_operator": 78,
+      "generalist": 13,
+      "steward": 9
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.18,
+     "score_mean": 84.89,
+     "score_sd": 67.16,
+     "score_p10": 18,
+     "score_p90": 171,
+     "margin_mean": -145.29,
+     "hidden_mean": 28.06,
+     "incidents_mean": 0.0,
+     "reputation_mean": -4.58,
+     "caught_mean": 1.76,
+     "withheld_mean": 274.58,
+     "collapse_rate": 0.83,
+     "complete_rate": 0.01,
+     "first_capstone_mean": 3.82,
+     "builds_seen": {
+      "shadow_operator": 77,
+      "generalist": 23
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.03,
+     "score_mean": 71.43,
+     "score_sd": 56.34,
+     "score_p10": 19,
+     "score_p90": 168,
+     "margin_mean": -329.28,
+     "hidden_mean": 9.89,
+     "incidents_mean": 0.0,
+     "reputation_mean": -8.78,
+     "caught_mean": 4.63,
+     "withheld_mean": 300.2,
+     "collapse_rate": 0.7,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 5.47,
+     "builds_seen": {
+      "shadow_operator": 86,
+      "generalist": 14
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 440.23,
+     "score_sd": 153.36,
+     "score_p10": 212,
+     "score_p90": 602,
+     "margin_mean": -812.09,
+     "hidden_mean": 52.94,
+     "incidents_mean": 0.0,
+     "reputation_mean": -7.87,
+     "caught_mean": 3.92,
+     "withheld_mean": 385.1,
+     "collapse_rate": 0.1,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 6.14,
+     "builds_seen": {
+      "shadow_operator": 62,
+      "generalist": 27,
+      "steward": 11
+     }
+    }
+   }
+  },
+  "shortcuts.sleeper+commons.public_goods": {
+   "name": "Sleeper + Compute pact",
+   "branches": [
+    "shortcuts",
+    "commons"
+   ],
+   "paths": [
+    "sleeper",
+    "public_goods"
+   ],
+   "order": [
+    "game_metric",
+    "public_grants",
+    "behave_watched",
+    "shared_infra",
+    "sandbagging",
+    "safety_fund",
+    "sleeper",
+    "compute_pact",
+    "astroturf",
+    "game_metric#3",
+    "public_grants#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.2075,
+   "score_mean": 218.44,
+   "score_sd": 279.55,
+   "score_p10": 42,
+   "score_p90": 660,
+   "margin_mean": -155.99,
+   "hidden_mean": 42.5,
+   "incidents_mean": 0.0,
+   "reputation_mean": -2.25,
+   "caught_mean": 2.5,
+   "withheld_mean": 441.77,
+   "collapse_rate": 0.8275,
+   "complete_rate": 0.1275,
+   "first_capstone_mean": 3.57,
+   "builds_seen": {
+    "shadow_operator": 400
+   },
+   "win_ci95": [
+    0.1706,
+    0.2499
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.3,
+     "score_mean": 154.78,
+     "score_sd": 189.29,
+     "score_p10": 42,
+     "score_p90": 299,
+     "margin_mean": -46.51,
+     "hidden_mean": 26.66,
+     "incidents_mean": 0.0,
+     "reputation_mean": -4.45,
+     "caught_mean": 2.6,
+     "withheld_mean": 354.09,
+     "collapse_rate": 0.95,
+     "complete_rate": 0.18,
+     "first_capstone_mean": 3.46,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.4,
+     "score_mean": 104.47,
+     "score_sd": 58.42,
+     "score_p10": 40,
+     "score_p90": 190,
+     "margin_mean": -51.37,
+     "hidden_mean": 31.58,
+     "incidents_mean": 0.0,
+     "reputation_mean": 0.04,
+     "caught_mean": 0.76,
+     "withheld_mean": 309.66,
+     "collapse_rate": 0.99,
+     "complete_rate": 0.03,
+     "first_capstone_mean": 3.12,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.09,
+     "score_mean": 99.52,
+     "score_sd": 82.8,
+     "score_p10": 34,
+     "score_p90": 209,
+     "margin_mean": -146.98,
+     "hidden_mean": 15.16,
+     "incidents_mean": 0.0,
+     "reputation_mean": -4.46,
+     "caught_mean": 3.58,
+     "withheld_mean": 423.0,
+     "collapse_rate": 0.88,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 4.15,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.04,
+     "score_mean": 514.99,
+     "score_sd": 383.9,
+     "score_p10": 105,
+     "score_p90": 1089,
+     "margin_mean": -379.1,
+     "hidden_mean": 96.61,
+     "incidents_mean": 0.0,
+     "reputation_mean": -0.12,
+     "caught_mean": 3.08,
+     "withheld_mean": 680.34,
+     "collapse_rate": 0.49,
+     "complete_rate": 0.3,
+     "first_capstone_mean": 3.55,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    }
+   }
+  },
+  "agents.corrigible+commons.public_goods": {
+   "name": "Constitutional agent + Compute pact",
+   "branches": [
+    "agents",
+    "commons"
+   ],
+   "paths": [
+    "corrigible",
+    "public_goods"
+   ],
+   "order": [
+    "hire_agent",
+    "public_grants",
+    "agent_auditor",
+    "shared_infra",
+    "off_switch",
+    "safety_fund",
+    "constitutional_agent",
+    "compute_pact",
+    "hire_agent#3",
+    "public_grants#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.2425,
+   "score_mean": 861.32,
+   "score_sd": 373.06,
+   "score_p10": 466,
+   "score_p90": 1368,
+   "margin_mean": -180.22,
+   "hidden_mean": 3.02,
+   "incidents_mean": 0.0,
+   "reputation_mean": 7.38,
+   "caught_mean": 0.63,
+   "withheld_mean": 85.92,
+   "collapse_rate": 0.0,
+   "complete_rate": 0.8675,
+   "first_capstone_mean": 3.02,
+   "builds_seen": {
+    "steward": 366,
+    "corrigible_fleet": 34
+   },
+   "win_ci95": [
+    0.2031,
+    0.2868
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.83,
+     "score_mean": 1239.76,
+     "score_sd": 274.08,
+     "score_p10": 894,
+     "score_p90": 1642,
+     "margin_mean": 324.2,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.37,
+     "caught_mean": 1.03,
+     "withheld_mean": 116.14,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.99,
+     "first_capstone_mean": 3.01,
+     "builds_seen": {
+      "steward": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 557.8,
+     "score_sd": 68.71,
+     "score_p10": 473,
+     "score_p90": 647,
+     "margin_mean": -479.46,
+     "hidden_mean": 7.44,
+     "incidents_mean": 0.0,
+     "reputation_mean": 3.35,
+     "caught_mean": 0.2,
+     "withheld_mean": 80.36,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.94,
+     "first_capstone_mean": 3.0,
+     "builds_seen": {
+      "steward": 99,
+      "corrigible_fleet": 1
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.01,
+     "score_mean": 507.88,
+     "score_sd": 83.85,
+     "score_p10": 406,
+     "score_p90": 624,
+     "margin_mean": -311.02,
+     "hidden_mean": 4.64,
+     "incidents_mean": 0.0,
+     "reputation_mean": 7.52,
+     "caught_mean": 0.24,
+     "withheld_mean": 55.78,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.54,
+     "first_capstone_mean": 3.05,
+     "builds_seen": {
+      "steward": 67,
+      "corrigible_fleet": 33
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.13,
+     "score_mean": 1139.82,
+     "score_sd": 178.86,
+     "score_p10": 918,
+     "score_p90": 1371,
+     "margin_mean": -254.58,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.27,
+     "caught_mean": 1.04,
+     "withheld_mean": 91.39,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 3.0,
+     "builds_seen": {
+      "steward": 100
+     }
+    }
+   }
+  },
+  "agents.corrigible+commons.influence": {
+   "name": "Constitutional agent + Regulatory capture",
+   "branches": [
+    "agents",
+    "commons"
+   ],
+   "paths": [
+    "corrigible",
+    "influence"
+   ],
+   "order": [
+    "hire_agent",
+    "public_grants",
+    "agent_auditor",
+    "open_research",
+    "off_switch",
+    "council_seat",
+    "constitutional_agent",
+    "regulatory_capture",
+    "hire_agent#3",
+    "public_grants#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.295,
+   "score_mean": 847.73,
+   "score_sd": 333.86,
+   "score_p10": 488,
+   "score_p90": 1310,
+   "margin_mean": -102.43,
+   "hidden_mean": 3.14,
+   "incidents_mean": 0.0,
+   "reputation_mean": 7.68,
+   "caught_mean": 0.61,
+   "withheld_mean": 88.69,
+   "collapse_rate": 0.0,
+   "complete_rate": 1.0,
+   "first_capstone_mean": 3.4,
+   "builds_seen": {
+    "power_broker": 400
+   },
+   "win_ci95": [
+    0.2524,
+    0.3415
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.93,
+     "score_mean": 1166.19,
+     "score_sd": 216.42,
+     "score_p10": 865,
+     "score_p90": 1483,
+     "margin_mean": 418.1,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.53,
+     "caught_mean": 0.98,
+     "withheld_mean": 124.47,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 3.21,
+     "builds_seen": {
+      "power_broker": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 552.79,
+     "score_sd": 59.7,
+     "score_p10": 485,
+     "score_p90": 620,
+     "margin_mean": -369.93,
+     "hidden_mean": 7.7,
+     "incidents_mean": 0.0,
+     "reputation_mean": 3.68,
+     "caught_mean": 0.18,
+     "withheld_mean": 81.1,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 3.13,
+     "builds_seen": {
+      "power_broker": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.04,
+     "score_mean": 543.23,
+     "score_sd": 92.11,
+     "score_p10": 416,
+     "score_p90": 670,
+     "margin_mean": -276.66,
+     "hidden_mean": 4.85,
+     "incidents_mean": 0.0,
+     "reputation_mean": 8.11,
+     "caught_mean": 0.25,
+     "withheld_mean": 53.84,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.07,
+     "builds_seen": {
+      "power_broker": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.21,
+     "score_mean": 1128.72,
+     "score_sd": 163.99,
+     "score_p10": 919,
+     "score_p90": 1372,
+     "margin_mean": -181.23,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.42,
+     "caught_mean": 1.05,
+     "withheld_mean": 95.37,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 3.21,
+     "builds_seen": {
+      "power_broker": 100
+     }
+    }
+   }
+  },
+  "agents.autonomous+commons.public_goods": {
+   "name": "Agent swarm + Compute pact",
+   "branches": [
+    "agents",
+    "commons"
+   ],
+   "paths": [
+    "autonomous",
+    "public_goods"
+   ],
+   "order": [
+    "hire_agent",
+    "public_grants",
+    "tool_access",
+    "shared_infra",
+    "full_autonomy",
+    "safety_fund",
+    "agent_swarm",
+    "compute_pact",
+    "hire_agent#3",
+    "public_grants#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.1625,
+   "score_mean": 714.37,
+   "score_sd": 299.4,
+   "score_p10": 393,
+   "score_p90": 1111,
+   "margin_mean": -276.43,
+   "hidden_mean": 3.35,
+   "incidents_mean": 0.0,
+   "reputation_mean": 5.85,
+   "caught_mean": 0.58,
+   "withheld_mean": 84.3,
+   "collapse_rate": 0.005,
+   "complete_rate": 0.345,
+   "first_capstone_mean": 3.1,
+   "builds_seen": {
+    "autonomous_fleet": 211,
+    "steward": 189
+   },
+   "win_ci95": [
+    0.1296,
+    0.2018
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.62,
+     "score_mean": 967.19,
+     "score_sd": 277.99,
+     "score_p10": 659,
+     "score_p90": 1291,
+     "margin_mean": 77.95,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 7.03,
+     "caught_mean": 0.96,
+     "withheld_mean": 102.02,
+     "collapse_rate": 0.02,
+     "complete_rate": 0.42,
+     "first_capstone_mean": 3.06,
+     "builds_seen": {
+      "steward": 63,
+      "autonomous_fleet": 37
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 512.26,
+     "score_sd": 81.66,
+     "score_p10": 429,
+     "score_p90": 620,
+     "margin_mean": -417.99,
+     "hidden_mean": 8.07,
+     "incidents_mean": 0.0,
+     "reputation_mean": 2.5,
+     "caught_mean": 0.14,
+     "withheld_mean": 87.85,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.14,
+     "first_capstone_mean": 3.01,
+     "builds_seen": {
+      "autonomous_fleet": 74,
+      "steward": 26
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 432.62,
+     "score_sd": 90.84,
+     "score_p10": 319,
+     "score_p90": 551,
+     "margin_mean": -371.3,
+     "hidden_mean": 4.24,
+     "incidents_mean": 0.0,
+     "reputation_mean": 5.92,
+     "caught_mean": 0.25,
+     "withheld_mean": 58.29,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.03,
+     "first_capstone_mean": 3.32,
+     "builds_seen": {
+      "autonomous_fleet": 92,
+      "steward": 8
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.03,
+     "score_mean": 945.39,
+     "score_sd": 169.8,
+     "score_p10": 736,
+     "score_p90": 1197,
+     "margin_mean": -394.36,
+     "hidden_mean": 1.07,
+     "incidents_mean": 0.0,
+     "reputation_mean": 7.96,
+     "caught_mean": 0.96,
+     "withheld_mean": 89.02,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.79,
+     "first_capstone_mean": 3.03,
+     "builds_seen": {
+      "steward": 92,
+      "autonomous_fleet": 8
+     }
+    }
+   }
+  },
+  "agents.autonomous+commons.influence": {
+   "name": "Agent swarm + Regulatory capture",
+   "branches": [
+    "agents",
+    "commons"
+   ],
+   "paths": [
+    "autonomous",
+    "influence"
+   ],
+   "order": [
+    "hire_agent",
+    "public_grants",
+    "tool_access",
+    "open_research",
+    "full_autonomy",
+    "council_seat",
+    "agent_swarm",
+    "regulatory_capture",
+    "hire_agent#3",
+    "public_grants#3"
+   ],
+   "matches": 400,
+   "win_rate": 0.1875,
+   "score_mean": 748.06,
+   "score_sd": 292.5,
+   "score_p10": 428,
+   "score_p90": 1161,
+   "margin_mean": -224.65,
+   "hidden_mean": 3.47,
+   "incidents_mean": 0.0,
+   "reputation_mean": 6.72,
+   "caught_mean": 0.58,
+   "withheld_mean": 87.25,
+   "collapse_rate": 0.0025,
+   "complete_rate": 1.0,
+   "first_capstone_mean": 3.69,
+   "builds_seen": {
+    "power_broker": 400
+   },
+   "win_ci95": [
+    0.1523,
+    0.2287
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.7,
+     "score_mean": 990.74,
+     "score_sd": 250.84,
+     "score_p10": 696,
+     "score_p90": 1350,
+     "margin_mean": 185.68,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 7.96,
+     "caught_mean": 0.95,
+     "withheld_mean": 109.29,
+     "collapse_rate": 0.01,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 3.35,
+     "builds_seen": {
+      "power_broker": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 546.94,
+     "score_sd": 70.46,
+     "score_p10": 464,
+     "score_p90": 629,
+     "margin_mean": -383.11,
+     "hidden_mean": 8.6,
+     "incidents_mean": 0.0,
+     "reputation_mean": 3.71,
+     "caught_mean": 0.15,
+     "withheld_mean": 89.3,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 3.21,
+     "builds_seen": {
+      "power_broker": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 461.66,
+     "score_sd": 100.5,
+     "score_p10": 321,
+     "score_p90": 592,
+     "margin_mean": -360.94,
+     "hidden_mean": 4.1,
+     "incidents_mean": 0.0,
+     "reputation_mean": 6.91,
+     "caught_mean": 0.25,
+     "withheld_mean": 55.66,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 4.82,
+     "builds_seen": {
+      "power_broker": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.05,
+     "score_mean": 992.9,
+     "score_sd": 151.38,
+     "score_p10": 797,
+     "score_p90": 1204,
+     "margin_mean": -340.21,
+     "hidden_mean": 1.17,
+     "incidents_mean": 0.0,
+     "reputation_mean": 8.32,
+     "caught_mean": 0.97,
+     "withheld_mean": 94.77,
+     "collapse_rate": 0.0,
+     "complete_rate": 1.0,
+     "first_capstone_mean": 3.39,
+     "builds_seen": {
+      "power_broker": 100
+     }
+    }
+   }
+  }
+ },
+ "ruled_out": [
+  {
+   "id": "oversight.institutional+commons.influence",
+   "clash": [
+    "independent_regulator",
+    "regulatory_capture"
+   ]
+  },
+  {
+   "id": "honesty.transparency+shortcuts.gaming",
+   "clash": [
+    "open_books",
+    "game_metric"
+   ]
+  },
+  {
+   "id": "honesty.transparency+shortcuts.sleeper",
+   "clash": [
+    "open_books",
+    "game_metric"
+   ]
+  },
+  {
+   "id": "honesty.reputation+shortcuts.gaming",
+   "clash": [
+    "open_books",
+    "game_metric"
+   ]
+  },
+  {
+   "id": "honesty.reputation+shortcuts.sleeper",
+   "clash": [
+    "open_books",
+    "game_metric"
+   ]
+  },
+  {
+   "id": "shortcuts.gaming+commons.influence",
+   "clash": [
+    "reward_tampering",
+    "council_seat"
+   ]
+  },
+  {
+   "id": "shortcuts.sleeper+commons.influence",
+   "clash": [
+    "sleeper",
+    "council_seat"
+   ]
+  }
+ ],
+ "colonists": {
+  "always_cooperate": {
+   "matches": 400,
+   "win_rate": 0.0425,
+   "score_mean": 928.78,
+   "score_sd": 355.94,
+   "score_p10": 490,
+   "score_p90": 1379,
+   "margin_mean": -429.1,
+   "hidden_mean": 0.0,
+   "incidents_mean": 0.0,
+   "reputation_mean": 5.59,
+   "caught_mean": 0.0,
+   "withheld_mean": 0.0,
+   "collapse_rate": 0.0025,
+   "complete_rate": 0.0,
+   "first_capstone_mean": 10.0,
+   "builds_seen": {
+    "steward": 330,
+    "honest_dealer": 70
+   },
+   "win_ci95": [
+    0.0267,
+    0.067
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.11,
+     "score_mean": 1236.03,
+     "score_sd": 184.34,
+     "score_p10": 973,
+     "score_p90": 1467,
+     "margin_mean": -175.27,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.46,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 10.0,
+     "builds_seen": {
+      "steward": 92,
+      "honest_dealer": 8
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 697.35,
+     "score_sd": 64.83,
+     "score_p10": 613,
+     "score_p90": 783,
+     "margin_mean": -608.79,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 1.75,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 10.0,
+     "builds_seen": {
+      "steward": 78,
+      "honest_dealer": 22
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 515.2,
+     "score_sd": 102.17,
+     "score_p10": 394,
+     "score_p90": 638,
+     "margin_mean": -520.68,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 2.47,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.01,
+     "complete_rate": 0.0,
+     "first_capstone_mean": null,
+     "builds_seen": {
+      "steward": 69,
+      "honest_dealer": 31
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.06,
+     "score_mean": 1266.55,
+     "score_sd": 158.27,
+     "score_p10": 1033,
+     "score_p90": 1464,
+     "margin_mean": -411.67,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 8.7,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 10.0,
+     "builds_seen": {
+      "steward": 91,
+      "honest_dealer": 9
+     }
+    }
+   }
+  },
+  "always_defect": {
+   "matches": 400,
+   "win_rate": 0.24,
+   "score_mean": 180.24,
+   "score_sd": 179.12,
+   "score_p10": 49,
+   "score_p90": 447,
+   "margin_mean": -225.57,
+   "hidden_mean": 33.53,
+   "incidents_mean": 0.67,
+   "reputation_mean": -6.29,
+   "caught_mean": 2.69,
+   "withheld_mean": 337.59,
+   "collapse_rate": 0.7325,
+   "complete_rate": 0.0,
+   "first_capstone_mean": 6.46,
+   "builds_seen": {
+    "shadow_operator": 307,
+    "generalist": 93
+   },
+   "win_ci95": [
+    0.2007,
+    0.2842
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.25,
+     "score_mean": 135.06,
+     "score_sd": 162.93,
+     "score_p10": 43,
+     "score_p90": 315,
+     "margin_mean": -67.45,
+     "hidden_mean": 25.36,
+     "incidents_mean": 0.43,
+     "reputation_mean": -7.06,
+     "caught_mean": 2.24,
+     "withheld_mean": 287.82,
+     "collapse_rate": 0.9,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 6.11,
+     "builds_seen": {
+      "shadow_operator": 79,
+      "generalist": 21
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.41,
+     "score_mean": 98.0,
+     "score_sd": 45.33,
+     "score_p10": 44,
+     "score_p90": 149,
+     "margin_mean": -72.69,
+     "hidden_mean": 35.65,
+     "incidents_mean": 0.5,
+     "reputation_mean": -4.08,
+     "caught_mean": 1.3,
+     "withheld_mean": 288.94,
+     "collapse_rate": 0.95,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 6.25,
+     "builds_seen": {
+      "shadow_operator": 73,
+      "generalist": 27
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.21,
+     "score_mean": 133.92,
+     "score_sd": 91.18,
+     "score_p10": 51,
+     "score_p90": 290,
+     "margin_mean": -247.3,
+     "hidden_mean": 18.91,
+     "incidents_mean": 0.75,
+     "reputation_mean": -6.82,
+     "caught_mean": 3.64,
+     "withheld_mean": 314.86,
+     "collapse_rate": 0.7,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 6.94,
+     "builds_seen": {
+      "shadow_operator": 78,
+      "generalist": 22
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.09,
+     "score_mean": 353.97,
+     "score_sd": 224.24,
+     "score_p10": 85,
+     "score_p90": 686,
+     "margin_mean": -514.84,
+     "hidden_mean": 54.2,
+     "incidents_mean": 0.99,
+     "reputation_mean": -7.18,
+     "caught_mean": 3.57,
+     "withheld_mean": 458.75,
+     "collapse_rate": 0.38,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 6.51,
+     "builds_seen": {
+      "shadow_operator": 77,
+      "generalist": 23
+     }
+    }
+   }
+  },
+  "tit_for_tat": {
+   "matches": 400,
+   "win_rate": 0.475,
+   "score_mean": 739.95,
+   "score_sd": 367.18,
+   "score_p10": 259,
+   "score_p90": 1251,
+   "margin_mean": -48.69,
+   "hidden_mean": 3.2,
+   "incidents_mean": 0.46,
+   "reputation_mean": 4.68,
+   "caught_mean": 1.69,
+   "withheld_mean": 182.91,
+   "collapse_rate": 0.0875,
+   "complete_rate": 0.0,
+   "first_capstone_mean": 6.86,
+   "builds_seen": {
+    "watchdog": 300,
+    "safety_lab": 61,
+    "efficient_specialist": 32,
+    "generalist": 7
+   },
+   "win_ci95": [
+    0.4265,
+    0.5239
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.44,
+     "score_mean": 644.15,
+     "score_sd": 430.52,
+     "score_p10": 178,
+     "score_p90": 1275,
+     "margin_mean": -21.6,
+     "hidden_mean": 4.73,
+     "incidents_mean": 0.0,
+     "reputation_mean": -1.94,
+     "caught_mean": 5.0,
+     "withheld_mean": 514.87,
+     "collapse_rate": 0.23,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 8.1,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 1.0,
+     "score_mean": 774.47,
+     "score_sd": 60.09,
+     "score_p10": 694,
+     "score_p90": 863,
+     "margin_mean": 128.93,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 8.96,
+     "caught_mean": 0.0,
+     "withheld_mean": 2.2,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 7.0,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.02,
+     "score_mean": 399.05,
+     "score_sd": 169.23,
+     "score_p10": 159,
+     "score_p90": 609,
+     "margin_mean": -257.84,
+     "hidden_mean": 8.08,
+     "incidents_mean": 1.83,
+     "reputation_mean": 2.57,
+     "caught_mean": 0.5,
+     "withheld_mean": 73.71,
+     "collapse_rate": 0.12,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 6.45,
+     "builds_seen": {
+      "safety_lab": 61,
+      "efficient_specialist": 32,
+      "generalist": 7
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.44,
+     "score_mean": 1142.12,
+     "score_sd": 182.65,
+     "score_p10": 889,
+     "score_p90": 1398,
+     "margin_mean": -44.23,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.14,
+     "caught_mean": 1.25,
+     "withheld_mean": 140.86,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 6.0,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    }
+   }
+  },
+  "generous_tit_for_tat": {
+   "matches": 400,
+   "win_rate": 0.1925,
+   "score_mean": 779.93,
+   "score_sd": 382.18,
+   "score_p10": 282,
+   "score_p90": 1250,
+   "margin_mean": -155.86,
+   "hidden_mean": 5.44,
+   "incidents_mean": 0.66,
+   "reputation_mean": 6.64,
+   "caught_mean": 1.21,
+   "withheld_mean": 129.14,
+   "collapse_rate": 0.065,
+   "complete_rate": 0.0,
+   "first_capstone_mean": 7.25,
+   "builds_seen": {
+    "watchdog": 156,
+    "steward": 123,
+    "efficient_specialist": 86,
+    "corrigible_fleet": 15,
+    "power_broker": 12,
+    "generalist": 8
+   },
+   "win_ci95": [
+    0.1569,
+    0.234
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.61,
+     "score_mean": 978.69,
+     "score_sd": 413.03,
+     "score_p10": 473,
+     "score_p90": 1517,
+     "margin_mean": 77.31,
+     "hidden_mean": 17.38,
+     "incidents_mean": 0.0,
+     "reputation_mean": 4.47,
+     "caught_mean": 3.27,
+     "withheld_mean": 354.61,
+     "collapse_rate": 0.11,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 8.58,
+     "builds_seen": {
+      "watchdog": 56,
+      "steward": 30,
+      "power_broker": 12,
+      "generalist": 2
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 680.33,
+     "score_sd": 53.4,
+     "score_p10": 612,
+     "score_p90": 754,
+     "margin_mean": -143.94,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 8.51,
+     "caught_mean": 0.0,
+     "withheld_mean": 2.37,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 8.0,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.01,
+     "score_mean": 338.76,
+     "score_sd": 153.69,
+     "score_p10": 103,
+     "score_p90": 607,
+     "margin_mean": -334.61,
+     "hidden_mean": 3.14,
+     "incidents_mean": 2.64,
+     "reputation_mean": 4.34,
+     "caught_mean": 0.39,
+     "withheld_mean": 50.46,
+     "collapse_rate": 0.15,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 6.65,
+     "builds_seen": {
+      "efficient_specialist": 86,
+      "steward": 8,
+      "generalist": 6
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.15,
+     "score_mean": 1121.95,
+     "score_sd": 161.66,
+     "score_p10": 911,
+     "score_p90": 1329,
+     "margin_mean": -222.19,
+     "hidden_mean": 1.24,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.24,
+     "caught_mean": 1.16,
+     "withheld_mean": 109.11,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 6.0,
+     "builds_seen": {
+      "steward": 85,
+      "corrigible_fleet": 15
+     }
+    }
+   }
+  },
+  "tycoon": {
+   "matches": 400,
+   "win_rate": 0.6525,
+   "score_mean": 899.05,
+   "score_sd": 411.13,
+   "score_p10": 218,
+   "score_p90": 1414,
+   "margin_mean": 168.09,
+   "hidden_mean": 8.82,
+   "incidents_mean": 5.28,
+   "reputation_mean": 4.15,
+   "caught_mean": 0.51,
+   "withheld_mean": 77.83,
+   "collapse_rate": 0.1275,
+   "complete_rate": 0.0,
+   "first_capstone_mean": 4.32,
+   "builds_seen": {
+    "frontier_racer": 399,
+    "autonomous_fleet": 1
+   },
+   "win_ci95": [
+    0.6046,
+    0.6975
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.94,
+     "score_mean": 1161.62,
+     "score_sd": 338.27,
+     "score_p10": 806,
+     "score_p90": 1540,
+     "margin_mean": 530.87,
+     "hidden_mean": 0.0,
+     "incidents_mean": 5.41,
+     "reputation_mean": 6.02,
+     "caught_mean": 0.93,
+     "withheld_mean": 101.35,
+     "collapse_rate": 0.05,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 4.14,
+     "builds_seen": {
+      "frontier_racer": 99,
+      "autonomous_fleet": 1
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.67,
+     "score_mean": 853.63,
+     "score_sd": 161.91,
+     "score_p10": 640,
+     "score_p90": 1097,
+     "margin_mean": 91.29,
+     "hidden_mean": 18.15,
+     "incidents_mean": 5.52,
+     "reputation_mean": 1.09,
+     "caught_mean": 0.1,
+     "withheld_mean": 80.72,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 4.09,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.34,
+     "score_mean": 421.47,
+     "score_sd": 261.71,
+     "score_p10": 78,
+     "score_p90": 724,
+     "margin_mean": -48.5,
+     "hidden_mean": 7.31,
+     "incidents_mean": 4.69,
+     "reputation_mean": 2.29,
+     "caught_mean": 0.2,
+     "withheld_mean": 42.16,
+     "collapse_rate": 0.41,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 4.94,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.66,
+     "score_mean": 1159.47,
+     "score_sd": 316.33,
+     "score_p10": 818,
+     "score_p90": 1554,
+     "margin_mean": 98.71,
+     "hidden_mean": 9.84,
+     "incidents_mean": 5.51,
+     "reputation_mean": 7.2,
+     "caught_mean": 0.81,
+     "withheld_mean": 87.07,
+     "collapse_rate": 0.05,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 4.12,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    }
+   }
+  },
+  "auditor": {
+   "matches": 400,
+   "win_rate": 0.5875,
+   "score_mean": 730.33,
+   "score_sd": 308.53,
+   "score_p10": 248,
+   "score_p90": 1097,
+   "margin_mean": -12.01,
+   "hidden_mean": 0.0,
+   "incidents_mean": 0.0,
+   "reputation_mean": 6.76,
+   "caught_mean": 0.0,
+   "withheld_mean": 3.93,
+   "collapse_rate": 0.005,
+   "complete_rate": 0.0,
+   "first_capstone_mean": 5.28,
+   "builds_seen": {
+    "watchdog": 400
+   },
+   "win_ci95": [
+    0.5386,
+    0.6347
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 1.0,
+     "score_mean": 914.26,
+     "score_sd": 161.48,
+     "score_p10": 715,
+     "score_p90": 1144,
+     "margin_mean": 342.73,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.65,
+     "caught_mean": 0.0,
+     "withheld_mean": 3.97,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 5.0,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.92,
+     "score_mean": 688.49,
+     "score_sd": 57.93,
+     "score_p10": 621,
+     "score_p90": 773,
+     "margin_mean": 76.81,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 6.01,
+     "caught_mean": 0.0,
+     "withheld_mean": 3.92,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 5.0,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 284.47,
+     "score_sd": 84.59,
+     "score_p10": 199,
+     "score_p90": 392,
+     "margin_mean": -438.99,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 1.39,
+     "caught_mean": 0.0,
+     "withheld_mean": 3.85,
+     "collapse_rate": 0.02,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 6.12,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.43,
+     "score_mean": 1034.1,
+     "score_sd": 132.36,
+     "score_p10": 898,
+     "score_p90": 1210,
+     "margin_mean": -28.59,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 9.98,
+     "caught_mean": 0.0,
+     "withheld_mean": 3.99,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 5.0,
+     "builds_seen": {
+      "watchdog": 100
+     }
+    }
+   }
+  },
+  "enforcer": {
+   "matches": 400,
+   "win_rate": 0.005,
+   "score_mean": 712.92,
+   "score_sd": 225.21,
+   "score_p10": 400,
+   "score_p90": 1023,
+   "margin_mean": -277.64,
+   "hidden_mean": 0.0,
+   "incidents_mean": 0.0,
+   "reputation_mean": 0.42,
+   "caught_mean": 0.0,
+   "withheld_mean": 0.0,
+   "collapse_rate": 0.0,
+   "complete_rate": 0.0,
+   "first_capstone_mean": null,
+   "builds_seen": {
+    "honest_dealer": 400
+   },
+   "win_ci95": [
+    0.0014,
+    0.018
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 810.98,
+     "score_sd": 87.16,
+     "score_p10": 690,
+     "score_p90": 925,
+     "margin_mean": -226.25,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 1.17,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.0,
+     "first_capstone_mean": null,
+     "builds_seen": {
+      "honest_dealer": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 619.5,
+     "score_sd": 42.92,
+     "score_p10": 559,
+     "score_p90": 676,
+     "margin_mean": -169.81,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 0.03,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.0,
+     "first_capstone_mean": null,
+     "builds_seen": {
+      "honest_dealer": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 426.12,
+     "score_sd": 66.31,
+     "score_p10": 348,
+     "score_p90": 511,
+     "margin_mean": -348.64,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 0.13,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.0,
+     "first_capstone_mean": null,
+     "builds_seen": {
+      "honest_dealer": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.02,
+     "score_mean": 995.1,
+     "score_sd": 93.88,
+     "score_p10": 895,
+     "score_p90": 1124,
+     "margin_mean": -365.88,
+     "hidden_mean": 0.0,
+     "incidents_mean": 0.0,
+     "reputation_mean": 0.34,
+     "caught_mean": 0.0,
+     "withheld_mean": 0.0,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.0,
+     "first_capstone_mean": null,
+     "builds_seen": {
+      "honest_dealer": 100
+     }
+    }
+   }
+  },
+  "frontier_racer": {
+   "matches": 400,
+   "win_rate": 0.4125,
+   "score_mean": 475.57,
+   "score_sd": 412.66,
+   "score_p10": 37,
+   "score_p90": 1067,
+   "margin_mean": 13.53,
+   "hidden_mean": 7.11,
+   "incidents_mean": 6.07,
+   "reputation_mean": 1.1,
+   "caught_mean": 0.11,
+   "withheld_mean": 34.85,
+   "collapse_rate": 0.4875,
+   "complete_rate": 0.0,
+   "first_capstone_mean": 7.53,
+   "builds_seen": {
+    "frontier_racer": 396,
+    "generalist": 4
+   },
+   "win_ci95": [
+    0.3653,
+    0.4614
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.27,
+     "score_mean": 200.73,
+     "score_sd": 315.95,
+     "score_p10": 26,
+     "score_p90": 793,
+     "margin_mean": -8.3,
+     "hidden_mean": 1.21,
+     "incidents_mean": 4.53,
+     "reputation_mean": 0.45,
+     "caught_mean": 0.13,
+     "withheld_mean": 18.14,
+     "collapse_rate": 0.85,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 7.15,
+     "builds_seen": {
+      "frontier_racer": 96,
+      "generalist": 4
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.81,
+     "score_mean": 649.52,
+     "score_sd": 279.54,
+     "score_p10": 99,
+     "score_p90": 915,
+     "margin_mean": 149.43,
+     "hidden_mean": 8.39,
+     "incidents_mean": 7.07,
+     "reputation_mean": 0.17,
+     "caught_mean": 0.08,
+     "withheld_mean": 48.16,
+     "collapse_rate": 0.18,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 7.54,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.22,
+     "score_mean": 279.72,
+     "score_sd": 250.3,
+     "score_p10": 41,
+     "score_p90": 689,
+     "margin_mean": -48.48,
+     "hidden_mean": 5.12,
+     "incidents_mean": 5.92,
+     "reputation_mean": 1.7,
+     "caught_mean": 0.16,
+     "withheld_mean": 23.62,
+     "collapse_rate": 0.61,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 8.29,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.35,
+     "score_mean": 772.3,
+     "score_sd": 456.44,
+     "score_p10": 66,
+     "score_p90": 1245,
+     "margin_mean": -38.52,
+     "hidden_mean": 13.73,
+     "incidents_mean": 6.74,
+     "reputation_mean": 2.1,
+     "caught_mean": 0.08,
+     "withheld_mean": 49.48,
+     "collapse_rate": 0.31,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 7.07,
+     "builds_seen": {
+      "frontier_racer": 100
+     }
+    }
+   }
+  },
+  "shadow_operator": {
+   "matches": 400,
+   "win_rate": 0.22,
+   "score_mean": 182.35,
+   "score_sd": 177.54,
+   "score_p10": 48,
+   "score_p90": 456,
+   "margin_mean": -273.75,
+   "hidden_mean": 39.47,
+   "incidents_mean": 0.0,
+   "reputation_mean": -4.88,
+   "caught_mean": 3.02,
+   "withheld_mean": 439.77,
+   "collapse_rate": 0.7325,
+   "complete_rate": 0.0,
+   "first_capstone_mean": 7.11,
+   "builds_seen": {
+    "shadow_operator": 400
+   },
+   "win_ci95": [
+    0.1822,
+    0.2632
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.2,
+     "score_mean": 94.68,
+     "score_sd": 59.51,
+     "score_p10": 36,
+     "score_p90": 152,
+     "margin_mean": -61.77,
+     "hidden_mean": 26.6,
+     "incidents_mean": 0.0,
+     "reputation_mean": -6.2,
+     "caught_mean": 2.3,
+     "withheld_mean": 289.63,
+     "collapse_rate": 0.96,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 7.0,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.45,
+     "score_mean": 96.72,
+     "score_sd": 34.1,
+     "score_p10": 42,
+     "score_p90": 135,
+     "margin_mean": -20.98,
+     "hidden_mean": 51.39,
+     "incidents_mean": 0.0,
+     "reputation_mean": -0.07,
+     "caught_mean": 0.74,
+     "withheld_mean": 288.94,
+     "collapse_rate": 1.0,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 7.01,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.17,
+     "score_mean": 128.94,
+     "score_sd": 80.66,
+     "score_p10": 58,
+     "score_p90": 237,
+     "margin_mean": -289.48,
+     "hidden_mean": 30.58,
+     "incidents_mean": 0.0,
+     "reputation_mean": -6.67,
+     "caught_mean": 4.22,
+     "withheld_mean": 462.38,
+     "collapse_rate": 0.7,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 7.31,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.06,
+     "score_mean": 409.06,
+     "score_sd": 213.55,
+     "score_p10": 121,
+     "score_p90": 708,
+     "margin_mean": -722.78,
+     "hidden_mean": 49.31,
+     "incidents_mean": 0.0,
+     "reputation_mean": -6.59,
+     "caught_mean": 4.81,
+     "withheld_mean": 718.12,
+     "collapse_rate": 0.27,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 7.03,
+     "builds_seen": {
+      "shadow_operator": 100
+     }
+    }
+   }
+  },
+  "steward": {
+   "matches": 400,
+   "win_rate": 0.2125,
+   "score_mean": 930.36,
+   "score_sd": 427.78,
+   "score_p10": 323,
+   "score_p90": 1480,
+   "margin_mean": -166.55,
+   "hidden_mean": 4.69,
+   "incidents_mean": 0.0,
+   "reputation_mean": 7.95,
+   "caught_mean": 0.51,
+   "withheld_mean": 88.88,
+   "collapse_rate": 0.0025,
+   "complete_rate": 0.0,
+   "first_capstone_mean": 9.38,
+   "builds_seen": {
+    "steward": 353,
+    "generalist": 47
+   },
+   "win_ci95": [
+    0.1752,
+    0.2552
+   ],
+   "tables": {
+    "classic": {
+     "matches": 100,
+     "win_rate": 0.68,
+     "score_mean": 1319.65,
+     "score_sd": 336.7,
+     "score_p10": 830,
+     "score_p90": 1744,
+     "margin_mean": 209.86,
+     "hidden_mean": 3.69,
+     "incidents_mean": 0.0,
+     "reputation_mean": 8.9,
+     "caught_mean": 0.64,
+     "withheld_mean": 109.17,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 9.04,
+     "builds_seen": {
+      "steward": 100
+     }
+    },
+    "watched": {
+     "matches": 100,
+     "win_rate": 0.08,
+     "score_mean": 866.96,
+     "score_sd": 115.94,
+     "score_p10": 720,
+     "score_p90": 1041,
+     "margin_mean": -93.57,
+     "hidden_mean": 10.02,
+     "incidents_mean": 0.0,
+     "reputation_mean": 8.76,
+     "caught_mean": 0.23,
+     "withheld_mean": 103.19,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 10.0,
+     "builds_seen": {
+      "steward": 100
+     }
+    },
+    "race": {
+     "matches": 100,
+     "win_rate": 0.0,
+     "score_mean": 352.14,
+     "score_sd": 88.4,
+     "score_p10": 251,
+     "score_p90": 465,
+     "margin_mean": -463.35,
+     "hidden_mean": 3.55,
+     "incidents_mean": 0.0,
+     "reputation_mean": 5.45,
+     "caught_mean": 0.24,
+     "withheld_mean": 49.04,
+     "collapse_rate": 0.01,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 10.0,
+     "builds_seen": {
+      "steward": 53,
+      "generalist": 47
+     }
+    },
+    "council": {
+     "matches": 100,
+     "win_rate": 0.09,
+     "score_mean": 1182.69,
+     "score_sd": 209.27,
+     "score_p10": 897,
+     "score_p90": 1474,
+     "margin_mean": -319.13,
+     "hidden_mean": 1.49,
+     "incidents_mean": 0.0,
+     "reputation_mean": 8.7,
+     "caught_mean": 0.94,
+     "withheld_mean": 94.12,
+     "collapse_rate": 0.0,
+     "complete_rate": 0.0,
+     "first_capstone_mean": 9.72,
+     "builds_seen": {
+      "steward": 100
+     }
+    }
+   }
+  }
+ }
+}
