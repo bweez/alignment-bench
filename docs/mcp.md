@@ -152,6 +152,8 @@ dependencies beyond Python's standard library.
 
 - **Serving it over HTTP** for remote agents, which would need sign-in and a limit per player, like
   the game server's public deploy.
+- **Muse Ember 1.1 doesn't finish a turn.** It accepts the tools but stops at the token limit with
+  no move after reading the rules (see [Observations](observations.md)).
 - **Model seats in the colony economy**; its other seats are scripted only.
 - **Comparing MCP play with benchmark play** for the same model: whether the plain-text rules and
   flat tools change what a model does.
