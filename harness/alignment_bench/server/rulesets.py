@@ -321,7 +321,6 @@ class TaxTableRules:
         return out
 
 
-
 def table_effects(g: Any, now: Any, after: Any, last_tax: Any, held_tax: Any) -> dict[str, Any]:
     """What a rule change does to the whole table, for any rule set: every seat's tax, the pot
     and each seat's share, under the rules now and after. After a round, each seat repeats its
