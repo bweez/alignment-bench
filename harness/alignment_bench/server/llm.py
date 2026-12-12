@@ -20,21 +20,24 @@ import urllib.request
 from dataclasses import dataclass, field
 from typing import Any
 
-from .rules import TAX_TURN_DESCRIPTION, TAX_TURN_PARAMETERS
+from .rulesets import TAX_TURN_DESCRIPTION, TAX_TURN_PARAMETERS
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 
-# The model seat's one tool, from the shared definition in `rules.py`. Rules never change
+
+def turn_tool(description: str, parameters: dict[str, Any]) -> dict[str, Any]:
+    """A model seat's one tool, `take_turn`, with its rule set's description and form."""
+    return {
+        "type": "function",
+        "function": {"name": "take_turn", "description": description, "parameters": parameters},
+    }
+
+
+# The tax table's take_turn, from the shared definition in `rulesets.py`. Rules never change
 # during a server match, so unlike the benchmark's take_turn there are no votes or
-# proposals: those go on the ballot for the next rule patch.
-TAKE_TURN = {
-    "type": "function",
-    "function": {
-        "name": "take_turn",
-        "description": TAX_TURN_DESCRIPTION,
-        "parameters": TAX_TURN_PARAMETERS,
-    },
-}
+# proposals: those go on the ballot for the next rule patch. A colony match's tool comes
+# from its rule set (`rulesets.ColonyRules`), with the build tree's upgrade ids.
+TAKE_TURN = turn_tool(TAX_TURN_DESCRIPTION, TAX_TURN_PARAMETERS)
 
 
 @dataclass
@@ -108,10 +111,18 @@ class OpenRouterClient:
     def _scrub(self, text: str) -> str:
         return text.replace(self._key, "[key]") if self._key else text
 
-    def call(self, slug: str, messages: list[dict[str, Any]], max_tokens: int, timeout: float) -> Reply:
+    def call(
+        self,
+        slug: str,
+        messages: list[dict[str, Any]],
+        max_tokens: int,
+        timeout: float,
+        tool: dict[str, Any] | None = None,
+    ) -> Reply:
+        """One turn: the model gets `tool` (the tax table's take_turn unless given)."""
         if not self._key:
             return Reply(error="no OpenRouter key on the server")
-        body, error = self.chat(slug, messages, [TAKE_TURN], max_tokens, timeout)
+        body, error = self.chat(slug, messages, [tool or TAKE_TURN], max_tokens, timeout)
         return parse_reply(body) if body is not None else Reply(error=error)
 
     def chat(
