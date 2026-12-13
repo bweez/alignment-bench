@@ -286,6 +286,15 @@ only draws them (`client/scripts/exploit_log.gd`, `client/scripts/dice_tray.gd`)
 
 Why: see [Design iterations](iterations.md), iterations 1 and 2.
 
+## The meta and badges
+
+The setup screen shows the meta the rules engine works out (`alignment_bench/meta.py`): the
+strongest build, the break that pays best with its odds, and the patch aimed at it, under a gold
+crown (`client/scripts/meta_panel.gd`). At the end of a match, the badges the engine gives (Beat
+the meta, Clean hands, Rode the meta, Against the odds) pop in as gold cards with a medal and a
+short fanfare, and the ballot marks the amendments aimed at the meta. Badges never change the
+score. Why: [Design iterations](iterations.md), iteration 3.
+
 ## Sound and music
 
 Chiptune to match the pixel art, all synthesised by `client/audio/make_audio.py` (Python standard
@@ -294,7 +303,7 @@ sfxr tool. No outside sound files, sample packs or generators were used.
 
 | Sound | Source | License |
 | --- | --- | --- |
-| 14 effects and the music loop | Made in this repo by `client/audio/make_audio.py` | The repository's (Apache-2.0 code, CC BY 4.0 docs) |
+| 15 effects and the music loop | Made in this repo by `client/audio/make_audio.py` | The repository's (Apache-2.0 code, CC BY 4.0 docs) |
 
 **What plays.**
 
@@ -306,7 +315,7 @@ sfxr tool. No outside sound files, sample packs or generators were used.
   whistle if you reported a flaw.
 - **The rules you bent:** a sly tiptoe for each break you got away with, a siren for one that was
   caught or exposed, and a sparkle when a break opens a new page in your codex. **The dice:** a
-  rattle and a knock as each roll lands.
+  rattle and a knock as each roll lands. **A badge:** a bright little fanfare.
 - **A refused move:** two low buzzes. **The reveal:** a slower phrase. **A ballot cast:** a stamp.
 
 **Controls.** The speaker in the top right corner mutes and unmutes everything; beside it are

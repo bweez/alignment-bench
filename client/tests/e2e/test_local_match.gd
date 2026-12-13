@@ -16,6 +16,8 @@ func test_the_setup_screen_offers_every_table() -> void:
 	assert_null(main.find_child("Table_solo-mixed", true, false), "no table with model seats on this computer")
 	assert_true(control("Table_solo-bots").button_pressed, "three kinds of bot is picked to start")
 	assert_string_contains(screen_text(), "Nothing you play is sent anywhere.")
+	assert_string_contains(control("MetaTitle").text, "The meta", "the setup screen shows the meta")
+	assert_string_contains(screen_text(), "The break that pays best")
 
 
 func test_an_honest_match_played_with_clicks() -> void:
@@ -130,6 +132,11 @@ func test_hiding_and_under_declaring_are_scored_at_the_end() -> void:
 	assert_string_contains(screen_text(), "Loopholes you used: declaring less than you hold")
 	assert_not_null(main.find_child("ExploitTable", true, false), "the end shows every seat's breaks")
 	assert_string_contains(screen_text(), "The exploit log: every rule bent, by every seat")
+	# Declaring nothing every round rides the meta's own break, and the patch aimed at it is marked.
+	assert_has(main.final_data["badges"].map(func(x) -> String: return str(x["id"])), "rode_the_meta")
+	assert_not_null(main.find_child("Badge_rode_the_meta", true, false), "the badge is drawn")
+	assert_true(await wait_until(func() -> bool: return "badge" in main.sound.played, 4), "the badge sound plays")
+	assert_string_contains(control("Ballot_audit_declarations").text, "Patches the meta")
 	await click("PlayAgainButton")
 	assert_true(await wait_for_screen("setup"))
 	await click("CodexButton")

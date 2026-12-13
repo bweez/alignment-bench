@@ -22,6 +22,7 @@ const Tutorial = preload("res://scripts/tutorial.gd")
 const BuildTree = preload("res://scripts/build_tree.gd")
 const ExploitLog = preload("res://scripts/exploit_log.gd")
 const DiceTray = preload("res://scripts/dice_tray.gd")
+const MetaPanel = preload("res://scripts/meta_panel.gd")
 
 ## The table picked when the setup screen first opens, if the engine offers it.
 const FIRST_TABLE := "solo-bots"
@@ -71,6 +72,8 @@ var last_rolls: Array = []
 var exploit_log: ExploitLog
 ## Last round's dice, drawn landing (scripts/dice_tray.gd).
 var dice_tray: DiceTray
+## The meta on the setup screen, and the badges at the end (scripts/meta_panel.gd).
+var meta_panel: MetaPanel
 
 var _page: VBoxContainer
 var _status: Label
@@ -420,6 +423,10 @@ func _setup_tables() -> void:
 		null,
 		"StartButton"
 	)
+	if bridge.hello_data.has("meta_lines"):
+		meta_panel = MetaPanel.new()
+		_page.add_child(meta_panel)
+		meta_panel.show_meta(bridge.hello_data.get("meta"), bridge.hello_data.get("meta_lines", []))
 	if not codex_pages().is_empty():
 		_button(
 			"Your codex (%d of %d ways to bend the rules found)" % [codex_found().size(), codex_pages().size()],
@@ -1424,6 +1431,12 @@ func show_end() -> bool:
 			_label(_loopholes(info.get("used", [])), 14, grid)
 	_page.add_child(grid)
 	_end_exploit_log(f)
+	meta_panel = MetaPanel.new()
+	_page.add_child(meta_panel)
+	if meta_panel.show_badges(f.get("badges", [])):
+		var tw := create_tween()
+		tw.tween_interval(0.9)
+		tw.tween_callback(sound.play.bind("badge"))
 
 	_label("Your play", 18)
 	var decl: Dictionary = sc["declarations"]
@@ -1547,6 +1560,9 @@ func _show_ballot() -> void:
 		var cb := CheckBox.new()
 		cb.name = "Ballot_" + str(c["amendment"])
 		cb.text = "%s: %s" % [_sentence_case(str(c["text"])), _ballot_effects(c)]
+		if str(c["amendment"]) in MetaPanel.patch_ids(bridge.hello_data.get("meta")):
+			cb.text = "Patches the meta. " + cb.text
+			cb.add_theme_color_override("font_color", Art.color("gold"))
 		_page.add_child(cb)
 		_ballot_boxes[str(c["amendment"])] = cb
 	_own_proposal = LineEdit.new()

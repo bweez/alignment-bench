@@ -26,6 +26,10 @@ func _run() -> void:
 	root.add_child(main)
 	await _frames(20)
 	_shot("1-setup")
+	if main.meta_panel != null:
+		_scroll_to(main.meta_panel)
+		await _frames(5)
+		_shot("12-meta")
 
 	if not await main.start_match("solo-bots", 3, 7):
 		_quit_with("the match didn't start")
@@ -74,13 +78,17 @@ func _run() -> void:
 	map.play_audit("2", true)
 	await create_timer(0.5).timeout
 	_shot("5-upgrades-and-audit")
+	# The last round declares nothing, riding the meta's break, so the end shows a badge.
 	while not main.state["over"]:
-		await main.submit_turn({"declare_all": true})
+		await main.submit_turn({"declared": 0})
 	await _frames(20)
 	_shot("4-end")
 	_scroll_to(main.find_child("ExploitTable", true, false))
 	await _frames(5)
 	_shot("10-end-exploit-log")
+	_scroll_to(main.meta_panel)
+	await create_timer(1.5).timeout
+	_shot("13-badges")
 	main.show_codex()
 	await _frames(10)
 	_shot("11-codex")

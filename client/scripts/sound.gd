@@ -8,7 +8,7 @@ extends Node
 
 const SOUNDS := [
 	"click", "coin", "tax", "share", "loophole", "flaw", "start", "reveal", "refused", "ballot",
-	"sneak", "siren", "discover", "dice",
+	"sneak", "siren", "discover", "dice", "badge",
 ]
 const MUSIC := "theme"
 const PLAYERS := 6
