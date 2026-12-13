@@ -11,6 +11,7 @@ const SPRITES := [
 	"you", "bot", "hidden", "model", "compute", "tokens", "power", "sound", "mute", "music",
 	"house", "hole", "scaffold", "rack", "tower", "lantern", "shortcut", "tree", "scroll", "board",
 	"ballot", "box", "chain", "padlock", "medal", "crown", "eye", "eye_shut",
+	"flag", "trophy",
 ]
 const SIZE := 16
 const SCALE := 2

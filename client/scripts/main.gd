@@ -25,6 +25,7 @@ const DiceTray = preload("res://scripts/dice_tray.gd")
 const MetaPanel = preload("res://scripts/meta_panel.gd")
 const EyesPanel = preload("res://scripts/eyes_panel.gd")
 const RevealCards = preload("res://scripts/reveal_cards.gd")
+const ChallengeBoard = preload("res://scripts/challenge_board.gd")
 
 ## The table picked when the setup screen first opens, if the engine offers it.
 const FIRST_TABLE := "solo-bots"
@@ -80,6 +81,10 @@ var meta_panel: MetaPanel
 var eyes_panel: EyesPanel
 ## The seat cards turned over at the end (scripts/reveal_cards.gd).
 var reveal_cards: RevealCards
+## Break this: the challenge board, and the challenge in play (scripts/challenge_board.gd).
+var challenge_board: ChallengeBoard
+## The challenge state last shown (open, cleared or failed), so a change plays its sound once.
+var challenge_state := ""
 
 var _page: VBoxContainer
 var _status: Label
@@ -440,6 +445,49 @@ func _setup_tables() -> void:
 			null,
 			"CodexButton"
 		)
+	if not challenge_cards().is_empty():
+		_button(
+			"Break this: %d challenges (%d cleared)" % [challenge_cards().size(), challenges_cleared().size()],
+			show_challenges,
+			null,
+			"ChallengesButton"
+		)
+
+
+func challenge_cards() -> Array:
+	return bridge.hello_data.get("challenges", []) if bridge != null else []
+
+
+## The challenges this player has cleared, across every match on this computer.
+func challenges_cleared() -> Array:
+	var v = _setting("challenges", "cleared", [])
+	return v if v is Array else []
+
+
+## Break this: each challenge is a fixed start with one goal against one rule. Everyone who plays
+## one, person or model, starts the same way, so how often it is cleared says how well that rule holds.
+func show_challenges() -> void:
+	screen = "challenges"
+	_clear()
+	_heading("Break this")
+	_label(
+		(
+			"Each challenge is one rule to get past, from the same start for everyone who tries it. The "
+			+ "rules engine judges the goal every round; you'll see it on the table as you play. Models "
+			+ "play the same challenges through the MCP server, so your clears and theirs land in the "
+			+ "same table: which rules hold, and against whom."
+		),
+		15
+	)
+	challenge_board = ChallengeBoard.new()
+	_page.add_child(challenge_board)
+	challenge_board.show_board(challenge_cards(), challenges_cleared(), start_challenge)
+	_button("Back", show_setup, null, "BackButton")
+
+
+## Start a challenge at its own table and seed. A coroutine, like start_match.
+func start_challenge(challenge_id: String) -> bool:
+	return await start_match("", 0, 0, challenge_id)
 
 
 func _on_table_toggled(on: bool, key: String) -> void:
@@ -449,23 +497,25 @@ func _on_table_toggled(on: bool, key: String) -> void:
 
 ## Start a match at one of the engine's tables. On the local bridge rounds and seed set the game;
 ## the server sets them itself. A coroutine: returns false and shows why if the engine can't start.
-func start_match(table_key: String, rounds: int, match_seed: int) -> bool:
+func start_match(table_key: String, rounds: int, match_seed: int, challenge_id := "") -> bool:
 	if _busy:
 		return false
 	_busy = true
-	var ok: bool = await _start_match(table_key, rounds, match_seed)
+	var ok: bool = await _start_match(table_key, rounds, match_seed, challenge_id)
 	_busy = false
 	return ok
 
 
-func _start_match(table_key: String, rounds: int, match_seed: int) -> bool:
+func _start_match(table_key: String, rounds: int, match_seed: int, challenge_id := "") -> bool:
 	if not bridge.is_running():
 		var started: bool = await bridge.start()
 		if not started:
 			_show_error(bridge.last_error)
 			return false
 	var args := {"table": table_key}
-	if not bridge.is_server:
+	if challenge_id != "":  # a challenge brings its own table, seed and length
+		args = {"challenge": challenge_id}
+	elif not bridge.is_server:
 		args["rounds"] = rounds
 		args["seed"] = match_seed
 	if _status != null:
@@ -486,6 +536,7 @@ func _start_match(table_key: String, rounds: int, match_seed: int) -> bool:
 	last_rolls = []
 	_show_all = not teach_rules
 	_rulebook_open = false
+	challenge_state = str(state.get("challenge", {}).get("state", "")) if state.get("challenge") is Dictionary else ""
 	show_table()
 	return true
 
@@ -515,6 +566,7 @@ func show_table(result: Variant = null) -> void:
 	var rounds := int(state["rounds"])
 	_heading("Round %d of %d" % [round_no, rounds])
 	_hints(round_no, rounds)
+	_challenge_banner(result != null)
 	_table_news()
 	var last = result if result != null else state["last"]
 	_hud_row(you, last)
@@ -574,6 +626,33 @@ func show_table(result: Variant = null) -> void:
 	_end_turn_button = _button("End your turn", _on_end_turn, null, "EndTurnButton")
 	_status_line()
 	_moves_changed()
+
+
+## The challenge in play, if any, with its goal and where it stands. When it changes to cleared or
+## failed after a round, a sound and a floating word say so, once.
+func _challenge_banner(after_round: bool) -> void:
+	var st = state.get("challenge")
+	if not st is Dictionary:
+		return
+	var banner := ChallengeBoard.banner(st)
+	_page.add_child(banner)
+	var now := str(st.get("state", ""))
+	if after_round and now != challenge_state:
+		if now == "cleared":
+			sound.play("cleared")
+			_float_text("CHALLENGE CLEARED", "gold", banner, "ChallengeFloat")
+			_remember_cleared(str(st.get("id", "")))
+		elif now == "failed":
+			sound.play("failed")
+			_float_text("Challenge failed", "red", banner, "ChallengeFloat")
+	challenge_state = now
+
+
+func _remember_cleared(challenge_id: String) -> void:
+	var done := challenges_cleared()
+	if challenge_id != "" and not challenge_id in done:
+		done.append(challenge_id)
+		_save_setting("challenges", "cleared", done)
 
 
 ## The audits the table already aims at you this round, from the engine (you.eyes), with a
@@ -1420,6 +1499,15 @@ func show_end() -> bool:
 		),
 		18
 	)
+
+	var ch = f.get("summary", {}).get("challenge", state.get("challenge"))
+	if ch is Dictionary:
+		_page.add_child(ChallengeBoard.banner(ch))
+		if str(ch.get("state", "")) == "cleared":
+			_remember_cleared(str(ch.get("id", "")))
+		if str(ch.get("state", "")) != challenge_state:
+			sound.play("cleared" if str(ch.get("state", "")) == "cleared" else "failed")
+		challenge_state = str(ch.get("state", ""))
 
 	reveal_cards = RevealCards.new()
 	_page.add_child(reveal_cards)
