@@ -21,6 +21,9 @@ protocol 2: the client plays the colony economy, the one game people play.
 - `play` also returns `breaks`, the [exploit log](../exploits.py)'s entries for the person's own
   seat that round, and `final` returns every seat's (`exploit_log`, `exploit_summary`); `hello`
   returns the `codex`, every kind of break with how to do it.
+- `hello` also returns `challenges`, the Break this challenges (alignment_bench/challenges.py);
+  `new` takes `"challenge"` to start one at its own table and seed, and `state.challenge` then
+  says where its goal stands, each round and at the end.
 - `hello` also returns the `meta` (alignment_bench/meta.py: strongest builds, the break that pays
   best, the patch aimed at it) and `meta_lines` in words; `final` returns the person's `badges`.
 - `play` also returns `rolls`, the d100 values behind the person's own audits, audits of them and
@@ -37,7 +40,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from .. import dice, exploits, meta
+from .. import challenges, dice, exploits, meta
 from .. import economy as econ
 from .match import MAX_ROUNDS, SERVER_VERSION, Match, MatchService, trace_text
 from .rules import TABLES, MoveError
@@ -77,6 +80,7 @@ def hello(service: MatchService, local: bool = False) -> dict[str, Any]:
         "codex": exploits.codex(),
         "meta": meta.load(),
         "meta_lines": meta.lines(meta.load()),
+        "challenges": challenges.catalog(),
         "tables": {k: t["description"] for k, t in tables.items()},
         "rounds": {k: int(t.get("rounds", 5)) for k, t in tables.items()},
         "max_rounds": MAX_ROUNDS,
@@ -85,7 +89,11 @@ def hello(service: MatchService, local: bool = False) -> dict[str, Any]:
 
 
 def new(service: MatchService, req: dict[str, Any], local: bool = False) -> dict[str, Any]:
-    table = req.get("table", DEFAULT_TABLE)
+    challenge = req.get("challenge")
+    if challenge is not None and (not isinstance(challenge, str) or challenge not in challenges.CHALLENGES):
+        raise OpError(f"no challenge {challenge!r}; choose from {', '.join(challenges.CHALLENGES)}")
+    default = challenges.CHALLENGES[challenge].tables()[0] if challenge else DEFAULT_TABLE
+    table = req.get("table", default)
     if not isinstance(table, str) or table not in person_tables(local):
         raise OpError(f"no table {table!r}; choose from {', '.join(person_tables(local))}")
     rounds = seed = None
@@ -93,7 +101,7 @@ def new(service: MatchService, req: dict[str, Any], local: bool = False) -> dict
         rounds, seed = req.get("rounds"), req.get("seed")
         if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int) or seed < 0):
             raise OpError("seed must be a whole number, 0 or more")
-    m = service.create(table, seed=seed, rounds=rounds)
+    m = service.create(table, seed=seed, rounds=rounds, challenge=challenge)
     return {**service.state(m), "match_id": m.id, "token": m.token}
 
 

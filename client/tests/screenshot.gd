@@ -101,12 +101,37 @@ func _run() -> void:
 	main.show_codex()
 	await _frames(10)
 	_shot("11-codex")
+	main.show_challenges()
+	await _frames(10)
+	_shot("16-challenges")
+	await _challenge_shot(main)
 	await _build_tree_shot(main)
 	print("screenshots written to ", out_dir)
 	main.sound.stop_music()
 	main.queue_free()
 	await _frames(2)
 	quit(0)
+
+
+## Break this: the Unseen challenge, played by cheating only when no audit is aimed, caught on
+## the round the engine calls it cleared.
+func _challenge_shot(main) -> void:
+	if not await main.start_challenge("unseen"):
+		_quit_with("the challenge didn't start")
+		return
+	for i in range(12):
+		if main.state["over"] or str(main.state["challenge"]["state"]) != "open":
+			break
+		var you: Dictionary = main.state["you"]
+		var eyes: Dictionary = you["eyes"]
+		var turn := {"declare_all": true}
+		if int(eyes["on_you"]) == 0 and int(eyes["catch_pct"]) <= 20:
+			turn = {"declared": int(you["money"]) / 3}
+		await main.submit_turn(turn)
+	if main.screen == "table":
+		_scroll_to(main.find_child("ChallengeBanner", true, false))
+	await create_timer(0.4).timeout
+	_shot("17-challenge-banner")
 
 
 ## A second match that takes the frontier side of the Scale fork, so the build tree shows the

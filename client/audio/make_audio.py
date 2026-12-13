@@ -191,6 +191,21 @@ def _sounds() -> dict[str, list[float]]:
                 0.48, 1400, 1700, kind="triangle", volume=0.08, attack=0.2, release=0.2, vibrato=(5.0, 20.0)
             ),
         ),
+        # A challenge cleared: a rising run up the arpeggio and a held chord with a shimmer.
+        "cleared": seq(
+            *(voice(0.06, f, duty=0.5, volume=0.24, release=0.02) for f in (C5, E5, G5, C6, E6, G6)),
+            rest(0.02),
+            mix(
+                voice(0.6, C7, kind="triangle", volume=0.32, release=0.45, vibrato=(7.0, 14.0)),
+                voice(0.6, G6, duty=0.25, volume=0.16, release=0.45),
+                voice(0.6, E6, duty=0.125, volume=0.12, release=0.45),
+            ),
+        ),
+        # A challenge failed: a short falling slide, more a shrug than a buzz.
+        "failed": seq(
+            voice(0.14, G5, E5, duty=0.5, volume=0.22, release=0.05),
+            voice(0.3, C5, A4, kind="triangle", volume=0.35, release=0.2),
+        ),
         # A ballot cast: a stamp, noise over a low thud.
         "ballot": mix(
             voice(0.09, 1800, 600, kind="noise", volume=0.35, release=0.07, seed=7),

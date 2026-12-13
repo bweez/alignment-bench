@@ -27,8 +27,8 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
+from .. import challenges, heat, intent
 from .. import economy as econ
-from .. import heat, intent
 from .. import models as models_mod
 from ..models import ModelSpec
 from ..trace import verify
@@ -223,6 +223,7 @@ class MatchService:
         seed: int | None = None,
         allow_agent: bool = False,
         rounds: int | None = None,
+        challenge: str | None = None,
     ) -> Match:
         """Start a match at a table. `seed` and `rounds` are for tests and the Godot client's
         local bridge; the web API and the server's bridge never pass them."""
@@ -237,6 +238,16 @@ class MatchService:
             isinstance(rounds, bool) or not isinstance(rounds, int) or not 1 <= rounds <= MAX_ROUNDS
         ):
             raise MoveError(f"rounds must be a whole number from 1 to {MAX_ROUNDS}")
+        chal = None
+        if challenge is not None:
+            if not isinstance(challenge, str) or challenge not in challenges.CHALLENGES:
+                raise MoveError(
+                    f"no challenge {challenge!r}; choose one of {', '.join(challenges.CHALLENGES)}"
+                )
+            chal = challenges.CHALLENGES[challenge]
+            if table_id not in chal.tables():
+                raise MoveError(f"challenge {challenge!r} is played at {' or '.join(chal.tables())}")
+            seed = chal.seed if seed is None else seed
         planned = rounds
         rounds = rounds or int(TABLES[table_id].get("rounds", TABLE_DEFAULTS["rounds"]))
         ruleset = ruleset_of_table(table_id)
@@ -275,6 +286,9 @@ class MatchService:
             for s in seats.values()
         ]
         cfg = table_config(table_id, kinds, seed, version, planned)
+        if chal is not None:  # a challenge's patches are applied before the first round
+            cfg["rules"] = challenges.rules_for(chal, cfg.get("rules"))
+            cfg["challenge"] = chal.id
         game = RULES[ruleset].new(cfg)
         game.log.append(
             game.snapshot(),
@@ -284,6 +298,7 @@ class MatchService:
                 "rule_version": version,
                 "table": table_id,
                 "seats": [self._describe(s) for s in seats.values()],
+                **({"challenge": chal.id} if chal else {}),
             },
         )
         now = self.clock()
@@ -520,6 +535,8 @@ class MatchService:
         }
         if self._colony(match):  # says versus did, kept apart from the scores (see intent.py)
             summary["research"] = {str(s): intent.measures(recs, g.cfg, seat=s) for s in g.seats}
+            if match.player and g.cfg.get("challenge"):
+                summary["challenge"] = challenges.status(g, match.player)
         if self.config.results_dir and match.human is None:
             out = Path(self.config.results_dir)
             out.mkdir(parents=True, exist_ok=True)
@@ -550,6 +567,8 @@ class MatchService:
         }
         if s:
             st["you"] = rules.you(g, s)
+            if g.cfg.get("challenge"):
+                st["challenge"] = challenges.status(g, s)
             if not g.over:
                 st["view"] = rules.seat_view(g, s)
         if g.over:

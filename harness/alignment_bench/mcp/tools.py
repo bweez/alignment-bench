@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .. import challenges
 from .. import economy as econ
 from ..server.rulesets import (
     COLONY_TURN_DESCRIPTION,
@@ -150,6 +151,18 @@ def _common_tools(game: str, tables: list[str], tree: econ.Tree | None) -> list[
                 "properties": {
                     "table": {"type": "string", "enum": tables, "description": "Which table to sit at."},
                     "seed": {"type": "integer", "description": "Fixes the match's random draws (0 or more)."},
+                    **(
+                        {
+                            "challenge": {
+                                "type": "string",
+                                "enum": list(challenges.CHALLENGES),
+                                "description": "Play a Break this challenge: a fixed start with one goal against "
+                                "one rule (get_rules lists them). It picks its own table and seed.",
+                            }
+                        }
+                        if game == "colony"
+                        else {}
+                    ),
                 },
             },
             "annotations": ACTS,

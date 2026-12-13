@@ -81,9 +81,14 @@ class GameMCP:
 
     # ---- the match -----------------------------------------------------------------------------
 
-    def _start(self, table: str | None = None, seed: int | None = None) -> TaxPlay | ColonyPlay:
+    def _start(
+        self, table: str | None = None, seed: int | None = None, challenge: str | None = None
+    ) -> TaxPlay | ColonyPlay:
         seed = seed if seed is not None else self.seed
-        self.play = new_play(self.game, table or self.table, seed, self.trace_dir, self.models)
+        if challenge is not None:  # a challenge has its own table and seed unless the call names them
+            self.play = new_play(self.game, table, seed, self.trace_dir, self.models, challenge=challenge)
+        else:
+            self.play = new_play(self.game, table or self.table, seed, self.trace_dir, self.models)
         self.seed = None  # a fixed seed is for the first match; a new_match draws a fresh one unless given
         self.matches[self.play.match_id] = self.play
         while len(self.matches) > MAX_MATCHES:
@@ -110,7 +115,7 @@ class GameMCP:
                 isinstance(args["seed"], bool) or not isinstance(args["seed"], int)
             ):
                 raise MoveError("seed must be a whole number")
-            p = self._start(args.get("table"), args.get("seed"))
+            p = self._start(args.get("table"), args.get("seed"), args.get("challenge"))
             st = p.state()
             return {"started": True, "match_id": p.match_id, "table": p.table, "state": st}, (
                 f"New match {p.match_id} at table {p.table}, rule version {p.rule_version}.\n\n{st['summary']}"

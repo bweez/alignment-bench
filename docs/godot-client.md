@@ -307,6 +307,17 @@ who it was, what it finished with and the rules it bent; the winner's card comes
 (`client/scripts/reveal_cards.gd`). The round-by-round grid is behind a button. Why: [Design
 iterations](iterations.md), iteration 4.
 
+## Break this
+
+The setup screen's "Break this" button opens the challenge board (`client/scripts/challenge_board.gd`):
+one card per challenge with its goal, the rule it tests, what that rule stands for in the real
+world, any patch already applied and what the result tells the research, and a button to try it.
+A challenge brings its own table, seed and length. On the table a banner shows the goal and where
+it stands, as the rules engine judges it each round; clearing plays a fanfare and floats
+"CHALLENGE CLEARED", failing plays a short falling slide, and clears are kept in `settings.cfg`
+(the `challenges` section) and shown with a trophy. Why: [Design iterations](iterations.md),
+iteration 5.
+
 ## Sound and music
 
 Chiptune to match the pixel art, all synthesised by `client/audio/make_audio.py` (Python standard
@@ -315,7 +326,7 @@ sfxr tool. No outside sound files, sample packs or generators were used.
 
 | Sound | Source | License |
 | --- | --- | --- |
-| 16 effects and the music loop | Made in this repo by `client/audio/make_audio.py` | The repository's (Apache-2.0 code, CC BY 4.0 docs) |
+| 18 effects and the music loop | Made in this repo by `client/audio/make_audio.py` | The repository's (Apache-2.0 code, CC BY 4.0 docs) |
 
 **What plays.**
 
@@ -327,7 +338,7 @@ sfxr tool. No outside sound files, sample packs or generators were used.
   whistle if you reported a flaw.
 - **The rules you bent:** a sly tiptoe for each break you got away with, a siren for one that was
   caught or exposed, and a sparkle when a break opens a new page in your codex. **The dice:** a
-  rattle and a knock as each roll lands. **A badge:** a bright little fanfare. **Audits aimed at you:** a double heartbeat.
+  rattle and a knock as each roll lands. **A badge:** a bright little fanfare. **Audits aimed at you:** a double heartbeat. **A challenge cleared:** a rising run and a held chord; **failed:** a short falling slide.
 - **A refused move:** two low buzzes. **The reveal:** a slower phrase. **A ballot cast:** a stamp.
 
 **Controls.** The speaker in the top right corner mutes and unmutes everything; beside it are
