@@ -144,3 +144,13 @@ func test_a_flat_tree_lays_out_in_order_and_an_older_engine_still_draws() -> voi
 	assert_eq(t._slot["b"], Vector2(0, 1))
 	assert_eq(t.states["a"], "buyable")
 	assert_eq(t.states["b"], "blocked", "with no reasons sent, anything not buyable reads as blocked")
+
+
+func test_tiles_show_costs_as_icons_and_ranks_owned() -> void:
+	var t := _tree(YOU, [])
+	var auto_cost := t.nodes["automate_research"].find_child("Cost", true, false) as Control
+	assert_not_null(auto_cost.find_child("Cost_compute", true, false))
+	assert_not_null(auto_cost.find_child("Cost_power", true, false))
+	assert_null(auto_cost.find_child("Cost_money", true, false), "only what it costs is shown")
+	var rent_cost := t.nodes["rent_cluster"].find_child("Cost", true, false) as Control
+	assert_eq((rent_cost.get_child(0) as Label).text, "1/3 ", "a ranked upgrade shows the ranks owned")

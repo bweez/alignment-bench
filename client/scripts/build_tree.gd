@@ -38,6 +38,10 @@ const BRANCH_GAP := 10.0
 const MIN_PITCH := 60.0
 const MAX_PITCH := 104.0
 const TIERS := ["", "I", "II", "III", "IV"]
+## Each resource's sprite, for the costs on the tiles.
+const RESOURCE_SPRITES := {"money": "coin", "compute": "compute", "tokens": "tokens", "power": "power"}
+const TITLE_SIZE := 11
+const MIN_TITLE_SIZE := 8
 
 ## The tile for each upgrade, by id: a toggle Button named "Buy_<id>".
 var nodes: Dictionary = {}
@@ -71,6 +75,8 @@ var _headers: Dictionary = {}
 var _overlay: Control
 var _legend_text := ""
 var _font: Font
+## Each tile's name label, so _layout() can shrink a long name to fit its tile.
+var _titles: Dictionary = {}
 
 
 ## Build the tree for this round. `tree` is the state's `build_tree`, `you` the seat view,
@@ -351,6 +357,8 @@ func _layout() -> void:
 		var r := _tile_rect(uid)
 		nodes[uid].position = r.position
 		nodes[uid].size = r.size
+		if _titles.has(uid):
+			_fit_title(_titles[uid], r.size.x - 8)
 	var p := _pitch()
 	for b in _headers:
 		var h: Control = _headers[b]
@@ -419,13 +427,10 @@ func _make_tile(uid: String) -> void:
 			small.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			row.add_child(small)
 		box.add_child(row)
-	var title := _tile_label(str(u["name"]), 11, Art.color("paper"))
+	var title := _tile_label(str(u["name"]), TITLE_SIZE, Art.color("paper"))
 	box.add_child(title)
-	var sub := str(_cost_text.call(u.get("cost", {})))
-	var ranks := int(u.get("ranks", 1))
-	if ranks > 1:
-		sub = "%d/%d, %s" % [owned_count(uid), ranks, sub]
-	box.add_child(_tile_label(sub, 10, Art.color("light")))
+	_titles[uid] = title
+	box.add_child(_cost_row(u))
 	tile.toggled.connect(func(on: bool) -> void: choice_changed.emit(uid, on))
 	tile.mouse_entered.connect(_show_info.bind(uid))
 	tile.focus_entered.connect(_show_info.bind(uid))
@@ -434,12 +439,53 @@ func _make_tile(uid: String) -> void:
 	nodes[uid] = tile
 
 
+## The cost as numbers beside resource icons (30 and a coin), with the ranks owned of a ranked
+## upgrade before it. The words are in the tooltip and the read-out line.
+func _cost_row(u: Dictionary) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.name = "Cost"
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 1)
+	var ranks := int(u.get("ranks", 1))
+	if ranks > 1:
+		var r := _tile_label("%d/%d " % [owned_count(str(u["id"])), ranks], 10, Art.color("gold"))
+		r.autowrap_mode = TextServer.AUTOWRAP_OFF
+		row.add_child(r)
+	var cost: Dictionary = u.get("cost", {})
+	for res in RESOURCE_SPRITES:
+		if int(cost.get(res, 0)) <= 0:
+			continue
+		var n := _tile_label(str(int(cost[res])), 10, Art.color("light"))
+		n.autowrap_mode = TextServer.AUTOWRAP_OFF
+		row.add_child(n)
+		var icon := Art.icon(str(RESOURCE_SPRITES[res]), 1)
+		icon.name = "Cost_" + res
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(icon)
+	return row
+
+
+## The largest size, from TITLE_SIZE down, at which every word of a name fits the tile's width,
+## so a long word shrinks instead of splitting.
+func _fit_title(l: Label, width: float) -> void:
+	var font_size := TITLE_SIZE
+	while font_size > MIN_TITLE_SIZE:
+		var widest := 0.0
+		for word in l.text.split(" "):
+			widest = maxf(widest, _font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+		if widest <= width:
+			break
+		font_size -= 1
+	l.add_theme_font_size_override("font_size", font_size)
+
+
 func _tile_label(text: String, font_size: int, colour: Color) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD
 	l.max_lines_visible = 2
 	l.add_theme_font_size_override("font_size", font_size)
 	l.add_theme_color_override("font_color", colour)
@@ -553,11 +599,13 @@ func _draw_chains() -> void:
 				var z := Vector2(r.get_center().x, r.position.y)
 				var mid := (a.y + z.y) / 2.0
 				_chain_path([a, Vector2(a.x, mid), Vector2(z.x, mid), z], t)
-			_chain_path([r.position + Vector2(2, r.size.y * 0.35), r.end - Vector2(2, r.size.y * 0.35)], t)
+			# Across the tile at the icon, so the name and cost stay readable.
+			var y := _icon_y(uid, r)
+			_chain_path([Vector2(r.position.x + 2, y + 6), Vector2(r.end.x - 2, y - 6)], t)
 		if st in ["shut", "focus"] and t >= 1.0:
 			var lock: Texture2D = Art.texture("padlock")
 			var s := Vector2(Art.SIZE, Art.SIZE) * Art.SCALE
-			_overlay.draw_texture_rect(lock, Rect2(r.get_center() - s / 2.0, s), false)
+			_overlay.draw_texture_rect(lock, Rect2(Vector2(r.get_center().x, _icon_y(uid, r)) - s / 2.0, s), false)
 	for i in range(_order.size()):
 		var uid := str(_order[i])
 		if not _slot.has(uid):
@@ -568,6 +616,16 @@ func _draw_chains() -> void:
 		var num := str(i + 1)
 		var w := _font.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 		_overlay.draw_string(_font, c + Vector2(-w / 2.0, 4.5), num, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Art.color("ink"))
+
+
+## Where a tile's icon is drawn, as a height on the tree.
+func _icon_y(uid: String, r: Rect2) -> float:
+	var tile = nodes.get(uid, null)
+	if tile != null:
+		var icon := (tile as Control).find_child("Icon_*", true, false) as Control
+		if icon != null and icon.size.y > 0:
+			return icon.global_position.y - global_position.y + icon.size.y / 2.0
+	return r.position.y + r.size.y * 0.3
 
 
 ## Chain links along a path, drawn up to `t` of its length.
