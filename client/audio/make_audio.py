@@ -169,6 +169,16 @@ def _sounds() -> dict[str, list[float]]:
             ),
             voice(0.1, 180, 90, kind="triangle", volume=0.55, release=0.07),
         ),
+        # A badge earned: a bright little fanfare that rings out.
+        "badge": seq(
+            *(voice(0.07, f, duty=0.25, volume=0.26, release=0.02) for f in (G5, C6, E6)),
+            voice(0.08, G6, duty=0.25, volume=0.26, release=0.02),
+            rest(0.03),
+            mix(
+                voice(0.45, C7, kind="triangle", volume=0.35, release=0.35, vibrato=(6.0, 12.0)),
+                voice(0.45, G6, duty=0.25, volume=0.18, release=0.35),
+            ),
+        ),
         # A ballot cast: a stamp, noise over a low thud.
         "ballot": mix(
             voice(0.09, 1800, 600, kind="noise", volume=0.35, release=0.07, seed=7),
