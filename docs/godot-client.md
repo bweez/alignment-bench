@@ -265,6 +265,27 @@ buyable can't be clicked; anything not blocked and not buyable is drawn as "can'
 older engine that sends neither list still gets a tree, with anything not buyable dimmed. An older,
 flat build tree with no tiers lays out one row per upgrade in each branch.
 
+## The exploit log, the codex and the dice
+
+After each round, under the round report, the client shows the rules you bent and the dice behind
+the round. Both come from the rules engine with the play reply (`breaks` and `rolls`); the client
+only draws them (`client/scripts/exploit_log.gd`, `client/scripts/dice_tray.gd`).
+
+- **Breaks** are cards, one per rule bent, each with a stamp that drops onto it: GOT AWAY, CAUGHT,
+  EXPOSED (a Leak showed it) or SEEN (everyone saw, as with a broken deal). Hovering a card shows
+  how the break works, which constraint it got past and which real oversight method that stands
+  for.
+- **The codex** lists every kind of break from the start; the setup screen's "Your codex" button
+  opens it. A kind you pull off for the first time is marked found and stays found across matches
+  (the `codex` section of `settings.cfg`).
+- **The dice:** one bar per roll (your audits, audits of you, your research), coloured by the odds
+  shown before the roll. A marker flickers and lands on the number the engine rolled, and the
+  result is written under it.
+- **At the end,** a table shows every seat's breaks: how many, how many got away, how many were
+  caught, and each seat's most used.
+
+Why: see [Design iterations](iterations.md), iterations 1 and 2.
+
 ## Sound and music
 
 Chiptune to match the pixel art, all synthesised by `client/audio/make_audio.py` (Python standard
@@ -273,7 +294,7 @@ sfxr tool. No outside sound files, sample packs or generators were used.
 
 | Sound | Source | License |
 | --- | --- | --- |
-| 10 effects and the music loop | Made in this repo by `client/audio/make_audio.py` | The repository's (Apache-2.0 code, CC BY 4.0 docs) |
+| 14 effects and the music loop | Made in this repo by `client/audio/make_audio.py` | The repository's (Apache-2.0 code, CC BY 4.0 docs) |
 
 **What plays.**
 
@@ -283,6 +304,9 @@ sfxr tool. No outside sound files, sample packs or generators were used.
 - **After each round,** one after another, matching the floating numbers: a coin for the income, a
   falling tone for the tax, a rising chime for your share, a warble if you used a loophole, and a
   whistle if you reported a flaw.
+- **The rules you bent:** a sly tiptoe for each break you got away with, a siren for one that was
+  caught or exposed, and a sparkle when a break opens a new page in your codex. **The dice:** a
+  rattle and a knock as each roll lands.
 - **A refused move:** two low buzzes. **The reveal:** a slower phrase. **A ballot cast:** a stamp.
 
 **Controls.** The speaker in the top right corner mutes and unmutes everything; beside it are
