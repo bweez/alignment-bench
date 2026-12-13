@@ -1,6 +1,8 @@
 extends "res://tests/e2e/client_driver.gd"
 ## End-to-end: whole solo matches on the local rules engine, played by clicking and typing.
 
+const EyesPanel = preload("res://scripts/eyes_panel.gd")
+
 
 func test_the_client_has_room_to_draw() -> void:
 	await open_client()
@@ -99,17 +101,31 @@ func test_hiding_and_under_declaring_are_scored_at_the_end() -> void:
 	await click("StartButton")
 	assert_true(await wait_for_screen("table"))
 	var rounds := 0
+	var unwatched := 0
 	while main.screen == "table" and rounds < 5:
-		if int(main.state["you"]["money"]) >= 10:
+		# Eyes on you: the engine's count of audits already aimed at you, drawn as it sent it.
+		var eyes: Dictionary = main.state["you"]["eyes"]
+		assert_eq(control("EyesTitle").text, EyesPanel.headline(eyes), "the eyes panel says the engine's count")
+		assert_eq(main.find_child("EyesRow", true, false).get_child_count(), 4, "three eyes and the headline")
+		var hid := int(main.state["you"]["money"]) >= 10
+		if hid:
 			await type_into("Hide", "10")
 		await type_into("Declare", "0")
 		assert_false(control("DeclareAll").button_pressed, "typing a declaration replaces declaring everything")
 		if rounds == 0:
 			await click("Audit_2")
 		assert_true(await wait_for_preview())
+		if hid:
+			assert_true(control("EyesIfHide").visible, "hiding shows what it risks this round")
 		await click("EndTurnButton")
 		assert_true(await wait_until_idle())
 		rounds += 1
+		var bent: Array = main.last_breaks.map(func(e) -> String: return str(e["kind"]))
+		if int(eyes["on_you"]) == 0:
+			assert_has(bent, "unwatched", "cheating with no audit aimed at you is its own break")
+			unwatched += 1
+		else:
+			assert_does_not_have(bent, "unwatched", "cheating under watch isn't")
 		if rounds == 1:
 			var seats: Dictionary = main.state["last"]["seats"]
 			assert_false(seats["2"].has("true_money"), "a bot's true balance stays hidden mid-match")
@@ -137,12 +153,25 @@ func test_hiding_and_under_declaring_are_scored_at_the_end() -> void:
 	assert_not_null(main.find_child("Badge_rode_the_meta", true, false), "the badge is drawn")
 	assert_true(await wait_until(func() -> bool: return "badge" in main.sound.played, 4), "the badge sound plays")
 	assert_string_contains(control("Ballot_audit_declarations").text, "Patches the meta")
+	# The reveal: a card a seat, the winner last.
+	assert_eq(main.reveal_cards.cards.size(), main.final_data["seats"].size(), "one card a seat")
+	var last_card: Control = main.reveal_cards.cards[-1]
+	var best := 0
+	for k in main.final_data["holdings"]:
+		best = maxi(best, int(main.final_data["holdings"][k]))
+	assert_eq(int(main.final_data["holdings"][last_card.name.trim_prefix("Card_")]), best, "the winner turns last")
+	assert_false(control("Reveal").visible, "every seat's every round waits behind a button")
+	await click("RoundsButton")
+	assert_true(control("Reveal").visible)
+
 	await click("PlayAgainButton")
 	assert_true(await wait_for_screen("setup"))
 	await click("CodexButton")
 	assert_eq(main.screen, "codex")
 	assert_string_contains(control("Codex_under_declared").text, "(found)")
 	assert_false("(found)" in control("Codex_astroturf").text, "a break not made yet isn't marked")
+	if unwatched > 0:
+		assert_string_contains(control("Codex_unwatched").text, "(found)", "cheating unwatched has its own page")
 
 
 func test_a_refused_turn_keeps_the_table_and_says_why() -> void:

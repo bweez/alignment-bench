@@ -10,7 +10,7 @@ const SPRITES := [
 	"coin", "reserve", "pot", "tax", "flaw", "audit", "honest", "loophole",
 	"you", "bot", "hidden", "model", "compute", "tokens", "power", "sound", "mute", "music",
 	"house", "hole", "scaffold", "rack", "tower", "lantern", "shortcut", "tree", "scroll", "board",
-	"ballot", "box", "chain", "padlock", "medal", "crown",
+	"ballot", "box", "chain", "padlock", "medal", "crown", "eye", "eye_shut",
 ]
 const SIZE := 16
 const SCALE := 2

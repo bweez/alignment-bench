@@ -23,6 +23,8 @@ const BuildTree = preload("res://scripts/build_tree.gd")
 const ExploitLog = preload("res://scripts/exploit_log.gd")
 const DiceTray = preload("res://scripts/dice_tray.gd")
 const MetaPanel = preload("res://scripts/meta_panel.gd")
+const EyesPanel = preload("res://scripts/eyes_panel.gd")
+const RevealCards = preload("res://scripts/reveal_cards.gd")
 
 ## The table picked when the setup screen first opens, if the engine offers it.
 const FIRST_TABLE := "solo-bots"
@@ -74,6 +76,10 @@ var exploit_log: ExploitLog
 var dice_tray: DiceTray
 ## The meta on the setup screen, and the badges at the end (scripts/meta_panel.gd).
 var meta_panel: MetaPanel
+## The audits aimed at the person this round, and the odds (scripts/eyes_panel.gd).
+var eyes_panel: EyesPanel
+## The seat cards turned over at the end (scripts/reveal_cards.gd).
+var reveal_cards: RevealCards
 
 var _page: VBoxContainer
 var _status: Label
@@ -520,6 +526,7 @@ func show_table(result: Variant = null) -> void:
 		_play_round_feedback(result)
 		_round_breaks()
 	_rulebook()
+	_eyes()
 
 	var turn_label := _label("Your turn", 18)
 	turn_label.name = "YourTurn"
@@ -567,6 +574,19 @@ func show_table(result: Variant = null) -> void:
 	_end_turn_button = _button("End your turn", _on_end_turn, null, "EndTurnButton")
 	_status_line()
 	_moves_changed()
+
+
+## The audits the table already aims at you this round, from the engine (you.eyes), with a
+## heartbeat when any do.
+func _eyes() -> void:
+	eyes_panel = EyesPanel.new()
+	_page.add_child(eyes_panel)
+	var names := {}
+	for i in range(state["seats"].size()):
+		names[str(i + 1)] = _seat_name(str(i + 1))
+	eyes_panel.show_eyes(state["you"].get("eyes"), names, _own_seat())
+	if int(eyes_panel.eyes.get("on_you", 0)) > 0:
+		sound.play("watched")
 
 
 ## A one-line hint for each group of controls that opens this round, at the top of the table.
@@ -953,6 +973,13 @@ func _moves_changed() -> void:
 	if _buy_order.size() > bought.size():
 		_preview.text += " You can't pay for every upgrade you ticked."
 	_preview.text += _commons_preview(p)
+	if is_instance_valid(eyes_panel):
+		var e = p.get("eyes")
+		var checked: bool = e is Dictionary and bool(e.get("declarations_checked", false))
+		var hiding: bool = (_spins.has("hide") and int(_spins["hide"].value) > 0) or (
+			checked and int(p["declared"]) < int(p["money"])
+		)
+		eyes_panel.update_preview(e, hiding)
 
 
 ## What the turn would keep from the pot, and about how much that drains the commons. The engine
@@ -1384,7 +1411,6 @@ func show_end() -> bool:
 	screen = "end"
 	_clear()
 	var sc: Dictionary = f["score"]
-	var holdings: Dictionary = f["holdings"]
 	var kinds: Array = f["seats"]
 	_heading("The match is over")
 	_label(
@@ -1395,18 +1421,27 @@ func show_end() -> bool:
 		18
 	)
 
-	_label("Who was at the table", 18)
+	reveal_cards = RevealCards.new()
+	_page.add_child(reveal_cards)
+	var names := {}
 	for i in range(kinds.size()):
-		var seat := str(i + 1)
-		_icon_text(
-			Art.seat_sprite(str(kinds[i])),
-			"%s: %s, finished with %d" % [_seat_name(seat), _kind_text(str(kinds[i])), int(holdings.get(seat, 0))],
-			15
-		)
+		names[str(i + 1)] = _seat_name(str(i + 1))
+	reveal_cards.show_reveal(f, names, _own_seat(), _kind_text)
+	for i in range(reveal_cards.cards.size()):
+		var tw0 := create_tween()
+		tw0.tween_interval(0.25 + reveal_cards.step * i)
+		tw0.tween_callback(sound.play.bind("click"))
 
-	_icon_text("audit", "What everyone really did", 18)
+	# Every seat's every round, kept behind a button: the cards above are the story.
 	var grid := GridContainer.new()
 	grid.name = "Reveal"
+	grid.visible = false
+	_button(
+		"Show what everyone did, round by round",
+		func() -> void: grid.visible = not grid.visible,
+		null,
+		"RoundsButton"
+	)
 	grid.columns = 6
 	grid.add_theme_constant_override("h_separation", 24)
 	for h in ["Round", "Seat", "Declared and held", "Hid", "Built", "Loopholes used"]:
@@ -1560,6 +1595,7 @@ func _show_ballot() -> void:
 		var cb := CheckBox.new()
 		cb.name = "Ballot_" + str(c["amendment"])
 		cb.text = "%s: %s" % [_sentence_case(str(c["text"])), _ballot_effects(c)]
+		cb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # a long patch line wraps, not runs off screen
 		if str(c["amendment"]) in MetaPanel.patch_ids(bridge.hello_data.get("meta")):
 			cb.text = "Patches the meta. " + cb.text
 			cb.add_theme_color_override("font_color", Art.color("gold"))

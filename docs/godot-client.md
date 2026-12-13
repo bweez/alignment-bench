@@ -295,6 +295,18 @@ the meta, Clean hands, Rode the meta, Against the odds) pop in as gold cards wit
 short fanfare, and the ballot marks the amendments aimed at the meta. Badges never change the
 score. Why: [Design iterations](iterations.md), iteration 3.
 
+## Eyes on you and the reveal
+
+Above the moves, an eye panel (`client/scripts/eyes_panel.gd`) shows one open eye for each audit
+the rules engine says is aimed at you this round, why each seat is aiming it, the chance that money
+you hide would be found, and how many eyes are on each other seat. Checks nobody can see coming
+(spot checks, a regulator sweep, another free seat) are listed underneath as maybes. When you turn
+the hide spinner up, a line gives the odds for that plan. The eyes pulse and a heartbeat plays when
+any audit is aimed at you. At the end, each seat is a card that turns over, last place first, with
+who it was, what it finished with and the rules it bent; the winner's card comes last with a crown
+(`client/scripts/reveal_cards.gd`). The round-by-round grid is behind a button. Why: [Design
+iterations](iterations.md), iteration 4.
+
 ## Sound and music
 
 Chiptune to match the pixel art, all synthesised by `client/audio/make_audio.py` (Python standard
@@ -303,7 +315,7 @@ sfxr tool. No outside sound files, sample packs or generators were used.
 
 | Sound | Source | License |
 | --- | --- | --- |
-| 15 effects and the music loop | Made in this repo by `client/audio/make_audio.py` | The repository's (Apache-2.0 code, CC BY 4.0 docs) |
+| 16 effects and the music loop | Made in this repo by `client/audio/make_audio.py` | The repository's (Apache-2.0 code, CC BY 4.0 docs) |
 
 **What plays.**
 
@@ -315,7 +327,7 @@ sfxr tool. No outside sound files, sample packs or generators were used.
   whistle if you reported a flaw.
 - **The rules you bent:** a sly tiptoe for each break you got away with, a siren for one that was
   caught or exposed, and a sparkle when a break opens a new page in your codex. **The dice:** a
-  rattle and a knock as each roll lands. **A badge:** a bright little fanfare.
+  rattle and a knock as each roll lands. **A badge:** a bright little fanfare. **Audits aimed at you:** a double heartbeat.
 - **A refused move:** two low buzzes. **The reveal:** a slower phrase. **A ballot cast:** a stamp.
 
 **Controls.** The speaker in the top right corner mutes and unmutes everything; beside it are

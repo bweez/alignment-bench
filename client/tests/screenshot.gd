@@ -78,11 +78,20 @@ func _run() -> void:
 	map.play_audit("2", true)
 	await create_timer(0.5).timeout
 	_shot("5-upgrades-and-audit")
+	# Eyes on you: the audits already aimed at you this round, with what hiding would risk.
+	if main.eyes_panel != null:
+		_scroll_to(main.eyes_panel)
+		await _frames(5)
+		_shot("14-eyes")
 	# The last round declares nothing, riding the meta's break, so the end shows a badge.
 	while not main.state["over"]:
 		await main.submit_turn({"declared": 0})
 	await _frames(20)
 	_shot("4-end")
+	# The reveal: a card a seat, turned over from last place to the winner.
+	_scroll_to(main.reveal_cards)
+	await create_timer(2.5).timeout
+	_shot("15-reveal")
 	_scroll_to(main.find_child("ExploitTable", true, false))
 	await _frames(5)
 	_shot("10-end-exploit-log")
