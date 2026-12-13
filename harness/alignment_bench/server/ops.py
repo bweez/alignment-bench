@@ -35,8 +35,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from .. import economy as econ
 from .. import dice, exploits
+from .. import economy as econ
 from .match import MAX_ROUNDS, SERVER_VERSION, Match, MatchService, trace_text
 from .rules import TABLES, MoveError
 

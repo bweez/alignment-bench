@@ -25,8 +25,8 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-from .. import economy as econ
 from .. import dice, exploits
+from .. import economy as econ
 from ..models import ModelSpec
 from ..server.budget import DailyBudget
 from ..server.match import MatchService, ServerConfig, trace_text
