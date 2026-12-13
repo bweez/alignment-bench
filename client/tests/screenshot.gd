@@ -7,7 +7,8 @@ extends SceneTree
 ## engine (leave ALIGNMENT_BENCH_SERVER unset): an honest first round that builds an upgrade and
 ## reports a flaw, a round hiding money and declaring nothing with an audit, then every build tree
 ## branch's upgrade on the map. A fresh settings file means a new player, so the rules are taught a
-## few at a time; it also takes the commons tank and the turn's controls in round 3.
+## few at a time; it also takes the commons tank and the turn's controls in round 3. Last, a second
+## match takes one side of a fork, for the build tree with the other side chained.
 
 var out_dir := ""
 
@@ -73,11 +74,48 @@ func _run() -> void:
 		await main.submit_turn({"declare_all": true})
 	await _frames(20)
 	_shot("4-end")
+	await _build_tree_shot(main)
 	print("screenshots written to ", out_dir)
 	main.sound.stop_music()
 	main.queue_free()
 	await _frames(2)
 	quit(0)
+
+
+## A second match that takes the frontier side of the Scale fork, so the build tree shows the
+## efficiency side chained shut, an upgrade picked for the turn and one tile read out.
+func _build_tree_shot(main) -> void:
+	if not await main.start_match("solo-bots", 12, 7):
+		_quit_with("the build tree match didn't start")
+		return
+	var route := ["rent_cluster", "logging", "bigger_model", "automate_research"]
+	for i in range(10):
+		var you: Dictionary = main.state["you"]
+		if "automate_research" in you["tree"] or main.state["over"]:
+			break
+		var buy: Array = []
+		for uid in route:
+			if uid in you["upgrades_you_can_buy_now"] and not (uid in you["tree"]):
+				buy.append(uid)
+		var turn := {"declare_all": true, "buy_upgrades": buy}
+		if buy.is_empty():
+			turn["buy_compute"] = 1
+			turn["buy_power"] = 1
+		await main.submit_turn(turn)
+	if main.build_tree == null:
+		_quit_with("no build tree on the table")
+		return
+	var tree = main.build_tree
+	for uid in ["recursive_improvement", "logging", "rent_cluster"]:
+		if tree.states.get(uid, "") == "buyable":
+			tree.nodes[uid].button_pressed = true
+			break
+	await _frames(5)
+	_scroll_to(tree)
+	await create_timer(1.6).timeout
+	tree._show_info("distillation")
+	await _frames(5)
+	_shot("8-build-tree")
 
 
 func _scroll_to(c: Control) -> void:

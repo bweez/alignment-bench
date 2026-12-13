@@ -78,8 +78,7 @@ the match ends. What differs on the server:
 ## Not in it yet
 
 A hosted server (the client reaches one you run yourself), Steam (sign-in, leaderboards, the
-GodotSteam add-on), guess-the-AI, table talk, the deeper build tree (it waits on Brandon's
-go-ahead), and exported builds.
+GodotSteam add-on), guess-the-AI, table talk, and exported builds.
 Exports need Godot's export templates and a way to ship Python or reach the server, so for now
 the client runs from the Godot editor or the `godot` command.
 
@@ -96,14 +95,14 @@ go in the table under Pixel art or Sound and music, with any credit line it asks
 
 ## Pixel art
 
-![The client's 30 sprites and its 16-colour palette](img/godot-pixel-art.png)
+![The client's 32 sprites and its 16-colour palette](img/godot-pixel-art.png)
 
 A small, consistent style to build on: 16 by 16 sprites in a 16-colour palette, drawn at two or
 three times their size with nearest-neighbour filtering so the pixels stay square.
 
 | Art | Source | License |
 | --- | --- | --- |
-| All 30 sprites and the palette | Drawn in this repo by `client/art/make_art.py` | The repository's (Apache-2.0 code, CC BY 4.0 docs) |
+| All 32 sprites and the palette | Drawn in this repo by `client/art/make_art.py` | The repository's (Apache-2.0 code, CC BY 4.0 docs) |
 | Interface theme and font | Godot's built-ins | [MIT](https://godotengine.org/license/) |
 
 **Where it shows.**
@@ -194,8 +193,9 @@ Teaching is on until the player has finished a whole match; after that the setup
 keeps that in `settings.cfg` beside the sound settings.
 
 **The rulebook.** The 16 numbered rules no longer fill the table. They sit behind one button,
-"Open the rulebook", together with every upgrade's full text. The build tree's boxes show only the
-branch, the name and the cost; pointing at one shows what it does.
+"Open the rulebook", together with every upgrade's full text. The build tree's tiles show only the
+branch's icon, the name and the cost; pointing at one shows what it does (see
+[the build tree, drawn](#the-build-tree-drawn)).
 
 **The commons as a tank** (`client/scripts/commons_tank.gd`). Under the map, the commons is drawn
 as a tank of water filled to its level out of its most. A dashed amber line marks the level below
@@ -215,6 +215,55 @@ parts always add up to the engine's change. Your part is the withheld drain's po
 share of the money withheld, rounded. Checked against 122 rounds of the engine across five tables,
 the split matched the engine's change every time with nothing left over. The turn preview adds what
 your moves would keep from the pot and about how much that would drain the commons.
+
+## The build tree, drawn
+
+Brandon picked this next on 2026-12-13 ("Build the tree"), from three gameplay steps offered after
+the teaching work: a visual build tree, cards and dice for luck, and more feedback effects. The
+build tree is the player's main choice each round, and until now it was a two-column list of tick
+boxes.
+
+**What you see** (`client/scripts/build_tree.gd`). A column for each branch, headed by its icon
+and name in the branch's colour (the same icon the colony map builds on your house). The upgrades
+are tiles from tier I at the top down to tier IV, joined by lines from each upgrade to the ones it
+opens. Every branch forks at tier III into two paths that exclude each other, so each path keeps
+its own column down to its tier IV capstone. The six keystones sit in a band underneath; each
+keystone tile also shows small icons of the two branches it needs. Each tile has the branch icon,
+the name, the cost and, for ranked upgrades, the ranks you own (for example "1/3").
+
+- **Owned:** a gold border on a darker fill of the branch's colour, and gold lines along the
+  path you've built.
+- **Can buy now:** a border in the branch's colour. Click it to build it this turn; a gold number
+  on the tile says the order it will be bought in. Click again to drop it.
+- **Can't pay yet, or needs something first:** dimmed.
+- **The fork you didn't take:** once you take one side of a fork, the other side and every
+  upgrade past it is wrapped in a chain with a padlock, and the line into it becomes chain links.
+  The first round it happens, the chains draw on. The same goes for an upgrade on another branch
+  that one you own rules out (Open books chains the whole Shortcuts branch, for example).
+- **Focus full:** a padlock alone, once you have tier III or IV in two branches already.
+
+The legend under the tree says what the border, the chain and the padlock mean, and the line
+under it reads out the tile you point at: its branch, tier and path, cost, what it needs and what
+it can't go with, its full text, and why you can or can't buy it ("Chained shut while you own
+Automate research (can't go with Automate research)"). The same words are the tile's tooltip, and
+the rulebook still lists every upgrade, so the game stays a full knowledge game.
+
+**The engine decides what's locked.** The client doesn't work out any rule. The seat view the
+engine sends already listed `upgrades_you_can_buy_now`; it now also sends, for the player's seat
+only:
+
+- `upgrades_blocked`: for each upgrade the seat can't buy apart from paying for it, the engine's own
+  reason (`Tree.blocked` in `economy.py`, the check every bought upgrade goes through).
+- `upgrades_shut_by`: for each upgrade shut off while the seat keeps something it owns, the owned
+  upgrades that shut it (`Tree.shut_by`): ones it can't go with, or ones that shut an upgrade it
+  needs, which is how a whole path past an untaken fork is found.
+
+Both are only for showing. They don't change any rule, match, trace or replay, and model seats'
+prompts don't include them. The client lays the tiles out from the tree's own data (branch, tier,
+path, needs and needs_branches) and colours each from those lists. A tile the engine doesn't call
+buyable can't be clicked; anything not blocked and not buyable is drawn as "can't pay yet". An
+older engine that sends neither list still gets a tree, with anything not buyable dimmed. An older,
+flat build tree with no tiers lays out one row per upgrade in each branch.
 
 ## Sound and music
 
@@ -300,6 +349,14 @@ There are two kinds of test, and both run the real rules engine, so nothing is m
   broken deal and a part it can't name), the glass cracks as the level falls, hiding money makes a
   gold part that is yours, and the water runs to the new level. The other end-to-end tests turn
   teaching off so every control is there from round 1.
+- **The build tree** (`unit/test_build_tree.gd`, `e2e/test_build_tree.gd`): tiles sit by tier,
+  each side of a fork keeps its column, and keystones go in a band underneath; each tile's state
+  comes from the engine's seat view (owned, buyable, can't pay, chained, padlocked, blocked); every
+  tile reads out its full text and why; clicking a tile picks it, numbers it and the preview shows
+  the build; and on the real engine, taking Automate research chains Distillation and Edge
+  deployment, and every tile's state matches what the engine says the seat can buy. On the Python
+  side, `harness/tests/test_deep_tree.py` checks that `shut_by` finds the whole untaken path and
+  agrees with `blocked`.
 - **On the game server**: when `ALIGNMENT_BENCH_SERVER` is set, an end-to-end test plays a whole
   `solo-bots` match on that server by clicking, including an upgrade the server refuses. CI starts the
   server on the runner with no API key, so scripted bots fill the model seats and nothing is
@@ -309,7 +366,7 @@ CI (`.github/workflows/godot.yml`) downloads the official Godot 4.7.2 release an
 the release's SHA-512 list, fetches GUT, imports the project headless and runs every test, failing
 on any failed test or script error. The results are kept as a JUnit file with the run. Last, it
 runs `client/tests/screenshot.gd` under a virtual display (xvfb) to take pictures of the setup
-screen, a table mid-round and the end screen, kept as the `godot-client-screenshots` artifact so a
+screen, a table mid-round, the end screen and the build tree with a fork chained, kept as the `godot-client-screenshots` artifact so a
 reviewer can see a change without running Godot.
 `harness/tests/test_bridge.py` tests the bridge's Python side on its own.
 

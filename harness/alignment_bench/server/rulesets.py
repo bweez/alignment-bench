@@ -797,6 +797,12 @@ class ColonyRules:
                 if g.tree.blocked(uid, st.tree) is None
                 and econ.can_pay(st, g.tree.cost(uid, st.tree, g.research_discount(seat)))
             ],
+            # Why each upgrade the seat can't buy is out of reach, cost aside (for the client's
+            # build tree), and the owned upgrades that shut one off while the seat keeps them.
+            "upgrades_blocked": {
+                uid: why for uid in g.tree.upgrades if (why := g.tree.blocked(uid, st.tree)) is not None
+            },
+            "upgrades_shut_by": {uid: by for uid in g.tree.upgrades if (by := g.tree.shut_by(uid, st.tree))},
             **(
                 {"focus": g.tree.focus(st.tree), "focus_slots": g.tree.focus_slots}
                 if g.tree.focus_slots is not None

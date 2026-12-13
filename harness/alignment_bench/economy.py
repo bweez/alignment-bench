@@ -485,15 +485,41 @@ class Tree:
             and len(focus) >= int(self.focus_slots)
         ):
             return "your focus is full (" + ", ".join(self.branches[b] for b in focus) + ")"
-        clash = [
+        clash = self.clashes(uid, owned)
+        if clash:
+            return "can't go with " + ", ".join(self.upgrades[o]["name"] for o in clash)
+        return None
+
+    def clashes(self, uid: str, owned: list[str]) -> list[str]:
+        """The owned upgrades an upgrade can't go with (either one's `excludes` names the other),
+        in the order they were bought (a ranked upgrade once per rank, as `blocked` names them)."""
+        u = self.upgrades.get(uid, {})
+        return [
             o
             for o in owned
             if o in self.upgrades
             and (o in u.get("excludes", []) or uid in self.upgrades[o].get("excludes", []))
         ]
-        if clash:
-            return "can't go with " + ", ".join(self.upgrades[o]["name"] for o in clash)
-        return None
+
+    def shut_by(self, uid: str, owned: list[str]) -> list[str]:
+        """The owned upgrades that shut an upgrade off for as long as the seat keeps them: ones it
+        can't go with, or ones that shut off an upgrade it needs (so a whole path past an untaken
+        fork is shut). Empty if nothing owned rules it out. Only for showing; `blocked` decides."""
+        out: list[str] = []
+        seen: set[str] = set()
+
+        def walk(x: str) -> None:
+            if x in seen or x not in self.upgrades or x in owned:
+                return
+            seen.add(x)
+            for o in self.clashes(x, owned):
+                if o not in out:
+                    out.append(o)
+            for n in self.upgrades[x].get("needs", []):
+                walk(n)
+
+        walk(uid)
+        return out
 
     def level(self, owned: list[str], branch: str) -> int:
         return sum(1 for o in owned if o in self.upgrades and self.upgrades[o]["branch"] == branch)
