@@ -71,7 +71,9 @@ func show_reveal(f: Dictionary, names: Dictionary, own_seat: String, kind_text: 
 		card.add_child(box)
 		var top := HBoxContainer.new()
 		top.add_theme_constant_override("separation", 6)
-		top.add_child(Art.icon("crown" if winner else Art.seat_sprite(kind)))
+		if winner:
+			top.add_child(Art.icon("crown"))
+		top.add_child(Art.icon(Art.seat_sprite(kind)))
 		var who := Label.new()
 		who.name = "Who"
 		who.text = str(names.get(seat, "Seat " + seat))

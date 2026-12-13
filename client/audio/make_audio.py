@@ -187,7 +187,9 @@ def _sounds() -> dict[str, list[float]]:
                 voice(0.11, 100, 60, kind="triangle", volume=0.55, release=0.09),
                 rest(0.2),
             ),
-            voice(0.48, 1400, 1700, kind="triangle", volume=0.08, attack=0.2, release=0.2, vibrato=(5.0, 20.0)),
+            voice(
+                0.48, 1400, 1700, kind="triangle", volume=0.08, attack=0.2, release=0.2, vibrato=(5.0, 20.0)
+            ),
         ),
         # A ballot cast: a stamp, noise over a low thud.
         "ballot": mix(

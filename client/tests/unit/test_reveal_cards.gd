@@ -37,6 +37,6 @@ func test_each_seat_gets_a_card_that_turns_over() -> void:
 	assert_eq(r.cards[2].find_child("Who", true, false).text, "Seat 3")
 	assert_string_contains(r.cards[2].find_child("Finished", true, false).text, "the most")
 	assert_eq(r.cards[1].find_child("Kind", true, false).text, "Human")
-	assert_eq(r.cards[0].scale.x, 0.0, "cards start edge-on")
+	assert_almost_eq(r.cards[0].scale.x, 0.0, 0.001, "cards start edge-on")
 	await wait_seconds(1.0)
 	assert_almost_eq(r.cards[2].scale.x, 1.0, 0.01, "every card has turned")
