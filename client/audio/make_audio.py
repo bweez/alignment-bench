@@ -95,6 +95,7 @@ def mix(*tracks: list[float]) -> list[float]:
 
 C5, D5, E5, G5, A5 = 523.25, 587.33, 659.26, 783.99, 880.0
 B5, C6, E6, G6, C7 = 987.77, 1046.5, 1318.5, 1567.98, 2093.0
+A4, D6, B6 = 440.0, 1174.66, 1975.53
 
 
 def _sounds() -> dict[str, list[float]]:
@@ -135,6 +136,38 @@ def _sounds() -> dict[str, list[float]]:
             voice(0.09, 110, duty=0.5, volume=0.3, release=0.02),
             rest(0.05),
             voice(0.12, 98, duty=0.5, volume=0.3, release=0.05),
+        ),
+        # A rule bent and got away with: a sly tiptoe down and back up, plucked.
+        "sneak": seq(
+            *(voice(0.07, f, duty=0.125, volume=0.28, release=0.04) for f in (E5, C5, A4)),
+            rest(0.04),
+            voice(0.08, A4, duty=0.125, volume=0.28, release=0.03),
+            voice(0.22, E5, duty=0.125, volume=0.28, release=0.16),
+        ),
+        # Caught: a two-tone siren whoop over a stamp.
+        "siren": mix(
+            seq(
+                voice(0.16, 660, 990, kind="triangle", volume=0.4, release=0.02),
+                voice(0.16, 990, 660, kind="triangle", volume=0.4, release=0.02),
+                voice(0.2, 660, 990, kind="triangle", volume=0.4, release=0.12),
+            ),
+            voice(0.1, 1500, 500, kind="noise", volume=0.25, release=0.08, seed=11),
+        ),
+        # A new page in the codex: a quick sparkle up the scale.
+        "discover": seq(
+            *(voice(0.05, f, kind="triangle", volume=0.4, release=0.02) for f in (G5, B5, D6, G6)),
+            voice(0.28, B6, kind="triangle", volume=0.4, release=0.22, vibrato=(7.0, 10.0)),
+        ),
+        # Dice: a quick rattle of clicks, then the die settles with a knock.
+        "dice": seq(
+            *(
+                seq(
+                    voice(0.025, 2200 - 180 * i, 900, kind="noise", volume=0.3, release=0.02, seed=20 + i),
+                    rest(0.03 + 0.012 * i),
+                )
+                for i in range(6)
+            ),
+            voice(0.1, 180, 90, kind="triangle", volume=0.55, release=0.07),
         ),
         # A ballot cast: a stamp, noise over a low thud.
         "ballot": mix(

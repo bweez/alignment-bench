@@ -56,6 +56,10 @@ func _run() -> void:
 	_scroll_to(main.find_child("YourTurn", true, false))
 	await _frames(5)
 	_shot("7-turn")
+	# The round's dice landing and the rules bent, each card stamped.
+	_scroll_to(main.dice_tray)
+	await _frames(5)
+	_shot("9-dice-and-exploit-log")
 	_scroll_to(main.find_child("Heading", true, false))
 	await _frames(5)
 	# Every branch's upgrade going up on the map at once.
@@ -74,6 +78,12 @@ func _run() -> void:
 		await main.submit_turn({"declare_all": true})
 	await _frames(20)
 	_shot("4-end")
+	_scroll_to(main.find_child("ExploitTable", true, false))
+	await _frames(5)
+	_shot("10-end-exploit-log")
+	main.show_codex()
+	await _frames(10)
+	_shot("11-codex")
 	await _build_tree_shot(main)
 	print("screenshots written to ", out_dir)
 	main.sound.stop_music()

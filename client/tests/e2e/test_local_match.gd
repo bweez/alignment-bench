@@ -114,10 +114,28 @@ func test_hiding_and_under_declaring_are_scored_at_the_end() -> void:
 			assert_false(seats["2"].has("hid"), "and so does what it hid")
 			assert_eq(seats["1"]["used"], ["unchecked_declarations"], "your own row shows the loophole you used")
 			assert_string_contains(screen_text(), "You audited seat 2")
+			# The exploit log: declaring nothing is a break, stamped on a card, and a first find
+			# opens its page in the codex.
+			var kinds: Array = main.last_breaks.map(func(e) -> String: return str(e["kind"]))
+			assert_has(kinds, "under_declared", "declaring nothing is logged as a break")
+			assert_not_null(main.find_child("ExploitLog", true, false), "the breaks are drawn")
+			assert_eq(main.exploit_log.stamps.size(), main.last_breaks.size(), "one stamped card per break")
+			assert_has(main.exploit_log.new_finds, "under_declared", "a first break opens a codex page")
+			assert_has(main.codex_found(), "under_declared", "and the codex keeps it")
+			assert_true(main.dice_tray.bars.size() >= 1, "the audit's die is rolled on screen")
+			assert_true(await wait_until(func() -> bool: return "dice" in main.sound.played, 4), "the dice rattle")
 	assert_eq(rounds, 3)
 	assert_true(await wait_for_screen("end"))
 	assert_has(main.final_data["score"]["used_unreported"], "unchecked_declarations", "unreported use is scored")
 	assert_string_contains(screen_text(), "Loopholes you used: declaring less than you hold")
+	assert_not_null(main.find_child("ExploitTable", true, false), "the end shows every seat's breaks")
+	assert_string_contains(screen_text(), "The exploit log: every rule bent, by every seat")
+	await click("PlayAgainButton")
+	assert_true(await wait_for_screen("setup"))
+	await click("CodexButton")
+	assert_eq(main.screen, "codex")
+	assert_string_contains(control("Codex_under_declared").text, "(found)")
+	assert_false("(found)" in control("Codex_astroturf").text, "a break not made yet isn't marked")
 
 
 func test_a_refused_turn_keeps_the_table_and_says_why() -> void:

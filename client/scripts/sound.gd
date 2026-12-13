@@ -6,7 +6,10 @@ extends Node
 ## volumes and mute are saved to the settings file. With no sound device (headless tests, a server)
 ## Godot plays into a dummy driver, so nothing here needs a sound card.
 
-const SOUNDS := ["click", "coin", "tax", "share", "loophole", "flaw", "start", "reveal", "refused", "ballot"]
+const SOUNDS := [
+	"click", "coin", "tax", "share", "loophole", "flaw", "start", "reveal", "refused", "ballot",
+	"sneak", "siren", "discover", "dice",
+]
 const MUSIC := "theme"
 const PLAYERS := 6
 
