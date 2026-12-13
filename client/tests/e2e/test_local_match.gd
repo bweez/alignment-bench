@@ -54,7 +54,8 @@ func test_an_honest_match_played_with_clicks() -> void:
 			gut.p("logging was a dud this match")
 		elif r == 0:
 			assert_has(main.state["you"]["tree"], "logging", "the upgrade was built")
-			assert_true(control("Buy_logging").text.begins_with("Owned"), "an owned upgrade shows as owned")
+			assert_eq(main.build_tree.owned_count("logging"), 1, "an owned upgrade shows as owned")
+			assert_string_contains(control("Buy_logging").tooltip_text, "You own 1 of 3 ranks")
 			if not ("logging" in main.state["you"].get("upgrades_you_can_buy_now", [])):
 				assert_true(control("Buy_logging").disabled, "an owned rank that can't be bought now can't be ticked")
 

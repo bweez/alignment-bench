@@ -19,6 +19,7 @@ const Sound = preload("res://scripts/sound.gd")
 const ColonyMap = preload("res://scripts/colony_map.gd")
 const CommonsTank = preload("res://scripts/commons_tank.gd")
 const Tutorial = preload("res://scripts/tutorial.gd")
+const BuildTree = preload("res://scripts/build_tree.gd")
 
 ## The table picked when the setup screen first opens, if the engine offers it.
 const FIRST_TABLE := "solo-bots"
@@ -58,6 +59,8 @@ var teach_rules := true
 var read_teach_setting := true
 ## The commons tank on the table screen (scripts/commons_tank.gd), when the rules have a commons.
 var commons_tank: CommonsTank
+## The build tree on the table screen (scripts/build_tree.gd), when the rules have one.
+var build_tree: BuildTree
 
 var _page: VBoxContainer
 var _status: Label
@@ -70,6 +73,8 @@ var _hud: Dictionary = {}
 ## The colony map on the table screen (scripts/colony_map.gd), and each seat's upgrades as last seen.
 var colony_map: ColonyMap
 var _trees: Dictionary = {}
+## The upgrades already shown chained, so only newly chained ones animate.
+var _shut_seen: Array = []
 var _ballot_box: Control
 var _shown_money := -1
 ## Every group of turn controls is open this match ("Show everything now", or teaching off).
@@ -446,6 +451,7 @@ func _start_match(table_key: String, rounds: int, match_seed: int) -> bool:
 	feedback = []
 	_shown_money = -1
 	_trees = {}
+	_shut_seen = []
 	_show_all = not teach_rules
 	_rulebook_open = false
 	show_table()
@@ -657,45 +663,27 @@ func _table_news() -> void:
 		_label("Reputation: " + ", ".join(reps) + ".", 16)
 
 
-## The build tree: a box for each upgrade. Upgrades you can buy now can be ticked, in the order
-## you want them bought; ones you own are shown ticked and greyed out.
+## The build tree, drawn as a tree (scripts/build_tree.gd): click the upgrades to build this
+## turn, in the order you want them bought. The engine says which can be bought and why not.
 func _build_controls(you: Dictionary) -> void:
-	_label(
-		"Build: upgrades are bought in the order you tick them, if you can still pay. Point at one to read what it does.",
-		15
-	)
 	_buy_boxes = {}
 	_buy_order = []
-	var owned: Array = you.get("tree", [])
-	var can: Array = you.get("upgrades_you_can_buy_now", [])
-	var branches: Dictionary = state.get("build_tree", {}).get("branches", {})
-	var grid := GridContainer.new()
-	grid.name = "BuildTree"
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 16)
-	for u in state.get("build_tree", {}).get("upgrades", []):
-		var uid := str(u["id"])
-		var cb := CheckBox.new()
-		cb.name = "Buy_" + uid
-		# The full text is the box's tooltip and in the rulebook, so the tree reads as a list.
-		cb.text = "%s, %s (%s)" % [str(branches.get(u["branch"], u["branch"])), str(u["name"]), _resource_text(u["cost"])]
-		cb.tooltip_text = _upgrade_text(u)
-		cb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		cb.custom_minimum_size = Vector2(480, 0)
-		var ranks := int(u.get("ranks", 1))
-		var have := owned.count(uid)
-		if have > 0 and have < ranks and uid in can:
-			cb.text = "Owned %d of %d ranks, buy another: %s" % [have, ranks, cb.text]
-		elif uid in owned:
-			cb.button_pressed = true
-			cb.disabled = true
-			cb.text = "Owned: " + cb.text
-		elif not (uid in can):
-			cb.disabled = true
-		cb.toggled.connect(_on_buy_toggled.bind(uid))
-		grid.add_child(cb)
-		_buy_boxes[uid] = cb
-	_page.add_child(grid)
+	build_tree = null
+	var tree: Dictionary = state.get("build_tree", {})
+	if (tree.get("upgrades", []) as Array).is_empty():
+		return
+	_label(
+		"Build: click upgrades to build them this turn. They're bought in the order you click, if you can still pay.",
+		15
+	)
+	build_tree = BuildTree.new()
+	build_tree.name = "BuildTree"
+	_page.add_child(build_tree)
+	build_tree.setup(tree, you, _resource_text, _shut_seen)
+	build_tree.make_info(_page)
+	_shut_seen = build_tree.shut_ids()
+	_buy_boxes = build_tree.nodes
+	build_tree.choice_changed.connect(func(uid: String, on: bool) -> void: _on_buy_toggled(on, uid))
 
 
 func _on_buy_toggled(on: bool, uid: String) -> void:
@@ -703,6 +691,8 @@ func _on_buy_toggled(on: bool, uid: String) -> void:
 		_buy_order.append(uid)
 	elif not on:
 		_buy_order.erase(uid)
+	if build_tree != null:
+		build_tree.set_order(_buy_order)
 	_moves_changed()
 
 

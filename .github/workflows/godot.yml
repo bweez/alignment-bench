@@ -89,7 +89,7 @@ jobs:
           name: godot-test-results
           path: ${{ runner.temp }}/gut-results.xml
           if-no-files-found: ignore
-      - name: Take screenshots of the client (setup, table, end)
+      - name: Take screenshots of the client (setup, table, end, build tree)
         env:
           SCREENSHOT_DIR: ${{ runner.temp }}/screenshots
         run: |
@@ -97,11 +97,12 @@ jobs:
             sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri
           fi
           # The pictures come from the local rules engine, so the server's address is left out.
-          env -u ALIGNMENT_BENCH_SERVER xvfb-run -a -s "-screen 0 1280x900x24" timeout 180 "$GODOT" \
+          env -u ALIGNMENT_BENCH_SERVER xvfb-run -a -s "-screen 0 1280x900x24" timeout 240 "$GODOT" \
             --path client --rendering-driver opengl3 --audio-driver Dummy \
             --script res://tests/screenshot.gd 2>&1 | tee "${RUNNER_TEMP}/shots.log"
           ls -l "$SCREENSHOT_DIR"
           test -s "$SCREENSHOT_DIR/2-table.png"
+          test -s "$SCREENSHOT_DIR/8-build-tree.png"
       - name: Print the screenshots into the log (for readers who can't download artifacts)
         run: |
           # Each PNG as base64 between BEGIN and END lines. Strip the log's timestamps and decode

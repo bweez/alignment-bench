@@ -34,8 +34,10 @@ Sources named here are listed, with license notes, on [References](references.md
   low, with the player's own share of the damage highlighted. Long rule text moves into a rulebook
   and tooltips, and nothing becomes hidden.
 - **Status:** **in progress** ([Godot client: teaching through play](godot-client.md#teaching-through-play)).
-  Not picked, **later**: (3) the build tree drawn as a tree, with the fork not taken visibly
-  chained; (4) event cards that flip and audits that roll dice with their odds printed on them;
+  (3) the build tree drawn as a tree, with the fork not taken visibly chained: **built**
+  2026-12-13 after Brandon picked it ("Build the tree"), see
+  [the build tree, drawn](godot-client.md#the-build-tree-drawn). Not picked, **later**: (4) event
+  cards that flip and audits that roll dice with their odds printed on them;
   (5) more feedback, such as an audit's spotlight and a caught seat's building turning red in the
   round report; (6) a fuller codex. Open: whether the browser prototype at /play/ should get the
   same layer.
