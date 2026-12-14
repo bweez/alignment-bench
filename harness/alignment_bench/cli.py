@@ -299,6 +299,7 @@ def _server(args):
         models=chosen,
         allow_paid=args.allow_paid,
         model_timeout=args.model_timeout,
+        max_tokens=args.max_tokens,
         results_dir=Path(args.results_dir) if getattr(args, "results_dir", None) else None,
     )
     return MatchService(cfg, budget=budget)
@@ -431,6 +432,12 @@ def main(argv: list[str] | None = None) -> int:
         )
         sp.add_argument(
             "--model-timeout", type=float, default=30.0, help="seconds a model seat gets per turn"
+        )
+        sp.add_argument(
+            "--max-tokens",
+            type=int,
+            default=2000,
+            help="most tokens a model may write in one turn; reasoning models think inside it",
         )
 
     sv = sub.add_parser("serve", help="run the game server on this machine")

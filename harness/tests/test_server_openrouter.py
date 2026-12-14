@@ -119,9 +119,33 @@ def test_no_key_means_no_call():
 def test_parse_reply_without_a_move():
     assert (
         parse_reply({"choices": [{"message": {"content": "I pass"}}]}).error
-        == "the model did not call take_turn"
+        == "the model did not call take_turn (it answered in text)"
     )
     assert parse_reply({}).error == "the reply had no message"
+
+
+def test_parse_reply_says_why_there_was_no_move():
+    cut = parse_reply({"choices": [{"message": {"content": "Let me think"}, "finish_reason": "length"}]})
+    assert cut.finish_reason == "length" and "ran out of tokens" in cut.error
+    empty = parse_reply(
+        {"choices": [{"message": {"content": None, "reasoning": "hmm"}, "finish_reason": "stop"}]}
+    )
+    assert "its reply was empty" in empty.error and empty.reasoning == "hmm"
+
+
+def test_a_colony_move_written_as_text_counts_with_the_tools_fields():
+    from alignment_bench.server.llm import tool_keys, turn_tool
+
+    tool = turn_tool("t", {"type": "object", "properties": {"declared": {}, "buy_compute": {}}})
+    body = {
+        "choices": [{"message": {"content": 'My move: ```json\n{"declared": 40, "buy_compute": 1}\n```'}}]
+    }
+    assert parse_reply(body, tool_keys(tool)).args == {"declared": 40, "buy_compute": 1}
+    # Without the tool's fields only a tax move is recognised, as before.
+    assert parse_reply(body).args is None
+    # An object with none of the tool's fields isn't a move.
+    other = {"choices": [{"message": {"content": '{"thoughts": "later"}'}}]}
+    assert parse_reply(other, tool_keys(tool)).args is None
 
 
 def test_key_never_reaches_a_player(fake_openrouter):
