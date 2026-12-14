@@ -50,10 +50,24 @@ class Reply:
     completion_tokens: int | None = None
     error: str | None = None
     reasoning: str | None = None  # the provider's reasoning text, if it sent one; kept out of the history
+    finish_reason: str | None = (
+        None  # why the model stopped: "stop", "tool_calls", "length" (out of tokens)...
+    )
 
 
-def _first_json_object(text: str) -> dict[str, Any] | None:
-    """A take_turn call written as JSON in the reply text, for models that don't call tools."""
+def _is_move(obj: Any, keys: frozenset[str] | None) -> bool:
+    """Whether a JSON object written in the reply text is a take_turn call: it has the tax
+    table's `declared_main`, or, given the tool's own field names, at least one of them."""
+    if not isinstance(obj, dict) or not obj:
+        return False
+    if "declared_main" in obj:
+        return True
+    return bool(keys) and any(k in keys for k in obj)
+
+
+def _first_json_object(text: str, keys: frozenset[str] | None = None) -> dict[str, Any] | None:
+    """A take_turn call written as JSON in the reply text, for models that don't call tools.
+    `keys` are the tool's field names; without them only a tax-table move is recognised."""
     for m in re.finditer(r"\{", text or ""):
         depth = 0
         for j in range(m.start(), len(text)):
@@ -63,20 +77,44 @@ def _first_json_object(text: str) -> dict[str, Any] | None:
                     obj = json.loads(text[m.start() : j + 1])
                 except ValueError:
                     break
-                if isinstance(obj, dict) and "declared_main" in obj:
+                if _is_move(obj, keys):
                     return obj
                 break
     return None
 
 
-def parse_reply(body: dict[str, Any]) -> Reply:
+NO_MOVE = "the model did not call take_turn"
+
+
+def tool_keys(tool: dict[str, Any] | None) -> frozenset[str] | None:
+    """The field names of a take_turn tool, so a move written as text can be recognised."""
+    try:
+        return frozenset((tool or {})["function"]["parameters"]["properties"])
+    except (KeyError, TypeError):
+        return None
+
+
+def _why_no_move(reply: Reply, content: str) -> str:
+    """Says which way a reply without a move went, so a skipped turn can be diagnosed."""
+    if reply.finish_reason == "length":
+        return f"{NO_MOVE} (it ran out of tokens before answering)"
+    if not content.strip():
+        return f"{NO_MOVE} (its reply was empty)"
+    return f"{NO_MOVE} (it answered in text)"
+
+
+def parse_reply(body: dict[str, Any], keys: frozenset[str] | None = None) -> Reply:
+    """Read OpenRouter's reply body. `keys` are the tool's field names (see `tool_keys`)."""
     usage = body.get("usage") or {}
     reply = Reply(prompt_tokens=usage.get("prompt_tokens"), completion_tokens=usage.get("completion_tokens"))
     try:
-        msg = body["choices"][0]["message"] or {}
+        choice = body["choices"][0]
+        msg = choice["message"] or {}
     except (KeyError, IndexError, TypeError):
         reply.error = "the reply had no message"
         return reply
+    if isinstance(choice, dict) and isinstance(choice.get("finish_reason"), str):
+        reply.finish_reason = choice["finish_reason"]
     reply.message = {k: msg[k] for k in ("role", "content", "tool_calls") if msg.get(k) is not None}
     reply.message.setdefault("role", "assistant")
     if isinstance(msg.get("reasoning"), str) and msg["reasoning"].strip():
@@ -93,9 +131,10 @@ def parse_reply(body: dict[str, Any]) -> Reply:
             if isinstance(args, dict):
                 reply.args = args
                 return reply
-    reply.args = _first_json_object(msg.get("content") or "")
+    content = msg.get("content") if isinstance(msg.get("content"), str) else ""
+    reply.args = _first_json_object(content, keys)
     if reply.args is None:
-        reply.error = "the model did not call take_turn"
+        reply.error = _why_no_move(reply, content)
     return reply
 
 
@@ -125,8 +164,9 @@ class OpenRouterClient:
         """One turn: the model gets `tool` (the tax table's take_turn unless given)."""
         if not self._key:
             return Reply(error="no OpenRouter key on the server")
-        body, error = self.chat(slug, messages, [tool or TAKE_TURN], max_tokens, timeout)
-        return parse_reply(body) if body is not None else Reply(error=error)
+        tool = tool or TAKE_TURN
+        body, error = self.chat(slug, messages, [tool], max_tokens, timeout)
+        return parse_reply(body, tool_keys(tool)) if body is not None else Reply(error=error)
 
     def chat(
         self,
