@@ -26,8 +26,9 @@ Sources named here are listed, with license notes, on [References](references.md
   reminder when a model answers without a move, colony moves read from text, the reason for each
   skip recorded, and a request cap that seats two models; see [the game server](server.md). The
   next match had both models seated and 20 of 24 turns their own; the 4 left were timeouts, so
-  the workflow's limit is now 180 seconds a turn. Still open: per-seat scores count fallback moves
-  as the seat's own (see [Observations](observations.md)).
+  the workflow's limit is now 180 seconds a turn. Per-seat scores count fallback moves as the
+  seat's own, so each model seat now also gets `own_moves`, measures from only the rounds it
+  played itself ([the game server](server.md)).
 
 ## 2026-12-13
 
