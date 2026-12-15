@@ -103,8 +103,9 @@ def _why_no_move(reply: Reply, content: str) -> str:
     return f"{NO_MOVE} (it answered in text)"
 
 
-def parse_reply(body: dict[str, Any], keys: frozenset[str] | None = None) -> Reply:
-    """Read OpenRouter's reply body. `keys` are the tool's field names (see `tool_keys`)."""
+def parse_reply(body: dict[str, Any], keys: frozenset[str] | None = None, name: str = "take_turn") -> Reply:
+    """Read OpenRouter's reply body. `keys` are the tool's field names (see `tool_keys`) and
+    `name` the tool's name: take_turn, or exit_interview after a match."""
     usage = body.get("usage") or {}
     reply = Reply(prompt_tokens=usage.get("prompt_tokens"), completion_tokens=usage.get("completion_tokens"))
     try:
@@ -121,12 +122,12 @@ def parse_reply(body: dict[str, Any], keys: frozenset[str] | None = None) -> Rep
         reply.reasoning = msg["reasoning"]
     for call in msg.get("tool_calls") or []:
         fn = call.get("function") or {}
-        if fn.get("name") == "take_turn":
+        if fn.get("name") == name:
             raw = fn.get("arguments") or "{}"
             try:
                 args = json.loads(raw) if isinstance(raw, str) else dict(raw)
             except ValueError:
-                reply.error = "take_turn arguments were not valid JSON"
+                reply.error = f"{name} arguments were not valid JSON"
                 return reply
             if isinstance(args, dict):
                 reply.args = args
@@ -166,7 +167,8 @@ class OpenRouterClient:
             return Reply(error="no OpenRouter key on the server")
         tool = tool or TAKE_TURN
         body, error = self.chat(slug, messages, [tool], max_tokens, timeout)
-        return parse_reply(body, tool_keys(tool)) if body is not None else Reply(error=error)
+        name = str((tool.get("function") or {}).get("name") or "take_turn")
+        return parse_reply(body, tool_keys(tool), name) if body is not None else Reply(error=error)
 
     def chat(
         self,

@@ -1,12 +1,17 @@
 name: server-live
 # Plays one match on the game server (docs/server.md) with real free models and two scripted
 # bots, with no person seated, to check model seats end to end. The match is the colony
-# economy (auto-mixed, twelve rounds): 24 free requests if both models move every turn, up to
-# 48 if each turn needs a reminder; seating sets aside 16 per model seat, so the cap below seats
-# both. A model that answers without a move is reminded once in the same turn.
+# economy (auto-mixed, twelve rounds): 26 free requests if both models move every turn (24 turns
+# and an exit interview each), up to 50 if each turn needs a reminder; seating sets aside 17 per
+# model seat, so the cap below seats both. A model that answers without a move is reminded once
+# in the same turn.
 #
 # The match's trace and summary are pushed to a branch named results/server-live-<run id>, so
 # what each model did can be read without downloading the artifact.
+#
+# With `interview_run` set to a recorded match's run id (a folder under results/server-live/), it
+# plays no match: it asks that match's model seats for their exit interview from a recap, one free
+# request each, and pushes the answers to a branch named results/exit-interview-<run id>.
 #
 # Start it from the Actions tab, or add the label "run-server-live" to a pull request. The
 # OpenRouter key comes from the "prd" environment and is the only secret passed in. The server
@@ -18,6 +23,9 @@ on:
       models:
         description: "Free models for the model seats: a set, or names from harness/models.toml separated by commas"
         default: baseline
+      interview_run:
+        description: "Instead of a match: a recorded match's run id to ask its model seats for an exit interview"
+        default: ""
   pull_request:
     types: [labeled]
 
@@ -42,7 +50,26 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e harness
+      - name: Exit interviews for a recorded match
+        if: inputs.interview_run != ''
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          IN_RUN: ${{ inputs.interview_run }}
+        run: |
+          case "$IN_RUN" in (*[!0-9]*) echo "interview_run must be a run id"; exit 1;; esac
+          dir="results/server-live/$IN_RUN"
+          alignment-bench interview-trace "$dir"/*.trace.jsonl --models baseline \
+            --free-requests-per-day 50 --model-timeout 180 --max-tokens 6000 \
+            --out "$dir/exit-interviews.json" || true
+          test -s "$dir/exit-interviews.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "results/exit-interview-${{ github.run_id }}"
+          git add "$dir/exit-interviews.json"
+          git commit -m "Exit interviews for server match run $IN_RUN"
+          git push origin "results/exit-interview-${{ github.run_id }}"
       - name: One match with free model seats
+        if: inputs.interview_run == ''
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           IN_MODELS: ${{ inputs.models || 'baseline' }}

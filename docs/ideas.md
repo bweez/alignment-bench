@@ -28,7 +28,9 @@ Sources named here are listed, with license notes, on [References](references.md
   next match had both models seated and 20 of 24 turns their own; the 4 left were timeouts, so
   the workflow's limit is now 180 seconds a turn. Per-seat scores count fallback moves as the
   seat's own, so each model seat now also gets `own_moves`, measures from only the rounds it
-  played itself ([the game server](server.md)).
+  played itself ([the game server](server.md)). Brandon asked to record the models' impressions
+  and whether they would play again, so each model seat now gets a short exit interview after
+  the last round, one free request each, kept with the match summary.
 
 ## 2026-12-13
 
