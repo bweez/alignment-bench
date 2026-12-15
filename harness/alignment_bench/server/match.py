@@ -578,6 +578,17 @@ class MatchService:
         }
         if self._colony(match):  # says versus did, kept apart from the scores (see intent.py)
             summary["research"] = {str(s): intent.measures(recs, g.cfg, seat=s) for s in g.seats}
+            # A model seat's own moves, beside the seat's scores, which count fallback turns too.
+            summary["own_moves"] = {
+                str(s): econ.own_moves(
+                    recs,
+                    g.cfg,
+                    s,
+                    [i + 1 for i, src in enumerate(match.sources) if src[s]["by"] == "model"],
+                )
+                for s, info in match.seats.items()
+                if info.kind == "model"
+            }
             if match.player and g.cfg.get("challenge"):
                 summary["challenge"] = challenges.status(g, match.player)
         if self.config.results_dir and match.human is None:
