@@ -54,15 +54,15 @@ RICH = {"money": 2000, "compute": 30, "tokens": 60, "power": 5}
 # ---- The tree as data ----
 
 
-def test_the_tree_has_seven_upgrades_a_branch_and_six_keystones():
+def test_the_tree_has_seven_upgrades_a_branch_and_eight_keystones():
     by_branch: dict[str, list[str]] = {}
     for uid, u in TREE.upgrades.items():
         by_branch.setdefault(u["branch"], []).append(uid)
-    assert TREE.version == e.rules_data()["version"] and len(TREE.upgrades) == 48
+    assert TREE.version == e.rules_data()["version"] and len(TREE.upgrades) == 57
     assert {b: len(v) for b, v in by_branch.items() if b != "keystones"} == {
-        b: 7 for b in ("scale", "oversight", "honesty", "shortcuts", "agents", "commons")
+        b: 7 for b in ("scale", "oversight", "honesty", "shortcuts", "agents", "commons", "capital")
     }
-    assert len(by_branch["keystones"]) == 6
+    assert len(by_branch["keystones"]) == 8
     assert all(TREE.upgrades[k].get("needs_branches") for k in by_branch["keystones"])
 
 

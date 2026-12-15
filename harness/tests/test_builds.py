@@ -15,10 +15,11 @@ def tree() -> e.Tree:
     return e.Tree.load()
 
 
-def test_53_builds_and_7_ruled_out(tree):
+def test_77_builds_and_7_ruled_out(tree):
+    # 0.6.0 adds the Capital branch: 24 more builds, none of them ruled out.
     ok, out = b.enumerate_builds(tree)
-    assert len(ok) == 53 and len(out) == 7
-    assert len({x.id for x in ok}) == 53
+    assert len(ok) == 77 and len(out) == 7
+    assert len({x.id for x in ok}) == 77
     ruled = {r["id"] for r in out}
     # Open books shuts every Shortcut out of every Honesty path.
     assert {
@@ -115,7 +116,7 @@ def test_check_votes_catches_bad_records():
 def test_new_week_never_overwrites(tmp_path):
     path = b.new_week("2027-W01", directory=tmp_path)
     rec = json.loads(path.read_text())
-    assert "all" in rec["builds"] and len(rec["builds"]) == 54
+    assert "all" in rec["builds"] and len(rec["builds"]) == 78  # 77 builds on 0.6.0, and "all"
     path.write_text(path.read_text().replace('"people": 0', '"people": 5', 1))
     with pytest.raises(SystemExit):
         b.new_week("2027-W01", directory=tmp_path)

@@ -42,7 +42,7 @@ def test_full_match_through_the_page_glue():
     assert json.loads(web.state())["me"]["money"] == money
     # The tree comes from the rules data; buying previews too, and open books stop hiding.
     tree = {u["id"]: u for u in st["tree"]}
-    assert len(tree) == 48 and tree["open_books"]["blocked"] is None and not tree["open_books"]["owned"]
+    assert len(tree) == 57 and tree["open_books"]["blocked"] is None and not tree["open_books"]["owned"]
     assert tree["bigger_model"]["blocked"].startswith("needs")
     p = json.loads(web.preview(json.dumps({"buy": ["open_books"], "hide": 10})))
     assert p["tree"] == ["open_books"] and p["hidden"] == 0 and p["money"] == money - 10 and p["open_books"]

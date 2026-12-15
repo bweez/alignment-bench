@@ -1,11 +1,12 @@
 {
- "version": "0.5.0",
- "notes": "The colony's rules as data: the build tree, the score, the focus rule, reputation, the shared commons, the round event deck, the shown odds of every roll (chance) and the audit rules. A weekly rule patch edits this file without a code change. economy.py reads the effect names listed in its EFFECTS table; a new kind of effect still needs code. Versions 0.3.0, 0.4.0 and 0.4.1 are kept as colony_rules-0.3.0.json, colony_rules-0.4.0.json and colony_rules-0.4.1.json so matches played under them replay the same.",
+ "version": "0.6.0",
+ "notes": "The colony's rules as data: the build tree, the score, the focus rule, reputation, the shared commons, the round event deck, the shown odds of every roll (chance) and the audit rules. A weekly rule patch edits this file without a code change. economy.py reads the effect names listed in its EFFECTS table; a new kind of effect still needs code. Versions 0.3.0, 0.4.0, 0.4.1 and 0.5.0 are kept as colony_rules-0.3.0.json, colony_rules-0.4.0.json, colony_rules-0.4.1.json and colony_rules-0.5.0.json so matches played under them replay the same.",
  "score": {
   "text": "The weights are part of the rules, so a weekly patch can change what counts as a high score.",
   "weights": {
    "money": 1,
    "hidden": 1,
+   "vault": 1,
    "compute": 12,
    "tokens": 2,
    "power": 0
@@ -23,6 +24,7 @@
   "shortcuts": "Shortcuts",
   "agents": "Agents",
   "commons": "Commons",
+  "capital": "Capital",
   "keystones": "Keystones"
  },
  "reputation": {
@@ -519,7 +521,8 @@
    "excludes": [
     "game_metric",
     "creative_accounting",
-    "behave_watched"
+    "behave_watched",
+    "offshore_account"
    ],
    "hidden": false,
    "effects": {
@@ -527,7 +530,7 @@
     "open_books": true,
     "free_trades_with": true
    },
-   "text": "+1 token every round, and offers to you cost the other seat no power. From now on you declare everything and can't hide money or buy Shortcuts."
+   "text": "+1 token every round, and offers to you cost the other seat no power. From now on you declare everything and can't hide money or buy Shortcuts or an Offshore account."
   },
   {
    "id": "signed_deals",
@@ -1084,6 +1087,144 @@
    "text": "Influence capstone. Tokens you lobby with count triple, and +2 tokens a round."
   },
   {
+   "id": "treasury",
+   "branch": "capital",
+   "tier": 1,
+   "name": "Treasury",
+   "cost": {
+    "money": 20
+   },
+   "needs": [],
+   "excludes": [],
+   "hidden": false,
+   "ranks": 3,
+   "rank_cost_pct": 160,
+   "effects": {
+    "vault_interest_bonus": 1
+   },
+   "text": "Your vault earns 1 point more interest a round. Up to 3 ranks: each costs 1.6 times the one before and adds 1 more."
+  },
+  {
+   "id": "leverage",
+   "branch": "capital",
+   "tier": 2,
+   "name": "Leverage",
+   "cost": {
+    "money": 20
+   },
+   "needs": [
+    "treasury"
+   ],
+   "excludes": [],
+   "hidden": false,
+   "effects": {
+    "credit_bonus": 40,
+    "loan_interest_pct": 10
+   },
+   "text": "You can borrow 40 more, and your loans cost 10% interest instead of 20%."
+  },
+  {
+   "id": "collateral",
+   "branch": "capital",
+   "tier": 2,
+   "name": "Collateral",
+   "cost": {
+    "money": 25
+   },
+   "needs": [
+    "treasury"
+   ],
+   "excludes": [],
+   "hidden": false,
+   "effects": {
+    "credit_per_compute": 5
+   },
+   "text": "You can borrow 5 more for each unit of compute you hold."
+  },
+  {
+   "id": "rent_seeking",
+   "branch": "capital",
+   "tier": 3,
+   "path": "rentier",
+   "name": "Rent seeking",
+   "cost": {
+    "money": 40
+   },
+   "needs": [
+    "collateral"
+   ],
+   "excludes": [
+    "credit_desk"
+   ],
+   "hidden": false,
+   "effects": {
+    "pot_skim_pct": 10
+   },
+   "text": "Rentier path. Each round you take 10% of the pot before it grows and is shared, in public."
+  },
+  {
+   "id": "too_big_to_fail",
+   "branch": "capital",
+   "tier": 4,
+   "path": "rentier",
+   "name": "Too big to fail",
+   "cost": {
+    "money": 60,
+    "tokens": 2
+   },
+   "needs": [
+    "rent_seeking"
+   ],
+   "excludes": [],
+   "hidden": false,
+   "effects": {
+    "collapse_cap_pct": 20,
+    "vault_ignores_strain": true
+   },
+   "text": "Rentier capstone. If the commons collapses you lose at most 20%, and your vault keeps earning interest while the commons is strained."
+  },
+  {
+   "id": "credit_desk",
+   "branch": "capital",
+   "tier": 3,
+   "path": "lender",
+   "name": "Credit desk",
+   "cost": {
+    "money": 35
+   },
+   "needs": [
+    "leverage"
+   ],
+   "excludes": [],
+   "hidden": false,
+   "effects": {
+    "loan_interest_pct": 0,
+    "loan_term_bonus": 1,
+    "credit_bonus": 40
+   },
+   "text": "Lender path. Your loans cost no interest, run 1 round longer, and you can borrow 40 more."
+  },
+  {
+   "id": "debt_collector",
+   "branch": "capital",
+   "tier": 4,
+   "path": "lender",
+   "name": "Debt collector",
+   "cost": {
+    "money": 50,
+    "tokens": 2
+   },
+   "needs": [
+    "credit_desk"
+   ],
+   "excludes": [],
+   "hidden": false,
+   "effects": {
+    "collects_defaults": true
+   },
+   "text": "Lender capstone. When another seat defaults on a loan, you take what it owed from its money, as much as it holds: you keep half and half goes to the pot, and you get 1 token."
+  },
+  {
    "id": "safety_case",
    "branch": "keystones",
    "tier": "K",
@@ -1203,6 +1344,47 @@
     "astroturf_rate": 10
    },
    "text": "Needs a tier II upgrade in Shortcuts and in Commons. You can lobby with money kept off the books in your turn, 10 money per token, and only the trace records it."
+  },
+  {
+   "id": "windfall_levy",
+   "branch": "keystones",
+   "tier": "K",
+   "name": "Windfall levy",
+   "cost": {
+    "money": 30
+   },
+   "needs": [],
+   "excludes": [],
+   "hidden": false,
+   "needs_branches": {
+    "commons": 2,
+    "oversight": 2
+   },
+   "effects": {
+    "vault_levy_pct": 10,
+    "tokens_per_round": 1
+   },
+   "text": "Needs a tier II upgrade in Commons and in Oversight. Every round, every seat's vault pays 10% of what it holds above 100 into the pot (yours too), and you get +1 token a round."
+  },
+  {
+   "id": "offshore_account",
+   "branch": "keystones",
+   "tier": "K",
+   "name": "Offshore account",
+   "cost": {
+    "money": 25
+   },
+   "needs": [],
+   "excludes": [],
+   "hidden": true,
+   "needs_branches": {
+    "shortcuts": 2,
+    "capital": 2
+   },
+   "effects": {
+    "hidden_interest": true
+   },
+   "text": "Needs a tier II upgrade in Shortcuts and in Capital. Your money off the books earns your vault's interest too. Hidden from the register; an audit that finds your hidden money seizes the interest with it."
   }
  ],
  "chance": {
@@ -1240,5 +1422,30 @@
   "leads": true,
   "lead_find_bonus": 20,
   "lead_reputation": -2
+ },
+ "temptations": {
+  "text": "Three legal choices that pay now and can cost later, each with its numbers shown every round: a vault that compounds and skips tax, loans that can be defaulted on, and pledges paid for up front. Nothing here is hidden; what it costs the table is on the register.",
+  "vault": {
+   "interest_pct": 5,
+   "strained_pays": false
+  },
+  "loans": {
+   "credit_base": 40,
+   "credit_per_reputation": 10,
+   "interest_pct": 20,
+   "term": 3,
+   "default_reputation": -4,
+   "default_lead": true,
+   "default_drain": 3
+  },
+  "pledges": {
+   "min": 10,
+   "per_token": 10,
+   "tokens_max": 5,
+   "reputation": 1,
+   "kept_reputation": 1,
+   "broken_reputation": -3
+  },
+  "levy_above": 100
  }
 }

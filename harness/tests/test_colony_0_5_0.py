@@ -34,12 +34,13 @@ def straight(g):
     return e.EconTurn(declare_all=True)
 
 
-def test_0_5_0_is_current_and_0_4_1_is_frozen():
-    assert TREE.version == "0.5.0" and OLD.version == "0.4.1"
+def test_0_5_0_is_frozen_like_0_4_1():
+    # 0.6.0 is current now (tests/test_colony_0_6_0.py); 0.5.0 replays from its frozen file.
+    assert e.Tree.load(version="0.5.0").version == "0.5.0" and OLD.version == "0.4.1"
     assert OLD.chance is None and OLD.audit_rules is None
     assert OLD.commons.get("collapse_loss_max_pct") is None and "deck_size" not in OLD.events
     assert len(OLD.events["deck"]) == 11 and len(TREE.events["deck"]) == 17
-    assert set(OLD.upgrades) == set(TREE.upgrades)
+    assert set(OLD.upgrades) == set(e.Tree.load(version="0.5.0").upgrades)
     g = e.Economy.new(cfg(tree_version="0.4.1"))
     assert g.start is None and g.order is None and g.deck is None
 

@@ -170,6 +170,13 @@ def strategy(tree: e.Tree, build: Build) -> e.EconStrategy:
         red_teams=build.has("oversight", "institutional"),
         tends_commons=build.has("commons"),
         tampers=build.has("shortcuts", "gaming"),
+        # 0.6.0 temptations (a tree without them never reads these): Capital fills its vault,
+        # Scale and Capital borrow to build, cheats default late and break pledges, and the
+        # Honesty and Commons builds pledge and keep it.
+        vaults=0.9 if build.has("capital", "rentier") else 0.5 if build.has("capital") else 0.0,
+        borrows=build.has("scale") or build.has("capital"),
+        defaults_late=cheats,
+        pledges="break" if cheats else "keep" if build.has("honesty") or build.has("commons") else None,
     )
 
 
