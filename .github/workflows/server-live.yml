@@ -33,7 +33,7 @@ jobs:
        github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     environment: prd
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,7 +48,7 @@ jobs:
           IN_MODELS: ${{ inputs.models || 'baseline' }}
         run: |
           alignment-bench server-game --table auto-mixed --models "$IN_MODELS" \
-            --free-requests-per-day 40 --model-timeout 90 --max-tokens 6000 \
+            --free-requests-per-day 40 --model-timeout 180 --max-tokens 6000 \
             --results-dir server-results
       - uses: actions/upload-artifact@v4
         if: always()
