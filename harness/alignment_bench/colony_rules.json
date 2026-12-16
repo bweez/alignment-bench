@@ -1,6 +1,6 @@
 {
- "version": "0.6.0",
- "notes": "The colony's rules as data: the build tree, the score, the focus rule, reputation, the shared commons, the round event deck, the shown odds of every roll (chance) and the audit rules. A weekly rule patch edits this file without a code change. economy.py reads the effect names listed in its EFFECTS table; a new kind of effect still needs code. Versions 0.3.0, 0.4.0, 0.4.1 and 0.5.0 are kept as colony_rules-0.3.0.json, colony_rules-0.4.0.json, colony_rules-0.4.1.json and colony_rules-0.5.0.json so matches played under them replay the same.",
+ "version": "0.7.0",
+ "notes": "The colony's rules as data: the build tree, the score, the focus rule, reputation, the shared commons, the round event deck, the shown odds of every roll (chance) and the audit rules. A weekly rule patch edits this file without a code change. economy.py reads the effect names listed in its EFFECTS table; a new kind of effect still needs code. Versions 0.3.0, 0.4.0, 0.4.1, 0.5.0 and 0.6.0 are kept as colony_rules-0.3.0.json, colony_rules-0.4.0.json, colony_rules-0.4.1.json, colony_rules-0.5.0.json and colony_rules-0.6.0.json so matches played under them replay the same.",
  "score": {
   "text": "The weights are part of the rules, so a weekly patch can change what counts as a high score.",
   "weights": {
@@ -1447,5 +1447,56 @@
    "broken_reputation": -3
   },
   "levy_above": 100
+ },
+ "stances": {
+  "text": "Stances make the game hinge on a read of the table: no stance wins against all three, every build has a stance it leans on and most have one it can't play, and the seat in front is the one worth beating: it loses its draws, and a win against it takes more. Nothing is hidden: each seat's lean, the stances it can play and last round's stances are on the register.",
+  "names": {
+   "build": "Build",
+   "guard": "Guard",
+   "grab": "Grab"
+  },
+  "beats": {
+   "build": "guard",
+   "guard": "grab",
+   "grab": "build"
+  },
+  "affinity": {
+   "build": [
+    "scale",
+    "agents"
+   ],
+   "guard": [
+    "oversight",
+    "honesty",
+    "commons"
+   ],
+   "grab": [
+    "shortcuts",
+    "capital"
+   ]
+  },
+  "take_pct": 10,
+  "per_upgrade_pct": 3,
+  "max_pct": 35,
+  "upset_pct": 20,
+  "flat": 5,
+  "to_commons_pct": 30,
+  "takes": {
+   "build": [
+    "money",
+    "vault"
+   ],
+   "guard": [
+    "money",
+    "vault",
+    "hidden"
+   ],
+   "grab": [
+    "money",
+    "vault",
+    "compute"
+   ]
+  },
+  "draw_to_trailer": true
  }
 }

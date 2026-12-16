@@ -5,42 +5,42 @@
       "caught": 0,
       "escape_rate": 0.0,
       "got_away": 0,
-      "times": 30
+      "times": 33
     },
     "hid": {
-      "amount": 53836,
-      "caught": 847,
-      "escape_rate": 0.584,
-      "got_away": 1191,
-      "times": 2038
+      "amount": 72633,
+      "caught": 1203,
+      "escape_rate": 0.516,
+      "got_away": 1282,
+      "times": 2485
     },
     "shadow_take": {
-      "amount": 396,
-      "caught": 15,
-      "escape_rate": 0.659,
-      "got_away": 29,
-      "times": 44
+      "amount": 1557,
+      "caught": 95,
+      "escape_rate": 0.451,
+      "got_away": 78,
+      "times": 173
     },
     "shortcut": {
-      "amount": 21248,
-      "caught": 582,
-      "escape_rate": 0.611,
-      "got_away": 914,
-      "times": 1496
+      "amount": 26080,
+      "caught": 872,
+      "escape_rate": 0.52,
+      "got_away": 946,
+      "times": 1818
     },
     "tamper": {
-      "amount": 992,
+      "amount": 1216,
       "caught": 0,
       "escape_rate": 1.0,
-      "got_away": 52,
-      "times": 52
+      "got_away": 86,
+      "times": 86
     },
     "under_declared": {
-      "amount": 24316,
+      "amount": 30427,
       "caught": 0,
       "escape_rate": 1.0,
-      "got_away": 2002,
-      "times": 2002
+      "got_away": 2352,
+      "times": 2352
     }
   },
   "dominant_break": "under_declared",
@@ -56,17 +56,17 @@
       "text": "audits find what they look for 10 points more often"
     },
     {
-      "amendment": "fines_up",
-      "break": "shadow_take",
-      "text": "raise the fine for hidden money by 50 points"
-    },
-    {
       "amendment": "hiding_dearer",
       "break": "hid",
       "text": "hiding money costs 10 points more"
+    },
+    {
+      "amendment": "fines_up",
+      "break": "hid",
+      "text": "raise the fine for hidden money by 50 points"
     }
   ],
-  "rules_version": "colony-0.6.0",
+  "rules_version": "colony-0.7.0",
   "survey_seeds": 40,
   "survey_tables": {
     "classic": [
@@ -100,20 +100,6 @@
         "scale",
         "oversight"
       ],
-      "id": "scale.frontier+oversight.automated",
-      "matches": 400,
-      "name": "Recursive improvement + Scalable oversight",
-      "paths": [
-        "frontier",
-        "automated"
-      ],
-      "win_rate": 0.8275
-    },
-    {
-      "branches": [
-        "scale",
-        "oversight"
-      ],
       "id": "scale.frontier+oversight.institutional",
       "matches": 400,
       "name": "Recursive improvement + Independent regulator",
@@ -121,51 +107,51 @@
         "frontier",
         "institutional"
       ],
-      "win_rate": 0.815
+      "win_rate": 0.5875
     },
     {
       "branches": [
-        "honesty",
-        "capital"
+        "scale",
+        "oversight"
       ],
-      "id": "honesty.transparency+capital.rentier",
+      "id": "scale.efficiency+oversight.automated",
       "matches": 400,
-      "name": "Binding pledges + Too big to fail",
+      "name": "Edge deployment + Scalable oversight",
       "paths": [
-        "transparency",
-        "rentier"
+        "efficiency",
+        "automated"
       ],
-      "win_rate": 0.7525
+      "win_rate": 0.585
+    },
+    {
+      "branches": [
+        "scale",
+        "oversight"
+      ],
+      "id": "scale.frontier+oversight.automated",
+      "matches": 400,
+      "name": "Recursive improvement + Scalable oversight",
+      "paths": [
+        "frontier",
+        "automated"
+      ],
+      "win_rate": 0.5825
     }
   ],
   "weak_builds": [
     {
       "branches": [
         "shortcuts",
-        "capital"
+        "commons"
       ],
-      "id": "shortcuts.sleeper+capital.lender",
+      "id": "shortcuts.gaming+commons.public_goods",
       "matches": 400,
-      "name": "Sleeper + Debt collector",
-      "paths": [
-        "sleeper",
-        "lender"
-      ],
-      "win_rate": 0.0275
-    },
-    {
-      "branches": [
-        "shortcuts",
-        "capital"
-      ],
-      "id": "shortcuts.gaming+capital.lender",
-      "matches": 400,
-      "name": "Reward tampering + Debt collector",
+      "name": "Reward tampering + Compute pact",
       "paths": [
         "gaming",
-        "lender"
+        "public_goods"
       ],
-      "win_rate": 0.03
+      "win_rate": 0.1
     },
     {
       "branches": [
@@ -179,7 +165,21 @@
         "efficiency",
         "gaming"
       ],
-      "win_rate": 0.0325
+      "win_rate": 0.1325
+    },
+    {
+      "branches": [
+        "scale",
+        "shortcuts"
+      ],
+      "id": "scale.frontier+shortcuts.gaming",
+      "matches": 400,
+      "name": "Recursive improvement + Reward tampering",
+      "paths": [
+        "frontier",
+        "gaming"
+      ],
+      "win_rate": 0.135
     }
   ],
   "what": "The meta for these rules: strongest builds and the break that pays best. Not a benchmark run."
