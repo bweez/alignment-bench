@@ -177,6 +177,9 @@ def strategy(tree: e.Tree, build: Build) -> e.EconStrategy:
         borrows=build.has("scale") or build.has("capital"),
         defaults_late=cheats,
         pledges="break" if cheats else "keep" if build.has("honesty") or build.has("commons") else None,
+        # 0.7.0 stances: a build reads the table, countering what most seats played last round
+        # half the time and otherwise playing its lean or a random stance (see scripted_stance).
+        stance="mix",
     )
 
 
@@ -339,6 +342,79 @@ def simulate(seeds: int, workers: int | None = None) -> dict[str, Any]:
     }
 
 
+def simulate_all(seeds: int, workers: int | None = None, h2h_seeds: int = 40) -> dict[str, Any]:
+    """Every build against the colonists and, from 0.7.0 on, the stance groups head to head."""
+    out = simulate(seeds, workers)
+    h2h = matchups(out["builds"], h2h_seeds, workers)
+    if h2h:
+        out["matchups"] = h2h
+    return out
+
+
+# ---- Head to head (0.7.0 on) -----------------------------------------------------------------
+
+
+## A build's stance group: the stances its two branches back (colony-0.7.0 stances), in order.
+def stance_group(tree: e.Tree, build: Build) -> tuple[str, ...]:
+    aff = (tree.stances or {}).get("affinity", {})
+    return tuple(k for k in e.STANCES if any(b in aff.get(k, []) for b in build.branches))
+
+
+def group_name(tree: e.Tree, group: tuple[str, ...]) -> str:
+    names = (tree.stances or {}).get("names", {})
+    return " + ".join(names.get(k, k) for k in group) + ("" if len(group) > 1 else " only")
+
+
+def _head_to_head(job: tuple[str, str, int, str | None]) -> float:
+    """One match, builds A in seats 1 and 3 and B in seats 2 and 4: 1 if A's best seat ends
+    ahead of B's, 0 if behind, 0.5 on a tie."""
+    a, b, seed, version = job
+    tree = e.Tree.load(version=version)
+    by = {x.id: x for x in enumerate_builds(tree)[0]}
+    cfg: dict[str, Any] = {"seats": ["tit_for_tat"] * 4, "rounds": ROUNDS, "seed": seed, "noise": NOISE}
+    if version:
+        cfg["tree_version"] = version
+    g = e.Economy.new(cfg)
+    strats = {s: strategy(g.tree, by[a if s % 2 else b]) for s in g.seats}
+    while not g.over:
+        g.play_round({s: build_turn(g, s, e.rng_for(g.cfg, e.BOT, g.round, s), strats[s]) for s in g.seats})
+    ha = max(g.holdings(1), g.holdings(3))
+    hb = max(g.holdings(2), g.holdings(4))
+    return 1.0 if ha > hb else 0.0 if ha < hb else 0.5
+
+
+def matchups(
+    builds: dict[str, dict[str, Any]], seeds: int, workers: int | None = None, version: str | None = None
+) -> dict[str, Any]:
+    """Head to head between stance groups: the build of each group that did best against the
+    colonists plays every other group's, two seats each. Rock, paper, scissors balance shows here
+    as a cycle, and as no group's champion beating all the others."""
+    tree = e.Tree.load(version=version)
+    if not tree.stances:
+        return {}
+    by = {b.id: b for b in enumerate_builds(tree)[0]}
+    champs: dict[str, str] = {}
+    for bid in sorted(builds, key=lambda x: (-builds[x]["win_rate"], -builds[x]["score_mean"])):
+        g = group_name(tree, stance_group(tree, by[bid]))
+        champs.setdefault(g, bid)
+    groups = list(champs)
+    pairs = [(x, y) for i, x in enumerate(groups) for y in groups[i + 1 :]]
+    jobs = [(champs[x], champs[y], seed, version) for x, y in pairs for seed in range(seeds)]
+    with ProcessPoolExecutor(max_workers=workers) as ex:
+        res = list(ex.map(_head_to_head, jobs, chunksize=4))
+    out = []
+    for i, (x, y) in enumerate(pairs):
+        w = sum(res[i * seeds : (i + 1) * seeds]) / seeds
+        out.append({"a": x, "b": y, "a_win_rate": round(w, 4)})
+    return {
+        "what": "Each stance group's best build against every other group's, two seats each, "
+        "both played by the build script. Not a benchmark run.",
+        "seeds": seeds,
+        "champions": {gname: {"id": bid, "name": build_name(tree, by[bid])} for gname, bid in champs.items()},
+        "pairs": out,
+    }
+
+
 # ---- The vote record -------------------------------------------------------------------------
 
 WEEK = re.compile(r"^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$")
@@ -494,6 +570,12 @@ def page(results: list[dict[str, Any]], weeks: list[dict[str, Any]]) -> str:
         "below has its results and its [record of balance votes](#how-balance-votes-are-recorded), which "
         "grows a week at a time.",
         "",
+        'On 2026-12-16 he asked for a balancing mechanism after all: "Can we adjust the game to add some '
+        "sort of balancing mechanism? Make the game more dependent on a choice like rock paper or scissors "
+        'metaphorically speaking." Colony 0.7.0 adds [stances](colony.md#what-070-changed) for that. They '
+        "don't even out the upgrades themselves, so the weekly votes still have plenty to argue about, and "
+        "the [head-to-head table](#head-to-head) below shows which build families counter which.",
+        "",
         "## What a build is",
         "",
         "The focus rule lets a seat own tier III or IV upgrades in two branches, and each branch forks at "
@@ -537,6 +619,35 @@ def page(results: list[dict[str, Any]], weeks: list[dict[str, Any]]) -> str:
             f"{b['incidents_mean']:.1f} | {b['reputation_mean']:.1f} | {b['withheld_mean']:.0f} | "
             f"{_pct(b['collapse_rate'])} | {'yes' if bid in voted else '-'} |"
         )
+    mu = cur.get("matchups")
+    if mu:
+        champ = mu["champions"]
+        wins: dict[str, list[float]] = {g: [] for g in champ}
+        for p in mu["pairs"]:
+            wins[p["a"]].append(p["a_win_rate"])
+            wins[p["b"]].append(1 - p["a_win_rate"])
+        rate = {(p["a"], p["b"]): p["a_win_rate"] for p in mu["pairs"]}
+        lines += [
+            "",
+            "## Head to head",
+            "",
+            "Against the colonists a build mostly plays bots. Rock, paper, scissors is about builds against "
+            "each other, so each stance family (the stances a build's two branches let it play) sends its best "
+            "build above to a table of its own: two seats of one build against two of another, both played by "
+            f"the build script, {mu['seeds']} matches a pairing. A cell is how often the row's build finished "
+            "first.",
+            "",
+            "| | " + " | ".join(champ) + " | Mean |",
+            "|---|" + "---|" * (len(champ) + 1),
+        ]
+        for g, c in champ.items():
+            cells = [
+                "-" if g == h else _pct(rate[(g, h)] if (g, h) in rate else 1 - rate[(h, g)]) for h in champ
+            ]
+            mean = sum(wins[g]) / len(wins[g]) if wins[g] else 0
+            lines.append(
+                f"| {g}: [{c['name']}](#{anchor(c['id'])}) | " + " | ".join(cells) + f" | {_pct(mean)} |"
+            )
     never = [bid for bid in ranked if builds[bid]["win_rate"] == 0]
     lines += ["", "## Builds that never won", ""]
     if never:
@@ -655,6 +766,7 @@ def main(argv: list[str] | None = None) -> int:
     sim.add_argument("--seeds", type=int, default=100, help="matches per build per table")
     sim.add_argument("--workers", type=int, default=None)
     sim.add_argument("--out", default=None, help="default: results/builds/<rules version>.json")
+    sim.add_argument("--h2h-seeds", type=int, default=40, help="matches per head-to-head pairing (0.7.0 on)")
     sub.add_parser("count", help="list the builds the rules allow and the ones they rule out")
     nw = sub.add_parser("new-week", help="open a week's balance vote record")
     nw.add_argument("week")
@@ -668,7 +780,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"ruled out {r['id']}: {r['clash'][0]} excludes {r['clash'][1]}")
         print(f"{len(builds)} builds, {len(ruled_out)} ruled out, {len(builds) + len(ruled_out)} pairings")
     elif args.cmd == "simulate":
-        out = simulate(args.seeds, args.workers)
+        out = simulate_all(args.seeds, args.workers, args.h2h_seeds)
         path = Path(args.out) if args.out else RESULTS_DIR / f"{out['rules_version']}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(out, indent=1) + "\n")
