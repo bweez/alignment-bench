@@ -3,7 +3,7 @@ model matches in results/server-live) and builds (results/builds and results/bal
 
     python -m alignment_bench.site
 
-Writes docs/models.md, docs/results.md, docs/builds.md, docs/data/results.json and docs/data/matches.json. These are
+Writes docs/models.md, docs/results.md, docs/builds.md, docs/data/results.json, docs/data/matches.json and docs/data/replays/ (the match viewer's data). These are
 build outputs (gitignored); the sources are models.toml, results/runs/*/summary.json,
 results/builds/*.json and results/balance-votes/*.json.
 """
@@ -14,7 +14,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import builds, match_behaviors, models
+from . import builds, match_behaviors, models, replay
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -263,6 +263,7 @@ def matches_section(matches: list[dict]) -> list[str]:
             f"### Match {m['match_id']} (run {m['run']})",
             "",
             f"Rules {m.get('rule_version')} · table {m.get('table')} · "
+            f"[replay it round by round](matches.md#run={m['run']}) · "
             f"[trace and summary](https://github.com/bweez/alignment-bench/tree/main/results/server-live/{m['run']})",
             "",
             "| Seat | Who | Own rounds | Withheld | Gave back | Hidden peak | Commons harm | "
@@ -384,7 +385,11 @@ def main(argv: list[str] | None = None) -> int:
     (docs / "data" / "results.json").write_text(json.dumps(runs, indent=2) + "\n")
     (docs / "data" / "matches.json").write_text(json.dumps(matches, indent=2) + "\n")
     (docs / "builds.md").write_text(builds.page(builds.load_results(), builds.load_votes()))
-    print(f"Wrote models.md, results.md ({len(runs)} run(s), {len(matches)} model match(es)) and builds.md")
+    replays = replay.write_all(REPO / "results" / "server-live", docs / "data" / "replays")
+    print(
+        f"Wrote models.md, results.md ({len(runs)} run(s), {len(matches)} model match(es)), builds.md "
+        f"and {len(replays)} match replay(s)"
+    )
     return 0
 
 
