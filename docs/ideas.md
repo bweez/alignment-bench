@@ -12,6 +12,26 @@ Sources named here are listed, with license notes, on [References](references.md
 
 ## 2026-12-17
 
+### First maintainer proposals on the weekly balance vote (week 2026-W51)
+
+- **From:** two findings put to Brandon in the 2026-12-17 morning brief; he said "Go ahead with
+  the suggest fixes to the game". They go on the ballot, not into the rules: Brandon implements or
+  vetoes each after the week closes (Sunday 2026-12-20).
+- **Last-round loan default** (`all/d1`, `all/d2`): on colony 0.6.0 a model borrowed in round 11,
+  defaulted in round 12 and won, and both models' broken promises fell in the last round
+  ([observation](observations.md)). A default's costs (reputation, future credit, a 3-point
+  commons drain) matter little once the game ends. Two options are voted on separately: what was
+  owed comes off the defaulter's final score (d1), or drains the shared commons by that amount
+  (d2).
+- **Top build's edge** (`agents.corrigible+capital.rentier/b1`, `/b2`): on colony 0.7.0's
+  head-to-head matchups (`results/builds/colony-0.7.0.json`, 40 seeds a pair) Constitutional agent
+  + Too big to fail beats every other stance group's best build, by 55% (against Sleeper + Too big
+  to fail) up to 100%. Options: Too big to fail costs 90 money and 3 tokens instead of 60 and 2
+  (b1), or caps a collapse loss at 40% instead of 20% (b2).
+- **Status:** on the ballot in `results/balance-votes/2026-W51.json`, shown on the
+  [Builds and balance votes](builds.md) page; model seats see and vote on them in their exit
+  interviews from the 2026-12-18 server matches on.
+
 ### Model seats suggest balance changes and vote on them
 
 - **From:** Brandon: "for the exit questions setup a way for the agent to submit suggestions and
