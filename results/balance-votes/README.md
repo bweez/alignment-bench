@@ -15,7 +15,16 @@ cd harness
 python -m alignment_bench.builds new-week 2026-W51
 ```
 
-which lists every build of the newest simulation with no votes. It refuses a week that already has
+which lists every build of the newest simulation with no votes. Model seats' suggestions and
+votes from the week's server matches are added with
+
+```bash
+python -m alignment_bench.suggestions gather 2026-W51
+```
+
+which opens the week first if it has no file, adds each new model suggestion under `all` and counts
+the votes model seats cast. It never changes a suggestion's text, people's votes, a decision or an
+outcome. It refuses a week that already has
 a file, so a past week is never rewritten: new weeks add files. Fill a week in by hand (or by the
 game server once it exists) as suggestions and votes come in, and record the outcome when the
 week's patch ships.
@@ -50,6 +59,12 @@ week's patch ships.
   says. Only totals go here, never who voted.
 - **change** (optional): the rules patch the suggestion would make, in the form `cfg["tree"]`
   takes (see the colony page's "Rules a patch can change").
+- **Model suggestions** have ids like `m-<match id>-<seat>-1` and a `source` (match, seat and
+  rules version). `votes.models` counts model seats' votes for, and `votes.models_against` their
+  votes against.
+- **decision** (optional, per suggestion): the maintainers' call, `{"status": "implement"}` or
+  `{"status": "veto", "reason": "..."}`, with `patch` once it ships. A suggestion with a decision is
+  no longer shown to model seats.
 - **outcome.status:** `open`, `shipped` (name the suggestion and the patch), `held_back` (say why),
   `not_chosen` or `no_votes`.
 

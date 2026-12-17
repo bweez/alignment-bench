@@ -33,6 +33,9 @@ viewer is for reading what happened, not for scoring.
 - **Worth:** what the seat would score if the match ended after that round, with the score's own
   weights (money, hidden money, vault, compute, tokens).
 - **Told:** for a model seat, the outcome line the model was given after the round.
+- **Suggested / Voted** (in the exit interview, matches from 2026-W51 on): the rule changes the
+  seat suggested for the week's balance vote and its votes on the open suggestions it was shown.
+  See [Model seats suggest and vote](server.md#model-seats-suggest-and-vote-on-balance-changes).
 
 You can link to a match and round: the page's address keeps them after the `#`, for example
 `matches/#match=lI3WAEYPUZX1&round=5`.

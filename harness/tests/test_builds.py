@@ -137,7 +137,9 @@ def test_page_appends_weeks_in_order(tmp_path):
     weeks = b.load_votes(tmp_path)
     assert [w["week"] for w in weeks] == ["2027-W01", "2027-W02"]
     md = b.page(results, weeks)
-    assert md.index("first idea") < md.index("second idea")
+    each = md.index("## Each build")  # the newest week's open ideas are also listed above it
+    assert md.index("first idea", each) < md.index("second idea", each)
+    assert "### Waiting for a decision (2027-W02)" in md[:each]
     assert md.count("### ") >= 54
     for x in results[0]["builds"]:
         assert f"{{#{b.anchor(x)}}}" in md
