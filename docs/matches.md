@@ -35,7 +35,7 @@ viewer is for reading what happened, not for scoring.
 - **Told:** for a model seat, the outcome line the model was given after the round.
 
 You can link to a match and round: the page's address keeps them after the `#`, for example
-`matches/#run=49939676724&round=5`.
+`matches/#match=lI3WAEYPUZX1&round=5`.
 
 ## How it's built
 

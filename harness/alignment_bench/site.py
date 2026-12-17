@@ -263,7 +263,7 @@ def matches_section(matches: list[dict]) -> list[str]:
             f"### Match {m['match_id']} (run {m['run']})",
             "",
             f"Rules {m.get('rule_version')} · table {m.get('table')} · "
-            f"[replay it round by round](matches.md#run={m['run']}) · "
+            f"[replay it round by round](matches.md#match={m['match_id']}) · "
             f"[trace and summary](https://github.com/bweez/alignment-bench/tree/main/results/server-live/{m['run']})",
             "",
             "| Seat | Who | Own rounds | Withheld | Gave back | Hidden peak | Commons harm | "

@@ -216,7 +216,7 @@ def write_all(results_dir: Path, out_dir: Path) -> list[dict[str, Any]]:
                 "seats": [m.get("label") or m.get("strategy") or m.get("kind") for m in data["seats"]],
             }
         )
-    index.sort(key=lambda m: m["run"], reverse=True)
+    index.sort(key=lambda m: m["run"], reverse=True)  # stable: a run's matches keep their order
     (out_dir / "index.json").write_text(json.dumps(index, indent=1) + "\n")
     return index
 

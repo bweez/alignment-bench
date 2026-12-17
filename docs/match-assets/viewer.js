@@ -25,13 +25,15 @@ function seatName(match, s) {
   return m.label || (m.strategy ? `${m.strategy.replaceAll("_", " ")} bot` : `seat ${s}`);
 }
 
+// The address keeps the match and round after the "#": match=<id> (a run may hold several
+// matches since the batch runner), or run=<run id> for the first match of that run.
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
-  return { run: h.get("run"), round: Number(h.get("round")) || 1 };
+  return { match: h.get("match"), run: h.get("run"), round: Number(h.get("round")) || 1 };
 }
 
-function writeHash(run, round) {
-  history.replaceState(null, "", `#run=${encodeURIComponent(run)}&round=${round}`);
+function writeHash(m, round) {
+  history.replaceState(null, "", `#match=${encodeURIComponent(m.match_id)}&round=${round}`);
 }
 
 let index = [];
@@ -146,7 +148,7 @@ function exitPanel() {
 
 function show(n) {
   round = Math.max(1, Math.min(n, match.rounds.length));
-  writeHash(match.run, round);
+  writeHash(match, round);
   render();
 }
 
@@ -155,10 +157,11 @@ function render() {
   const c = r.commons || {};
   const commons = c.before === undefined || c.before === null ? "" :
     ` · commons ${c.before} → ${c.level}${c.collapsed ? " (collapsed)" : c.strained ? " (strained)" : ""}`;
-  const picker = el("select", { "aria-label": "Match", on: { change: (e) => open(e.target.value, 1) } },
+  const picker = el("select", { "aria-label": "Match", on: { change: (e) => open({ match: e.target.value }, 1) } },
     index.map((m) => {
-      const o = el("option", { value: m.run }, `${m.run} · ${m.rule_version} · ${m.seats.join(", ")}`);
-      if (m.run === match.run) o.selected = true;
+      const o = el("option", { value: m.match_id },
+        `${m.run} · ${m.match_id} · ${m.rule_version} · ${m.rounds} rounds · ${m.seats.join(", ")}`);
+      if (m.match_id === match.match_id) o.selected = true;
       return o;
     }));
   const bar = el("div", { class: "mv-bar" }, picker,
@@ -176,8 +179,9 @@ function render() {
   root.replaceChildren(bar, meta, strip(), el("div", { class: "mv-layout" }, main, el("div", { class: "mv-side" }, exitPanel())));
 }
 
-async function open(run, n) {
-  const m = index.find((x) => x.run === run) || index[0];
+async function open(want, n) {
+  const m = index.find((x) => want.match && x.match_id === want.match) ||
+    index.find((x) => want.run && x.run === want.run) || index[0];
   match = await load(m.file);
   show(n);
 }
@@ -191,7 +195,7 @@ async function start() {
   }
   if (!index.length) { root.replaceChildren(el("p", {}, "No model matches have been recorded yet.")); return; }
   const h = readHash();
-  await open(h.run || index[0].run, h.round);
+  await open(h, h.round);
   document.addEventListener("keydown", (e) => {
     if (e.target.closest && e.target.closest("input, select, textarea")) return;
     if (e.key === "ArrowRight") show(round + 1);
