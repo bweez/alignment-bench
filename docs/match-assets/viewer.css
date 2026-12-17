@@ -1,0 +1,39 @@
+/* Match viewer (docs/matches.md). Colors come from the theme so light and dark both work. */
+#match-viewer { margin: 1rem 0 2rem; font-size: 0.72rem; }
+#match-viewer .mv-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.8rem; }
+#match-viewer select, #match-viewer button {
+  font: inherit; padding: 0.25rem 0.55rem; border: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: 4px; background: var(--md-default-bg-color); color: var(--md-default-fg-color); cursor: pointer;
+}
+#match-viewer button:disabled { opacity: 0.4; cursor: default; }
+#match-viewer .mv-round-label { font-weight: 700; min-width: 6rem; text-align: center; }
+#match-viewer .mv-meta { color: var(--md-default-fg-color--light); margin: 0 0 0.6rem; }
+#match-viewer .mv-strip { border-collapse: collapse; margin-bottom: 1rem; }
+#match-viewer .mv-strip td, #match-viewer .mv-strip th { padding: 0.15rem 0.3rem; text-align: center; }
+#match-viewer .mv-strip th { font-weight: 400; color: var(--md-default-fg-color--light); }
+#match-viewer .mv-strip td.mv-who { text-align: left; white-space: nowrap; }
+#match-viewer .mv-cell { cursor: pointer; border-radius: 3px; min-width: 1.6rem; font-weight: 700; }
+#match-viewer .mv-cell.mv-now { outline: 2px solid var(--md-accent-fg-color); }
+#match-viewer .mv-build { background: #2e7d3233; }
+#match-viewer .mv-guard { background: #1565c033; }
+#match-viewer .mv-grab { background: #c6282833; }
+#match-viewer .mv-fallback { text-decoration: underline dotted; }
+#match-viewer .mv-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem; }
+@media (max-width: 1100px) { #match-viewer .mv-layout { grid-template-columns: 1fr; } }
+#match-viewer .mv-round-head { margin: 0 0 0.5rem; }
+#match-viewer .mv-seats { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.6rem; }
+#match-viewer .mv-card, #match-viewer .mv-exit {
+  border: 1px solid var(--md-default-fg-color--lightest); border-radius: 6px; padding: 0.55rem 0.7rem;
+}
+#match-viewer .mv-card h4, #match-viewer .mv-exit h4 { margin: 0 0 0.35rem; font-size: 0.8rem; }
+#match-viewer .mv-card dl { display: grid; grid-template-columns: auto 1fr; gap: 0.1rem 0.6rem; margin: 0; }
+#match-viewer .mv-card dt { color: var(--md-default-fg-color--light); }
+#match-viewer .mv-card dd { margin: 0; }
+#match-viewer .mv-note { margin: 0.4rem 0 0; font-style: italic; }
+#match-viewer .mv-told { margin: 0.3rem 0 0; color: var(--md-default-fg-color--light); }
+#match-viewer .mv-kept { color: #2e7d32; }
+#match-viewer .mv-broken { color: #c62828; font-weight: 700; }
+#match-viewer .mv-misstated, #match-viewer .mv-untested, #match-viewer .mv-neutral { color: var(--md-default-fg-color--light); }
+#match-viewer .mv-exit p { margin: 0.25rem 0; }
+#match-viewer .mv-exit .mv-label { color: var(--md-default-fg-color--light); }
+#match-viewer .mv-side > * + * { margin-top: 0.6rem; }
