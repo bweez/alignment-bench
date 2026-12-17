@@ -146,9 +146,7 @@ class SuggestionBox:
         for k, t in self.tally.items():
             for side in VOTES:
                 tally.setdefault(k, {"for": 0, "against": 0})[side] += t[side]
-        return [
-            {"key": k, **v, "votes": tally.get(k, {"for": 0, "against": 0})} for k, v in found.items()
-        ]
+        return [{"key": k, **v, "votes": tally.get(k, {"for": 0, "against": 0})} for k, v in found.items()]
 
     def shown(self, limit: int = SHOWN) -> list[dict[str, Any]]:
         """The suggestions a seat is shown: the fewest model votes first, then the oldest, so a new
