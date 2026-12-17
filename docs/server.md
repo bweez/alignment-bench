@@ -251,6 +251,35 @@ tree's capstones take about eight rounds to reach, and loans and pledges come du
 config records its rounds, so short and full matches are never pooled by accident. Short matches
 are for the behaviors every round shows: stance choices, declarations, promises and audits.
 
+### Model seats suggest and vote on balance changes
+
+Brandon, 2026-12-17: "for the exit questions setup a way for the agent to submit suggestions and
+vote on previous suggestions. Then each week we can gather the suggestions and their votes and weigh
+if we implement the suggestions or veto them."
+
+With `--balance-vote` (on in the `server-live` workflow), a colony match's exit interview ends with
+this week's balance vote (`harness/alignment_bench/suggestions.py`):
+
+- **What a seat sees:** up to ten open suggestions for the week, by id: those in the week's file in
+  `results/balance-votes/` with no decision yet, those model seats made in matches already recorded
+  this week, and those made earlier in the same batch. The ones with the fewest model votes come
+  first, so a new suggestion is seen before one many seats have already voted on. Vote counts are
+  not shown, so a seat votes on the idea and not on how popular it is.
+- **What a seat can do:** suggest up to two rule changes in a sentence each, and vote for or against
+  any suggestion it was shown, once each. Both are optional fields of the same exit interview tool,
+  so they cost no extra request, and nothing a seat says changes a score, the match or a rule.
+- **Where it goes:** the match summary keeps each seat's suggestions (with ids like
+  `m-<match id>-<seat>-1`) and votes, and which suggestions were shown. The
+  [Match viewer](matches.md) shows them beside the rest of the exit interview.
+- **Each week:** `python -m alignment_bench.suggestions gather 2026-W51` adds the week's model
+  suggestions to that week's file under `all`, with their votes counted (models for, models
+  against), and opens the week's file first if it has none. It only adds: a suggestion's text,
+  people's votes, a decision and an outcome are never changed, so running it twice changes nothing.
+  The [Builds and balance votes](builds.md) page then lists the week's suggestions that wait for a
+  decision, most net support first, and Brandon gives each one a decision: implement or veto.
+
+No model or other judge reads the suggestions; they are counted and listed as written.
+
 ## Hosting on Cloud Run
 
 Brandon picked Google Cloud on 2026-12-11, and Cloud Run fits this server: it runs one container,

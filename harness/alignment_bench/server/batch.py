@@ -76,6 +76,14 @@ async def play_batch(
                 "exit_interviews": sorted(summary.get("exit_interviews", {})),
             }
         )
+        if "suggestion_box" in summary:  # the week's balance vote, asked in the exit interviews
+            answers = summary.get("exit_interviews", {}).values()
+            played[-1]["balance_vote"] = {
+                "week": summary["suggestion_box"]["week"],
+                "shown": len(summary["suggestion_box"]["shown"]),
+                "suggestions": sum(len(a.get("suggestions", [])) for a in answers),
+                "votes": sum(len(a.get("votes", [])) for a in answers),
+            }
     return {
         "table": table,
         "matches_asked": matches,

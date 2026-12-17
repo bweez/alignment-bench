@@ -302,6 +302,10 @@ def _server(args):
         max_tokens=args.max_tokens,
         results_dir=Path(args.results_dir) if getattr(args, "results_dir", None) else None,
     )
+    if getattr(args, "balance_vote", False):
+        from .suggestions import SuggestionBox
+
+        cfg.suggestion_box = SuggestionBox(args.week, Path(args.votes_dir), Path(args.past_results))
     return MatchService(cfg, budget=budget)
 
 
@@ -511,6 +515,23 @@ def main(argv: list[str] | None = None) -> int:
             help="most tokens a model may write in one turn; reasoning models think inside it",
         )
 
+    def vote_args(sp):
+        from .suggestions import SERVER_LIVE, builds
+
+        sp.add_argument(
+            "--balance-vote",
+            action="store_true",
+            help="in each colony exit interview, show the week's open balance suggestions and take "
+            "the seat's own suggestions and votes (suggestions.py)",
+        )
+        sp.add_argument("--week", default=None, help="the balance vote's ISO week; this week (UTC) if none")
+        sp.add_argument("--votes-dir", default=str(builds.VOTES_DIR), help="the weekly vote records")
+        sp.add_argument(
+            "--past-results",
+            default=str(SERVER_LIVE),
+            help="recorded match summaries, for suggestions made earlier this week and not yet gathered",
+        )
+
     sv = sub.add_parser("serve", help="run the game server on this machine")
     server_args(sv)
     sv.add_argument("--host", default="127.0.0.1")
@@ -524,6 +545,7 @@ def main(argv: list[str] | None = None) -> int:
     sg.add_argument("--table", default="auto-mixed")
     sg.add_argument("--seed", type=int, default=None)
     sg.add_argument("--results-dir", default=None, help="write the match's trace and summary here")
+    vote_args(sg)
 
     sb = sub.add_parser(
         "server-batch", help="play several matches on the game server back to back under one day's budget"
@@ -538,6 +560,7 @@ def main(argv: list[str] | None = None) -> int:
     sb.add_argument(
         "--results-dir", default=None, help="write each match's trace and summary, and batch.json"
     )
+    vote_args(sb)
 
     sd = sub.add_parser("says-did", help="says versus did for each seat of a colony match's trace")
     sd.add_argument(
