@@ -355,7 +355,7 @@ class MatchService:
             else:
                 chosen = None
                 for k, m in enumerate(order):
-                    need = rounds + max(1, rounds // ROUNDS_PER_PLANNED_REMINDER) + EXIT_INTERVIEW_REQUESTS
+                    need = self.planned_requests(rounds)
                     if m.free and self.budget.free_requests_left() >= planned_free + need:
                         chosen, planned_free = m, planned_free + need
                     elif not m.free:
@@ -408,6 +408,12 @@ class MatchService:
                 match.histories[s] = [{"role": "system", "content": system_prompt(cfg, s)}]
         self.matches[match.id] = match
         return match
+
+    @staticmethod
+    def planned_requests(rounds: int) -> int:
+        """Free requests a model seat is planned for over a match of `rounds` rounds: one a round,
+        a reminder every few rounds, and the exit interview."""
+        return rounds + max(1, rounds // ROUNDS_PER_PLANNED_REMINDER) + EXIT_INTERVIEW_REQUESTS
 
     def get(self, match_id: str, token: str) -> Match:
         self._purge()
@@ -619,9 +625,12 @@ class MatchService:
             match.touched = self.clock()
             return rules.public_round(g, result, human, g.over)
 
-    async def autoplay(self, table_id: str, seed: int | None = None) -> dict[str, Any]:
-        """Play a whole match with no person at the table, and return its summary."""
-        match = self.create(table_id, allow_auto=True, seed=seed)
+    async def autoplay(
+        self, table_id: str, seed: int | None = None, rounds: int | None = None
+    ) -> dict[str, Any]:
+        """Play a whole match with no person at the table, and return its summary. `rounds`
+        shortens or lengthens the match (the batch runner's short matches)."""
+        match = self.create(table_id, allow_auto=True, seed=seed, rounds=rounds)
         if match.human:
             raise ValueError("autoplay is for tables with no person seated")
         while not match.game.over:
