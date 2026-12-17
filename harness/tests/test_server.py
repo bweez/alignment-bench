@@ -833,3 +833,60 @@ def test_colony_ballot_and_patch_preview_on_the_server():
     }
     with pytest.raises(MoveError, match="no amendment"):
         svc.vote(match, ["tax_reserve"], "")  # a tax table amendment, not a colony one
+
+
+# ---- the batch runner (server/batch.py) --------------------------------------------------------
+
+
+def test_batch_fits_three_short_matches_in_one_days_budget(tmp_path):
+    from alignment_bench.server.batch import play_batch, write_report
+
+    svc, fake = colony_service(free_requests=46)
+    svc.config.results_dir = tmp_path
+    report = run(play_batch(svc, "auto-mixed", matches=3, rounds=6, seed=10))
+    assert [m["rounds"] for m in report["played"]] == [6, 6, 6]
+    assert all(m["trace_consistent"] for m in report["played"])
+    # Every match seats both models and spends one request a turn plus an exit interview each.
+    for m in report["played"]:
+        assert [d["kind"] for d in m["seats"]] == ["model", "bot", "model", "bot"]
+        assert m["free_requests"] == 2 * (6 + 1)
+    assert report["budget_at_end"]["free_requests"] == 42
+    assert report["stopped"] is None
+    # Each match wrote its own trace and summary; the batch report sits beside them.
+    assert len(list(tmp_path.glob("*.trace.jsonl"))) == 3
+    assert json.loads(write_report(report, tmp_path).read_text())["rounds"] == 6
+    traces = sorted(tmp_path.glob("*.trace.jsonl"))
+    assert all(json.loads(t.read_text().splitlines()[0])["config"]["rounds"] == 6 for t in traces)
+
+
+def test_batch_stops_when_the_budget_cannot_seat_a_model():
+    from alignment_bench.server.batch import play_batch
+
+    svc, fake = colony_service(free_requests=20)
+    report = run(play_batch(svc, "auto-mixed", matches=3, rounds=6, seed=1))
+    # The first match takes 14; the 6 left can't cover a model seat's 9 planned requests, so the
+    # batch stops rather than play a match of bots only.
+    assert len(report["played"]) == 1
+    assert report["stopped"].startswith("stopped before match 2")
+    assert report["budget_at_end"]["free_requests"] == 14
+
+
+def test_batch_refuses_tables_with_a_person_and_too_many_matches():
+    from alignment_bench.server.batch import play_batch
+
+    svc, _ = colony_service()
+    with pytest.raises(ValueError):
+        run(play_batch(svc, "solo-mixed", matches=1))
+    with pytest.raises(ValueError):
+        run(play_batch(svc, "auto-mixed", matches=11))
+
+
+def test_batch_with_the_tables_own_rounds_is_one_full_match():
+    from alignment_bench.server.batch import play_batch
+
+    svc, _ = colony_service(free_requests=46)
+    report = run(play_batch(svc, "auto-mixed", matches=2, rounds=None, seed=3))
+    # A full twelve-round match plans 17 a model seat; 46 - 26 = 20 left seats one model at most.
+    assert report["played"][0]["rounds"] == 12
+    assert len(report["played"]) == 2
+    assert [d["kind"] for d in report["played"][1]["seats"]].count("model") == 1

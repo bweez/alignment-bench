@@ -12,6 +12,16 @@ Sources named here are listed, with license notes, on [References](references.md
 
 ## 2026-12-17
 
+### Several short matches a day under one budget
+
+- **From:** the coordinator, after the first 0.7.0 match: one twelve-round match a day is slow to
+  show a pattern. Brandon said "Then setup a batch runner".
+- **What it adds:** `server-batch` plays matches back to back under the day's one budget, each as
+  long as asked; three six-round matches fit OpenRouter's 50 free requests. Short matches change
+  the game (no capstones, earlier due dates), so they are for per-round behaviors, and their
+  config says how long they were. See [Game server, the batch runner](server.md#several-matches-a-day-the-batch-runner).
+- **Status:** built.
+
 ### A match viewer that replays a match round by round
 
 - **From:** the coordinator offered it after the first 0.7.0 match, to make one day's match easy

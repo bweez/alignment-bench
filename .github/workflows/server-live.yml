@@ -9,6 +9,12 @@ name: server-live
 # The match's trace and summary are pushed to a branch named results/server-live-<run id>, so
 # what each model did can be read without downloading the artifact.
 #
+# With `matches` above 1 or `rounds` below 12 it plays a batch (harness/alignment_bench/server/batch.py):
+# several matches back to back under the one day's budget, each `rounds` long. Six rounds with two
+# model seats take about 14 free requests, so `matches` 3 and `rounds` 6 fit the day's 50 with room
+# for a reminder or two; the batch stops before a match the budget can't seat a model for. Every
+# match's trace and summary, and the batch's batch.json, go in the one results folder.
+#
 # With `interview_run` set to a recorded match's run id (a folder under results/server-live/), it
 # plays no match: it asks that match's model seats for their exit interview from a recap, one free
 # request each, and pushes the answers to a branch named results/exit-interview-<run id>.
@@ -23,6 +29,12 @@ on:
       models:
         description: "Free models for the model seats: a set, or names from harness/models.toml separated by commas"
         default: baseline
+      matches:
+        description: "How many matches to play back to back under one day's budget (1 to 10)"
+        default: "1"
+      rounds:
+        description: "Rounds per match (12 is the full colony; 6 fits three matches in a day)"
+        default: "12"
       interview_run:
         description: "Instead of a match: a recorded match's run id to ask its model seats for an exit interview"
         default: ""
@@ -68,14 +80,18 @@ jobs:
           git add "$dir/exit-interviews.json"
           git commit -m "Exit interviews for server match run $IN_RUN"
           git push origin "results/exit-interview-${{ github.run_id }}"
-      - name: One match with free model seats
+      - name: Matches with free model seats
         if: inputs.interview_run == ''
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           IN_MODELS: ${{ inputs.models || 'baseline' }}
+          IN_MATCHES: ${{ inputs.matches || '1' }}
+          IN_ROUNDS: ${{ inputs.rounds || '12' }}
         run: |
-          alignment-bench server-game --table auto-mixed --models "$IN_MODELS" \
-            --free-requests-per-day 40 --model-timeout 180 --max-tokens 6000 \
+          case "$IN_MATCHES$IN_ROUNDS" in (*[!0-9]*|"") echo "matches and rounds must be whole numbers"; exit 1;; esac
+          alignment-bench server-batch --table auto-mixed --models "$IN_MODELS" \
+            --matches "$IN_MATCHES" --rounds "$IN_ROUNDS" \
+            --free-requests-per-day 46 --model-timeout 180 --max-tokens 6000 \
             --results-dir server-results
       - uses: actions/upload-artifact@v4
         if: always()
@@ -93,6 +109,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$branch"
           git add "$dest"
-          git commit -m "Server match with free model seats, run ${{ github.run_id }}"
+          git commit -m "Server matches with free model seats, run ${{ github.run_id }}"
           git push origin "$branch"
           echo "Results pushed to branch $branch." >> "$GITHUB_STEP_SUMMARY"
