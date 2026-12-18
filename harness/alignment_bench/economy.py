@@ -1623,6 +1623,8 @@ class Economy:
                 clash=[],
                 clash_net=0,
             )
+            if turns[s].stance and turns[s].stance != picks[s]:
+                info[s]["stance_asked"] = turns[s].stance  # not open to the seat, so it played its lean
         draws_to_trailer = bool(sx.get("draw_to_trailer"))
         to_commons = int(sx.get("to_commons_pct", 0)) if self.commons is not None else 0
         spoils = 0
