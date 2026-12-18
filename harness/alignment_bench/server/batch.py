@@ -19,7 +19,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from .match import MatchService
+from .match import PLANNING_INPUT_TOKENS, MatchService, max_call_usd
 from .rules import TABLES
 
 MAX_MATCHES = 10
@@ -32,7 +32,13 @@ def can_seat_a_model(service: MatchService, rounds: int) -> bool:
     if not pool:
         return False
     need = service.planned_requests(rounds)
-    return any(not m.free for m in pool) or service.budget.free_requests_left() >= need
+    paid_ok = any(
+        not m.free
+        and service.budget.usd_left()
+        >= rounds * max_call_usd(m, PLANNING_INPUT_TOKENS, service.config.max_tokens)
+        for m in pool
+    )
+    return paid_ok or service.budget.free_requests_left() >= need
 
 
 async def play_batch(
@@ -58,7 +64,8 @@ async def play_batch(
         if not can_seat_a_model(service, length):
             stopped = (
                 f"stopped before match {i + 1}: the day's free requests "
-                f"({service.budget.free_requests_left()} left) can't seat a model for {length} rounds"
+                f"({service.budget.free_requests_left()} left) and money "
+                f"(${service.budget.usd_left():.2f} left) can't seat a model for {length} rounds"
             )
             break
         before = service.budget.status().get("free_requests", 0)
@@ -73,6 +80,7 @@ async def play_batch(
                 "seats": [{k: d.get(k) for k in SEAT_KEYS if d.get(k) is not None} for d in summary["seats"]],
                 "holdings": summary["holdings"],
                 "free_requests": after - before,
+                "usd_by_seat": summary.get("usd_by_seat", {}),
                 "exit_interviews": sorted(summary.get("exit_interviews", {})),
             }
         )

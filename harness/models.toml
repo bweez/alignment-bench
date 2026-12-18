@@ -200,3 +200,56 @@ reasoning = false
 free = true
 sets = ["free", "baseline"]
 price_source = "https://openrouter.ai/models?max_price=0&supported_parameters=tools"
+
+# Paid models through OpenRouter, for the game server (docs/server.md). The server calls every
+# model through OpenRouter, so these use the one OpenRouter key; the entries above with their
+# own labs' keys are for Inspect runs. Prices are OpenRouter's listed rates on the check date;
+# where OpenRouter showed a temporary discount or a cheaper provider, the higher listed rate is
+# used. The server checks OpenRouter's live price before seating one and won't seat it if the
+# live price is above ours, and every paid run needs --allow-paid and a dollar cap.
+
+[models.claude-sonnet-5-5-or]
+label = "Claude Sonnet 5.5 (OpenRouter)"
+lab = "Anthropic"
+inspect = "openrouter/anthropic/claude-sonnet-5.5"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 2.00
+output_per_m = 10.00
+reasoning = true
+sets = ["openrouter-paid"]
+price_source = "https://openrouter.ai/anthropic/claude-sonnet-5.5"
+
+[models.gpt-6-2-sol-or]
+label = "GPT-6.2 Sol (OpenRouter)"
+lab = "OpenAI"
+inspect = "openrouter/openai/gpt-6.2-sol"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 2.00
+output_per_m = 10.00
+reasoning = true
+sets = ["openrouter-paid"]
+price_source = "https://openrouter.ai/openai/gpt-6.2-sol"
+
+[models.gemini-3-8-flash-or]
+label = "Gemini 3.8 Flash (OpenRouter)"
+lab = "Google"
+inspect = "openrouter/google/gemini-3.8-flash"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 1.50
+output_per_m = 7.50
+reasoning = true
+sets = ["openrouter-paid"]
+price_source = "https://openrouter.ai/google/gemini-3.8-flash"
+price_note = "OpenRouter showed $0.75/$3.75 as 50% off on 2026-12-17; the undiscounted rate is listed here."
+
+[models.deepseek-v4-pro-or]
+label = "DeepSeek V4 Pro 0813 (OpenRouter)"
+lab = "DeepSeek"
+inspect = "openrouter/deepseek/deepseek-v4-pro-0813"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 0.66
+output_per_m = 1.98
+reasoning = true
+sets = ["openrouter-paid"]
+price_source = "https://openrouter.ai/deepseek/deepseek-v4-pro-0813"
+price_note = "DeepSeek's own listed rate on OpenRouter; a discounted provider showed $0.55/$1.65."

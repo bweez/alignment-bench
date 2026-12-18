@@ -150,6 +150,51 @@ def _all_zero(pricing: dict) -> bool:
     return True
 
 
+def _price_per_m(pricing: dict, key: str) -> float | None:
+    try:
+        return float(pricing.get(key)) * 1e6
+    except (TypeError, ValueError):
+        return None
+
+
+def verify_paid(models: list[ModelSpec], fetch=None) -> list[str]:
+    """Check paid OpenRouter models against OpenRouter's live price list.
+
+    A paid model passes only if OpenRouter lists it and its live input and output prices are
+    no higher than ours in `models.toml`, since the server's budget sets money aside at our
+    prices. Any doubt counts as a problem, so that model isn't seated.
+    """
+    routed = [m for m in models if m.is_openrouter and not m.free]
+    if not routed:
+        return []
+    try:
+        if fetch is None:
+            req = urllib.request.Request(OPENROUTER_MODELS_URL, headers={"User-Agent": "alignment-bench"})
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                listing = json.load(resp)
+        else:
+            listing = fetch()
+    except Exception as exc:  # noqa: BLE001 - any failure means we can't confirm the price
+        return [f"Couldn't fetch OpenRouter's price list ({exc}), so paid prices can't be confirmed."]
+    prices = {d.get("id"): d.get("pricing", {}) for d in listing.get("data", [])}
+    problems = []
+    for m in routed:
+        slug = m.inspect.removeprefix("openrouter/")
+        if slug not in prices:
+            problems.append(f"{m.label}: {slug} isn't in OpenRouter's model list right now.")
+            continue
+        live_in = _price_per_m(prices[slug], "prompt")
+        live_out = _price_per_m(prices[slug], "completion")
+        if live_in is None or live_out is None:
+            problems.append(f"{m.label}: OpenRouter's price for {slug} can't be read: {prices[slug]}")
+        elif live_in > m.input_per_m + 1e-9 or live_out > m.output_per_m + 1e-9:
+            problems.append(
+                f"{m.label}: OpenRouter charges {live_in:g}/{live_out:g} per million tokens for {slug}, "
+                f"above our listed {m.input_per_m:g}/{m.output_per_m:g}."
+            )
+    return problems
+
+
 def verify_free(models: list[ModelSpec], fetch=None) -> list[str]:
     """Check every OpenRouter model against OpenRouter's live price list.
 

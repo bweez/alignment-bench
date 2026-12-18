@@ -48,6 +48,7 @@ class Reply:
     message: dict[str, Any] = field(default_factory=dict)  # the assistant message, for the seat's history
     prompt_tokens: int | None = None
     completion_tokens: int | None = None
+    cost_usd: float | None = None  # what OpenRouter says the call cost (usage.cost), if it said
     error: str | None = None
     reasoning: str | None = None  # the provider's reasoning text, if it sent one; kept out of the history
     finish_reason: str | None = (
@@ -108,6 +109,10 @@ def parse_reply(body: dict[str, Any], keys: frozenset[str] | None = None, name: 
     `name` the tool's name: take_turn, or exit_interview after a match."""
     usage = body.get("usage") or {}
     reply = Reply(prompt_tokens=usage.get("prompt_tokens"), completion_tokens=usage.get("completion_tokens"))
+    try:
+        reply.cost_usd = float(usage["cost"]) if usage.get("cost") is not None else None
+    except (TypeError, ValueError):
+        reply.cost_usd = None
     try:
         choice = body["choices"][0]
         msg = choice["message"] or {}

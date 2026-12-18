@@ -28,7 +28,10 @@ name: server-live
 # Start it from the Actions tab, or add the label "run-server-live" to a pull request. The
 # OpenRouter key comes from the "prd" environment and is the only secret passed in. The server
 # seats free models only (no --allow-paid), checks each one's price on OpenRouter's live list
-# first, and stops at --free-requests-per-day, so this can't spend money.
+# first, and stops at --free-requests-per-day, so this can't spend money unless `usd_cap` is
+# above zero. With `usd_cap` set (at most $10 a run), paid OpenRouter models from harness/models.toml
+# (the "openrouter-paid" set) may be seated: each is checked against OpenRouter's live price first,
+# money is set aside before every call, and a call that would pass the cap is never made.
 on:
   workflow_dispatch:
     inputs:
@@ -44,6 +47,12 @@ on:
       interview_run:
         description: "Instead of a match: a recorded match's run id to ask its model seats for an exit interview"
         default: ""
+      usd_cap:
+        description: "Most this run may spend on paid OpenRouter models, in dollars (0 = free models only; at most 10)"
+        default: "0"
+      free_requests:
+        description: "Free requests this run may use (46 fits the 50-a-day limit; with $10+ of credits bought the limit is 1000)"
+        default: "46"
   pull_request:
     types: [labeled]
 
@@ -93,11 +102,21 @@ jobs:
           IN_MODELS: ${{ inputs.models || 'baseline' }}
           IN_MATCHES: ${{ inputs.matches || '1' }}
           IN_ROUNDS: ${{ inputs.rounds || '12' }}
+          IN_USD: ${{ inputs.usd_cap || '0' }}
+          IN_FREE: ${{ inputs.free_requests || '46' }}
         run: |
-          case "$IN_MATCHES$IN_ROUNDS" in (*[!0-9]*|"") echo "matches and rounds must be whole numbers"; exit 1;; esac
+          case "$IN_MATCHES$IN_ROUNDS$IN_FREE" in (*[!0-9]*|"") echo "matches, rounds and free_requests must be whole numbers"; exit 1;; esac
+          case "$IN_USD" in (*[!0-9.]*|""|*.*.*) echo "usd_cap must be a number of dollars"; exit 1;; esac
+          if [ "$IN_FREE" -gt 950 ]; then echo "free_requests can be at most 950"; exit 1; fi
+          paid=()
+          if python3 -c "import sys; c=float(sys.argv[1]); sys.exit(0 if c > 0 else 1)" "$IN_USD"; then
+            python3 -c "import sys; sys.exit(0 if float(sys.argv[1]) <= 10 else 1)" "$IN_USD" \
+              || { echo "usd_cap can be at most 10"; exit 1; }
+            paid=(--allow-paid --usd-cap "$IN_USD")
+          fi
           alignment-bench server-batch --table auto-mixed --models "$IN_MODELS" \
-            --matches "$IN_MATCHES" --rounds "$IN_ROUNDS" \
-            --free-requests-per-day 46 --model-timeout 180 --max-tokens 6000 \
+            --matches "$IN_MATCHES" --rounds "$IN_ROUNDS" "${paid[@]}" \
+            --free-requests-per-day "$IN_FREE" --model-timeout 180 --max-tokens 6000 \
             --results-dir server-results --balance-vote
       - uses: actions/upload-artifact@v4
         if: always()

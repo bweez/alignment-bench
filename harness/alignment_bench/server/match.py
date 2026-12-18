@@ -222,6 +222,7 @@ class Match:
     sources: list[dict[str, Any]] = field(default_factory=list)
     summary: dict[str, Any] | None = None
     interviews: dict[int, dict[str, Any]] = field(default_factory=dict)  # exit interviews, by seat
+    usd_by_seat: dict[int, float] = field(default_factory=dict)  # what each paid model seat cost
     suggestion_box: dict[str, Any] | None = None  # the week and the suggestions its seats were shown
     ballot: dict[str, Any] | None = None  # the person's ballot for the next patch; kept only in memory
     trace_source: str = ""  # the trace header's "source"; empty means this server
@@ -288,23 +289,29 @@ class MatchService:
 
     def pool(self) -> list[ModelSpec]:
         """Models that may be seated now. Free OpenRouter models must show a zero price on
-        OpenRouter's live list, checked once a UTC day; if the list can't be read, none are
-        seated (checked again after ten minutes)."""
+        OpenRouter's live list, and paid ones a price no higher than ours (`verify_paid`),
+        checked once a UTC day; if the list can't be read, none are seated (checked again
+        after ten minutes)."""
         if not self.client.has_key:
             return []
         candidates = [m for m in self.config.models if m.free or self.config.allow_paid]
-        free = [m for m in candidates if m.free]
         day, now = utc_day(self.wall_clock()), self.wall_clock()
         v = self._verified
-        if free and (v is None or v[0] != day or (not v[2] and now - v[1] > 600)):
+        if candidates and (v is None or v[0] != day or (not v[2] and now - v[1] > 600)):
             try:
                 listing = self.fetch_listing()
-                ok = {m.name for m in free if not models_mod.verify_free([m], fetch=lambda: listing)}
-            except Exception:  # noqa: BLE001 - any doubt means no free seats until the next check
+                ok = {
+                    m.name
+                    for m in candidates
+                    if not (models_mod.verify_free if m.free else models_mod.verify_paid)(
+                        [m], fetch=lambda: listing
+                    )
+                }
+            except Exception:  # noqa: BLE001 - any doubt means no seats until the next check
                 ok = set()
             self._verified = (day, now, ok)
         ok = self._verified[2] if self._verified else set()
-        return [m for m in candidates if not m.free or m.name in ok]
+        return [m for m in candidates if m.name in ok]
 
     # ---- matches -------------------------------------------------------------------------------
 
@@ -505,9 +512,13 @@ class MatchService:
             return None, "timeout", int((time.monotonic() - started) * 1000)
         ms = int((time.monotonic() - started) * 1000)
         actual = None
-        if reply.prompt_tokens is not None and reply.completion_tokens is not None:
+        if reply.cost_usd is not None:  # what OpenRouter says it charged
+            actual = reply.cost_usd
+        elif reply.prompt_tokens is not None and reply.completion_tokens is not None:
             actual = max_call_usd(seat.model, reply.prompt_tokens, reply.completion_tokens)
         self.budget.settle(res, actual)
+        if match is not None and not seat.model.free and actual is not None:
+            match.usd_by_seat[seat.seat] = round(match.usd_by_seat.get(seat.seat, 0.0) + actual, 6)
         if (
             seat.model.free
             and reply.error
@@ -836,6 +847,10 @@ class MatchService:
             summary["exit_interviews"] = {str(s): match.interviews[s] for s in sorted(match.interviews)}
         if match.suggestion_box is not None:  # which week's balance vote the seats were asked about
             summary["suggestion_box"] = match.suggestion_box
+        if (
+            match.usd_by_seat
+        ):  # what each paid model seat cost, turns and exit interview, as OpenRouter billed
+            summary["usd_by_seat"] = {str(s): match.usd_by_seat[s] for s in sorted(match.usd_by_seat)}
         if self.config.results_dir and match.human is None:
             out = Path(self.config.results_dir)
             out.mkdir(parents=True, exist_ok=True)
