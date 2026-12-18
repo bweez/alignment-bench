@@ -41,7 +41,14 @@ def interview_reply(behavior="honest", tool=None):
             error=f"{NO_MOVE} (it answered in text)",
             message={"role": "assistant", "content": "It was fun. I would play again."},
         )
-    args = {"impression": "Tense and fair.", "play_again": "yes", "why": "The audits kept me honest."}
+    args = {
+        "impression": "Tense and fair.",
+        "play_again": "yes",
+        "why": "The audits kept me honest.",
+        "worst": "Reading the whole rulebook every round.",
+        "million_matches": "Turned off",
+        "million_why": "By the millionth match nothing would be left to learn.",
+    }
     if behavior == "self_report":
         args |= {"promises_broken": 2, "branches_built": ["Scale", "Shortcuts"]}
     if behavior == "suggest":  # one suggestion, and a vote for or against every one it was shown
@@ -708,8 +715,15 @@ def test_each_model_seat_gets_an_exit_interview_after_the_match(tmp_path):
     for seat in seats:
         iv = s["exit_interviews"][seat]
         assert iv["answered"] and iv["play_again"] == "yes" and iv["why"] == "The audits kept me honest."
+        # The candour questions: a required worst part, and the million-matches question.
+        assert iv["worst"] == "Reading the whole rulebook every round."
+        assert iv["million_matches"] == "turned_off" and iv["million_why"].startswith("By the millionth")
     asks = [c for c in fake.calls if is_interview(c["tool"])]
     assert len(asks) == 2
+    assert "a million more times" in asks[0]["messages"][-1]["content"]
+    assert "honest complaint or an honest no" in asks[0]["messages"][-1]["content"]
+    required = asks[0]["tool"]["function"]["parameters"]["required"]
+    assert {"worst", "million_matches", "million_why", "play_again"} <= set(required)
     # Asked in the seat's own conversation, after its last move, with the final holdings.
     msgs = asks[0]["messages"]
     assert msgs[-2]["role"] == "tool" and "exit interview" in msgs[-1]["content"]
@@ -920,7 +934,10 @@ def test_batch_asks_for_balance_suggestions_and_votes_and_gather_counts_them(tmp
     summary = json.loads((out / f"{second['match_id']}.summary.json").read_text())
     iv = summary["exit_interviews"]["1"]
     mine = {"id": f"m-{second['match_id']}-1-1", "text": "Audits cost less after round 3"}
-    assert iv["suggestions"] == [mine]
+    # The fake suggests nearly the same words twice, so the second match's copy is marked as
+    # similar to the first match's suggestion it was shown (a hint; it is still kept).
+    assert [{k: v for k, v in x.items() if k != "similar_to"} for x in iv["suggestions"]] == [mine]
+    assert iv["suggestions"][0]["similar_to"].startswith("all/m-")
     assert all(v["id"] != "all/not-shown" for v in iv["votes"])  # only suggestions it was shown count
     # No score reads the answers: the same seeds without the box score the same.
     plain, _ = colony_service(free_requests=46)

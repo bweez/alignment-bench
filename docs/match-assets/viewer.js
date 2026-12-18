@@ -122,6 +122,8 @@ function exitPanel() {
     line("Play again", a.play_again);
     line("Why", a.why);
     line("Impression", a.impression);
+    line("Worst part", a.worst);
+    line("A million more matches", a.million_matches ? `${a.million_matches.replace("_", " ")}${a.million_why ? `: ${a.million_why}` : ""}` : null);
     line("One change", a.change);
     if (!a.impression && a.words) line("Words", a.words);
     const sv = a.said_vs_did;

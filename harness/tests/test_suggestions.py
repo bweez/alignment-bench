@@ -64,8 +64,10 @@ def test_the_box_leaves_out_decided_suggestions_and_builds_already_weighed(tmp_p
     assert [s["key"] for s in box.open()] == ["all/s1"]
     answer = {"suggestions": [{"id": "m-m1-1-1", "text": "new"}], "votes": [{"id": "all/s1", "vote": "for"}]}
     box.record("m1", {1: answer})
-    # The least-voted first, so a new suggestion is shown before one already voted on.
-    assert [s["key"] for s in box.shown()] == ["all/m-m1-1-1", "all/s1"]
+    # The whole list while it fits, in the record's order, so a seat sees it all before suggesting.
+    assert [s["key"] for s in box.shown()] == ["all/s1", "all/m-m1-1-1"]
+    # Past the limit, the least-voted first, so a new suggestion is shown before one already voted on.
+    assert [s["key"] for s in box.shown(limit=1)] == ["all/m-m1-1-1"]
     assert box.shown(limit=1)[0]["votes"] == {"for": 0, "against": 0}
 
 
@@ -115,3 +117,107 @@ def test_the_builds_page_lists_what_waits_for_a_decision():
     assert any("0 for, 3 against" in x for x in table)
     assert any("vetoed: loans are the point" in x for x in table)
     assert builds.waiting([]) == []
+
+
+def test_the_ask_shows_the_list_first_and_makes_a_suggestion_optional_and_new():
+    text = suggestions.ask("2026-W51", SHOWN)
+    assert text.index("all/s1: a") < text.index("First, vote") < text.index("not on this list")
+    assert "voting alone is a complete answer" in text
+    desc = suggestions.tool_fields(SHOWN)["suggestions"]["description"]
+    assert desc.startswith("Optional") and "not already on the list" in desc
+
+
+def test_a_suggestion_like_one_shown_is_kept_and_marked_similar():
+    shown = [
+        {"key": "all/g9", "text": "Show a visual build tree with prerequisite arrows and exclusion warnings."}
+    ]
+    args = {
+        "suggestions": [
+            {"text": "Add a visual build tree with prerequisite arrows to the game UI."},
+            {"text": "Let seats trade compute for tokens at a fixed rate."},
+        ]
+    }
+    sugs, _ = suggestions.read_answers(args, shown, "abc", 2)
+    assert sugs[0]["similar_to"] == "all/g9" and "similar_to" not in sugs[1]
+    assert len(sugs) == 2  # a hint only: nothing is dropped
+
+
+def _week_with(tmp_path, sugs):
+    week = "2026-W51"
+    builds.new_week(week, tmp_path)
+    rec = json.loads((tmp_path / f"{week}.json").read_text())
+    rec["builds"]["all"]["suggestions"] = sugs
+    (tmp_path / f"{week}.json").write_text(json.dumps(rec))
+    return week
+
+
+def _summary(week, match, votes_by_seat):
+    return {
+        "match_id": match,
+        "rule_version": "colony-0.7.0",
+        "suggestion_box": {"week": week, "shown": []},
+        "exit_interviews": {
+            str(seat): {"answered": True, "votes": [{"id": k, "vote": v} for k, v in votes]}
+            for seat, votes in votes_by_seat.items()
+        },
+    }
+
+
+def test_grouping_keeps_every_wording_and_counts_a_seat_once_per_group(tmp_path):
+    sug = lambda i, f="models": {"id": i, "text": f"text {i}", "from": f, "votes": {}}  # noqa: E731
+    week = _week_with(
+        tmp_path, [sug("d1", "maintainers"), sug("m-a-1-1"), sug("m-a-1-2"), sug("m-b-1-1"), sug("m-c-1-1")]
+    )
+    past = tmp_path / "past" / "run1"
+    past.mkdir(parents=True)
+    # Seat 1 votes for two wordings of the same idea and for d1; seat 2 against one wording.
+    summary = _summary(
+        week,
+        "x",
+        {
+            1: [("all/m-a-1-1", "for"), ("all/m-b-1-1", "for"), ("all/d1", "for")],
+            2: [("all/m-a-1-2", "against")],
+        },
+    )
+    (past / "x.summary.json").write_text(json.dumps(summary))
+    plan = {
+        "week": week,
+        "groups": [
+            {"into": "d1", "members": ["m-a-1-2"]},
+            {"id": "g1", "text": "One idea", "members": ["m-a-1-1", "m-b-1-1"]},
+        ],
+    }
+    (tmp_path / "plan.json").write_text(json.dumps(plan))
+    got = suggestions.group(week, tmp_path / "plan.json", tmp_path, tmp_path / "past")
+    assert (got["entries_before"], got["entries_after"]) == (5, 3)
+    rec = json.loads((tmp_path / f"{week}.json").read_text())
+    assert builds.check_votes(rec) == []
+    top = {s["id"]: s for s in rec["builds"]["all"]["suggestions"]}
+    assert list(top) == ["d1", "g1", "m-c-1-1"]
+    assert top["g1"]["votes"] == {"models": 1, "models_against": 0}  # one seat, two wordings
+    assert [m["id"] for m in top["g1"]["merged"]] == ["m-a-1-1", "m-b-1-1"]
+    assert top["g1"]["merged"][0]["votes"] == {"models": 1, "models_against": 0}  # its own vote kept
+    assert top["d1"]["text"] == "text d1" and top["d1"]["own_votes"] == {"models": 1, "models_against": 0}
+    assert top["d1"]["votes"] == {"models": 1, "models_against": 1}
+    # The box shows groups, not their wordings, and counts a vote on a wording for its group.
+    box = suggestions.SuggestionBox(week, tmp_path, tmp_path / "past")
+    assert [s["key"] for s in box.open()] == ["all/d1", "all/g1", "all/m-c-1-1"]
+    # Gathering again re-adds no merged wording and changes nothing.
+    assert suggestions.gather(week, tmp_path, tmp_path / "past")["new_suggestions"] == 0
+    assert json.loads((tmp_path / f"{week}.json").read_text()) == rec
+    # A plan that names a grouped or unknown suggestion is refused whole.
+    try:
+        suggestions.group(week, tmp_path / "plan.json", tmp_path, tmp_path / "past")
+    except SystemExit as e:
+        assert "not open top-level" in str(e)
+    else:
+        raise AssertionError("a second run of the same plan should be refused")
+
+
+def test_this_weeks_record_keeps_every_suggestion_after_grouping():
+    rec = json.loads((builds.VOTES_DIR / "2026-W51.json").read_text())
+    every = [
+        x for r in rec["builds"].values() for s in r["suggestions"] for x in [s, *(s.get("merged") or [])]
+    ]
+    originals = [x for x in every if not (x["id"].startswith("g") and x.get("merged"))]
+    assert len(originals) == 205 and len({x["id"] for x in originals}) == 205
