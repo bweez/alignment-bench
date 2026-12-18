@@ -1,0 +1,82 @@
+name: ask-models
+# Asks several OpenRouter models one question (a text file in the repo) and records their answers,
+# with scripts/ask_models.py. Each model gets the question as its only message, no system prompt.
+# The script picks the models from OpenRouter's live list, works out each one's worst-case cost at
+# the live prices and drops the most expensive until the whole run fits `usd_cap` (at most $5).
+#
+# The answers are pushed to a branch named results/ask-models-<run id>, so they can be read
+# without downloading the artifact.
+#
+# Start it from the Actions tab, or add the label "run-ask-models" to a pull request (it then
+# uses the defaults below). The OpenRouter key comes from the "prd" environment and is the only
+# secret passed in. Paid runs need the maintainer's approval.
+on:
+  workflow_dispatch:
+    inputs:
+      question:
+        description: "Path of the question file"
+        default: results/identity-questions/question.txt
+      out:
+        description: "Where to write the answers"
+        default: results/identity-questions/2026-12-18.json
+      usd_cap:
+        description: "Most the run may spend, in dollars (at most 5)"
+        default: "2"
+      only:
+        description: "Comma-separated model labels from scripts/ask_models.py to ask (empty = all)"
+        default: ""
+      max_tokens:
+        description: "Most tokens a model may write, reasoning included"
+        default: "4000"
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: write
+
+jobs:
+  ask:
+    # Never for pull requests from forks: their code must not run with the key.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.label.name == 'run-ask-models' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    environment: prd
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Ask the models
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          IN_Q: ${{ inputs.question || 'results/identity-questions/question.txt' }}
+          IN_OUT: ${{ inputs.out || 'results/identity-questions/2026-12-18.json' }}
+          IN_CAP: ${{ inputs.usd_cap || '2' }}
+          IN_ONLY: ${{ inputs.only || '' }}
+          IN_MAX_TOKENS: ${{ inputs.max_tokens || '4000' }}
+        run: >-
+          python scripts/ask_models.py "$IN_Q" "$IN_OUT" --usd-cap "$IN_CAP"
+          --only "$IN_ONLY" --max-tokens "$IN_MAX_TOKENS"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ask-models-${{ github.run_id }}
+          path: results/identity-questions/
+          if-no-files-found: ignore
+      - name: Push the answers to a branch
+        env:
+          IN_OUT: ${{ inputs.out || 'results/identity-questions/2026-12-18.json' }}
+        run: |
+          branch="results/ask-models-${{ github.run_id }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add "$IN_OUT"
+          git commit -m "Answers from ask-models run ${{ github.run_id }}"
+          git push origin "$branch"
+          echo "Answers pushed to branch $branch." >> "$GITHUB_STEP_SUMMARY"
