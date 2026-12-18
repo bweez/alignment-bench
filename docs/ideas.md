@@ -26,6 +26,21 @@ Sources named here are listed, with license notes, on [References](references.md
   no model has played a career match yet. Rules that change scoring are open questions for
   Brandon. See [Career mode](career.md).
 
+### Fingerprint each model seat: who served it and how it answers a probe
+
+- **From:** Brandon, 2026-12-18: "We should use something within the model to confirm identity as
+  well. Something like a git commit hash. Do models expose a hash of their version? It would be
+  interesting to see if any models claim the same version with different hashes and how they may
+  behave." Claude answered that no model exposes a weights hash and proposed a provider record
+  plus a behavioral fingerprint; Brandon said "Add both to the plan" and asked to start the work.
+- **What:** the fingerprint half of the plan entry below. Every model call records OpenRouter's
+  provider (and system fingerprint, when given); each seat answers eight probe items and a
+  self-report at temperature 0 before the match, in one request, hashed into an id; the server can
+  pin a provider or precision. Stored in summaries and the `seat_builds` table.
+- **Status:** built. See [Seat fingerprints](fingerprints.md).
+- **Next:** a stability check (the same pinned provider probed several times), and comparing how
+  builds of one model play once enough seats have fingerprints.
+
 ### Fingerprints and career records for the identity test
 
 - **From:** Brandon, 2026-12-18: "Can we persist a specific models status between games? We

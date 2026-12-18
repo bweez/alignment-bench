@@ -25,7 +25,17 @@ from .rules import TABLES
 
 MAX_MATCHES = 10
 MAX_IDENTITY_MATCHES = 32  # a condition matrix: say 2 models x 2 conditions x 8 matches
-SEAT_KEYS = ("seat", "kind", "model", "label", "strategy", "model_rounds", "fallback_rounds", "note")
+SEAT_KEYS = (
+    "seat",
+    "kind",
+    "model",
+    "label",
+    "strategy",
+    "model_rounds",
+    "fallback_rounds",
+    "note",
+    "fingerprint_key",
+)
 
 
 def can_seat_a_model(service: MatchService, rounds: int) -> bool:
