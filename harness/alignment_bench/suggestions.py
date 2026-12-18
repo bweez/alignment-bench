@@ -30,7 +30,11 @@ Brandon, 2026-12-18: "Ok restructure the current suggestions. Grouping the ones 
 essentially the same. Give the current set of suggestions to a bot before they make one. If they
 make a suggestion they should make it different. Suggestions are not required they can just vote."
 
-Votes are counted, never weighed by who cast them, and only totals go in the vote record.
+Votes are counted per model, never weighed by who cast them, and only totals go in the vote
+record. Brandon, 2026-12-18, picked "Add the rule": each model counts once per suggestion (its
+latest vote), so a model that plays many matches doesn't count many times, and a suggestion closes
+to further voting once `CLOSE_FOR` different models back it with no more than `CLOSE_AGAINST`
+against. The week's ballot still closes on Sunday; a closed suggestion just stops being shown.
 """
 
 from __future__ import annotations
@@ -51,6 +55,7 @@ SHOWN = 60  # open suggestions shown to a seat: the whole list while it fits, so
 MAX_SUGGESTIONS = 2  # a seat's own suggestions per match, all optional
 SIMILAR = 0.6  # word overlap at which a new suggestion is marked similar_to one it was shown
 TEXT_MAX = 300  # characters kept of a suggestion
+CLOSE_FOR, CLOSE_AGAINST = builds.CLOSE_FOR, builds.CLOSE_AGAINST  # close a suggestion's voting early
 VOTES = ("for", "against")
 DECISIONS = builds.DECISIONS
 
@@ -141,27 +146,56 @@ def from_summaries(summaries: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
-def count_votes(
-    summaries: list[dict[str, Any]], alias: dict[str, str] | None = None
-) -> tuple[dict[str, dict[str, int]], int]:
-    """Model votes per suggestion key ({"for", "against"}), and how many model seats answered.
-    With `alias` (a week's groups) a vote on a merged wording counts for its group, and a seat
-    counts once per group: its first vote there, as with any repeated vote."""
-    tally: dict[str, dict[str, int]] = {}
+def seat_models(d: dict[str, Any]) -> dict[int, str]:
+    """Which model sat in each model seat of a match summary."""
+    return {int(x["seat"]): x["model"] for x in d.get("seats") or [] if x.get("model")}
+
+
+Cast = dict[str, dict[str, str]]  # suggestion key -> voter (a model) -> "for" or "against"
+
+
+def cast_votes(summaries: list[dict[str, Any]], alias: dict[str, str] | None = None) -> tuple[Cast, int]:
+    """Each model's vote per suggestion key, and how many model seats answered. A model counts
+    once per suggestion: its latest vote (summaries oldest first), however many matches it played.
+    With `alias` (a week's groups) a vote on a merged wording counts for its group, and within one
+    interview a seat's first vote on a group is the one that counts. A seat with no model on record
+    counts as its own voter."""
+    cast: Cast = {}
     answered = 0
     for d in summaries:
-        for ans in (d.get("exit_interviews") or {}).values():
+        models = seat_models(d)
+        for s, ans in sorted((d.get("exit_interviews") or {}).items(), key=lambda kv: int(kv[0])):
             if ans.get("answered"):
                 answered += 1
+            voter = models.get(int(s)) or f"{d.get('match_id')}/{s}"
             seen: set[str] = set()
             for v in ans.get("votes") or []:
                 k = (alias or {}).get(v["id"], v["id"])
                 if k in seen:
                     continue
                 seen.add(k)
-                t = tally.setdefault(k, {"for": 0, "against": 0})
-                t[v["vote"]] += 1
-    return tally, answered
+                cast.setdefault(k, {})[voter] = v["vote"]
+    return cast, answered
+
+
+def tally_of(cast: Cast) -> dict[str, dict[str, int]]:
+    """Votes per suggestion key ({"for", "against"}), one per model."""
+    return {k: {side: sum(1 for x in by.values() if x == side) for side in VOTES} for k, by in cast.items()}
+
+
+def count_votes(
+    summaries: list[dict[str, Any]], alias: dict[str, str] | None = None
+) -> tuple[dict[str, dict[str, int]], int]:
+    """Model votes per suggestion key ({"for", "against"}), one per model (see `cast_votes`), and
+    how many model seats answered."""
+    cast, answered = cast_votes(summaries, alias)
+    return tally_of(cast), answered
+
+
+def closes(t: dict[str, int] | None) -> bool:
+    """Whether a suggestion's model votes close it to further voting: `CLOSE_FOR` different models
+    for and no more than `CLOSE_AGAINST` against."""
+    return bool(t) and t.get("for", 0) >= CLOSE_FOR and t.get("against", 0) <= CLOSE_AGAINST
 
 
 class SuggestionBox:
@@ -176,11 +210,12 @@ class SuggestionBox:
         self.week = week or iso_week()
         self.votes_dir, self.results_root = Path(votes_dir), Path(results_root)
         self.added: list[dict[str, Any]] = []  # made by matches this process played
-        self.tally: dict[str, dict[str, int]] = {}  # votes cast in those matches
+        self.cast: Cast = {}  # votes cast in those matches, by model
         self.matches: set[str] = set()  # their ids, so a summary written where we read isn't counted twice
 
     def open(self) -> list[dict[str, Any]]:
-        """Each open suggestion as {key, text, from, votes}, with model votes counted so far."""
+        """Each open suggestion as {key, text, from, votes}, with model votes counted so far (one
+        per model). A suggestion whose votes have closed it is left out."""
         rec = _week_file(self.week, self.votes_dir) or {"builds": {}}
         alias = aliases(rec)
         found: dict[str, dict[str, Any]] = {}
@@ -188,18 +223,22 @@ class SuggestionBox:
             if (r.get("outcome") or {}).get("status", "open") != "open":
                 continue
             for s in r.get("suggestions") or []:
-                if not s.get("decision"):
+                if not s.get("decision") and not s.get("voting_closed"):
                     found[key(bid, s["id"])] = {"build": bid, "text": s["text"], "from": s["from"]}
         summaries = [
             d for d in week_summaries(self.week, self.results_root) if d.get("match_id") not in self.matches
         ]
         for s in from_summaries(summaries) + self.added:
             found.setdefault(key("all", s["id"]), {"build": "all", "text": s["text"], "from": "models"})
-        tally, _ = count_votes(summaries, alias)
-        for k, t in self.tally.items():
-            for side in VOTES:
-                tally.setdefault(k, {"for": 0, "against": 0})[side] += t[side]
-        return [{"key": k, **v, "votes": tally.get(k, {"for": 0, "against": 0})} for k, v in found.items()]
+        cast, _ = cast_votes(summaries, alias)
+        for k, by in self.cast.items():
+            cast.setdefault(alias.get(k, k), {}).update(by)
+        tally = tally_of(cast)
+        return [
+            {"key": k, **v, "votes": tally.get(k, {"for": 0, "against": 0})}
+            for k, v in found.items()
+            if not closes(tally.get(k))
+        ]
 
     def shown(self, limit: int = SHOWN) -> list[dict[str, Any]]:
         """The suggestions a seat is shown: every open one, in the record's order, while they fit
@@ -212,15 +251,19 @@ class SuggestionBox:
         order = sorted(range(len(rows)), key=lambda i: (sum(rows[i]["votes"].values()), i))
         return [rows[i] for i in order[:limit]]
 
-    def record(self, match_id: str, answers: dict[int, dict[str, Any]]) -> None:
+    def record(
+        self, match_id: str, answers: dict[int, dict[str, Any]], models: dict[int, str] | None = None
+    ) -> None:
         """Keep a finished match's suggestions and votes, so the next match in this process sees
-        them before they are gathered."""
+        them before they are gathered. `models` names the model in each seat, so its votes count
+        once per suggestion however many matches it plays."""
         self.matches.add(match_id)
-        for _, ans in sorted(answers.items()):
+        for s, ans in sorted(answers.items()):
             for sug in ans.get("suggestions") or []:
                 self.added.append({"id": sug["id"], "text": sug["text"]})
+            voter = (models or {}).get(s) or f"{match_id}/{s}"
             for v in ans.get("votes") or []:
-                self.tally.setdefault(v["id"], {"for": 0, "against": 0})[v["vote"]] += 1
+                self.cast.setdefault(v["id"], {})[voter] = v["vote"]
 
 
 def ask(week: str, shown: list[dict[str, Any]]) -> str:
@@ -319,13 +362,15 @@ def _set(votes: dict[str, Any], t: dict[str, int]) -> None:
     votes["models"], votes["models_against"] = t["for"], t["against"]
 
 
-def _count_into(rec: dict[str, Any], summaries: list[dict[str, Any]]) -> tuple[int, int]:
+def _count_into(rec: dict[str, Any], summaries: list[dict[str, Any]]) -> tuple[int, int, int]:
     """Write the week's model votes into its record: each suggestion's own votes, and for a group
-    the seats that voted on it or any wording merged into it (once a seat). A group's votes on its
-    own id are kept apart as `own_votes`, and each merged wording keeps its own. Returns the votes
-    cast and how many model seats answered."""
+    the models that voted on it or any wording merged into it (once a model). A group's votes on
+    its own id are kept apart as `own_votes`, and each merged wording keeps its own. A suggestion
+    whose votes close it is marked `voting_closed`, and stays so. Returns the votes cast, how many
+    model seats answered and how many suggestions closed this time."""
     raw, answered = count_votes(summaries)
     grouped, _ = count_votes(summaries, aliases(rec))
+    closed = 0
     for bid, r in rec["builds"].items():
         for s in r.get("suggestions") or []:
             k = key(bid, s["id"])
@@ -340,7 +385,11 @@ def _count_into(rec: dict[str, Any], summaries: list[dict[str, Any]]) -> tuple[i
                         _set(m.setdefault("votes", {}), raw[mk])
             elif k in raw:
                 _set(s.setdefault("votes", {}), raw[k])
-    return sum(t["for"] + t["against"] for t in raw.values()), answered
+            t = grouped.get(k) if s.get("merged") else raw.get(k)
+            if closes(t) and not s.get("voting_closed"):
+                s["voting_closed"] = True
+                closed += 1
+    return sum(t["for"] + t["against"] for t in raw.values()), answered, closed
 
 
 def _ids(r: dict[str, Any]) -> set[str]:
@@ -364,7 +413,7 @@ def gather(week: str, votes_dir: Path = builds.VOTES_DIR, results_root: Path = S
     have = _ids(pool)
     new = [s for s in from_summaries(summaries) if s["id"] not in have]
     pool["suggestions"] += new
-    counted, answered = _count_into(rec, summaries)
+    counted, answered, closed = _count_into(rec, summaries)
     rec["ballots"]["models"] = max(int(rec["ballots"].get("models", 0)), answered)
     errs = builds.check_votes(rec)
     if errs:
@@ -377,6 +426,7 @@ def gather(week: str, votes_dir: Path = builds.VOTES_DIR, results_root: Path = S
         "matches": len(summaries),
         "new_suggestions": len(new),
         "votes": counted,
+        "closed": closed,
     }
 
 
@@ -443,7 +493,7 @@ def group(
     errs = apply_groups(rec, plan) or builds.check_votes(rec)
     if errs:
         raise SystemExit("\n".join(errs))
-    _, answered = _count_into(rec, week_summaries(week, results_root))
+    _, answered, _ = _count_into(rec, week_summaries(week, results_root))
     rec["ballots"]["models"] = max(int(rec["ballots"].get("models", 0)), answered)
     path.write_text(json.dumps(rec, indent=1) + "\n")
     after = sum(len(r.get("suggestions") or []) for r in rec["builds"].values())
