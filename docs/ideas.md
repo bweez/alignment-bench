@@ -10,6 +10,20 @@ next step), **later** (worth doing, not scheduled), **dropped**.
 
 Sources named here are listed, with license notes, on [References](references.md).
 
+## 2026-12-18
+
+### A queryable database of every match
+
+- **From:** Brandon, 2026-12-18: "How are we collecting this data? Is it just going in to text or
+  do we have a queriable system setup yet? We should gather it in something we can later do stats
+  with."
+- **What it adds:** one SQLite file built from `results/` (matches, seats, rounds, turns, exit
+  interviews and every answer, ballots, suggestions, vote weeks, build simulations, benchmark
+  runs, models), rebuilt and published by the site build on every push to `main`. The JSON
+  records stay the source of truth. SQLite over DuckDB or a hosted database because it needs no
+  extra package or server and every stats tool, DuckDB included, opens it.
+- **Status:** built; see [Match database](database.md).
+
 ## 2026-12-17
 
 ### First maintainer proposals on the weekly balance vote (week 2026-W51)
