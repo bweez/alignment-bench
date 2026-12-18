@@ -103,7 +103,11 @@ cap is hard: a call the budget can't cover is never sent.
 
 - **Free models only by default.** The default dollar cap is $0 and paid models are refused unless
   the server is started with `--allow-paid` and a `--usd-cap` above zero. Paid model seats need
-  Brandon's yes in words, as every paid run does.
+  Brandon's yes in words, as every paid run does. On OpenRouter, the `openrouter-paid` set in `harness/models.toml` lists
+  paid models the server can seat with the one OpenRouter key. Before seating one the server checks
+  OpenRouter's live price list and leaves the model out if its price is above ours, and after each
+  call it keeps the cost OpenRouter reports (`usage.cost`), so a match summary's `usd_by_seat` is what
+  each paid seat was billed. The `server-live` workflow takes `usd_cap` (at most $10 a run) for this.
 - **Free requests are counted too.** OpenRouter limits free requests per day for the whole key
   (50 a day under $10 of credit). The server stops at `--free-requests-per-day`, 40 by default, so
   it never meets the limit mid-game.
