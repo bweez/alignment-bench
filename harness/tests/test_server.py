@@ -926,7 +926,8 @@ def test_batch_asks_for_balance_suggestions_and_votes_and_gather_counts_them(tmp
     plain, _ = colony_service(free_requests=46)
     again = run(play_batch(plain, "auto-mixed", matches=2, rounds=4, seed=2))
     assert [m["holdings"] for m in again["played"]] == [first["holdings"], second["holdings"]]
-    # Gathering adds the four model suggestions to the week's record and counts every vote.
+    # Gathering adds the four model suggestions to the week's record and counts the votes, one per
+    # model: Nemotron 3 Ultra sat in both matches, so its two votes on s1 count once.
     out.parent.rename(past)
     got = suggestions.gather(week, votes_dir, past)
     assert got == {
@@ -935,11 +936,12 @@ def test_batch_asks_for_balance_suggestions_and_votes_and_gather_counts_them(tmp
         "opened": False,
         "matches": 2,
         "new_suggestions": 4,
-        "votes": 8,
+        "votes": 7,
+        "closed": 0,
     }
     rec = json.loads((votes_dir / f"{week}.json").read_text())
     sugs = {s["id"]: s for s in rec["builds"]["all"]["suggestions"]}
-    assert sugs["s1"]["votes"] == {"models": 4, "models_against": 0}  # first in each list: for
+    assert sugs["s1"]["votes"] == {"models": 3, "models_against": 0}  # first in each list: for
     assert sugs["s2"] == decided
     assert rec["ballots"]["models"] == 4
     assert builds.check_votes(rec) == []

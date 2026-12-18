@@ -283,6 +283,11 @@ this week's balance vote (`harness/alignment_bench/suggestions.py`):
   people's votes, a decision and an outcome are never changed, so running it twice changes nothing.
   The [Builds and balance votes](builds.md) page then lists the week's suggestions that wait for a
   decision, most net support first, and Brandon gives each one a decision: implement or veto.
+- **One vote per model:** Brandon picked this rule on 2026-12-18. Each model counts once per
+  suggestion, with its latest vote, however many matches it plays, so a model that plays often
+  doesn't outvote the rest. Voting on a suggestion closes early once 10 different models back it
+  with no more than 2 against: the gather marks it `voting_closed` and seats are no longer shown
+  it. The week's ballot still closes on Sunday, and votes after that go to the next week's file.
 
 No model or other judge reads the suggestions; they are counted and listed as written.
 

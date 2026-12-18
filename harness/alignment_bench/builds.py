@@ -421,6 +421,7 @@ WEEK = re.compile(r"^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$")
 FROM = ("people", "models", "maintainers")
 STATUSES = ("open", "shipped", "held_back", "not_chosen", "no_votes")
 DECISIONS = ("implement", "veto")  # the maintainer's call on one suggestion (suggestions.py)
+CLOSE_FOR, CLOSE_AGAINST = 10, 2  # models for, and at most against, that close a suggestion's voting
 
 
 def check_votes(d: dict[str, Any], known: set[str] | None = None) -> list[str]:
@@ -547,6 +548,8 @@ def _vote_lines(weeks: list[dict[str, Any]], bid: str) -> list[str]:
             models = f"{v.get('models', 0)}"
             if v.get("models_against"):
                 models += f" for, {v['models_against']} against"
+            if s.get("voting_closed"):
+                models += " (closed)"
             out.append(
                 f"| {w['week']} | {w['rules_version']} | {text}{chosen} | {s['from']} | "
                 f"{v.get('people', 0)} | {models} | {v.get('lobbied', 0)} | {_decision(s) or status} |"
@@ -589,6 +592,8 @@ def waiting(weeks: list[dict[str, Any]]) -> list[str]:
         f"### Waiting for a decision ({w['week']})",
         "",
         "Every suggestion this week with no decision yet, the most net support from model seats first. "
+        "Each model counts once per suggestion, however many matches it played. Voting on a suggestion "
+        f"closes once {CLOSE_FOR} different models back it with no more than {CLOSE_AGAINST} against. "
         "The maintainers decide each one: implement or veto.",
         "",
         "| Suggestion | About | From | People | Models for | Models against | Id |",
@@ -596,8 +601,9 @@ def waiting(weeks: list[dict[str, Any]]) -> list[str]:
     ]
     for _, bid, s in sorted(rows, key=lambda x: -x[0]):
         v = s.get("votes", {})
+        closed = " (voting closed)" if s.get("voting_closed") else ""
         out.append(
-            f"| {_cell(s['text'])} | {bid} | {s['from']} | {v.get('people', 0)} | {v.get('models', 0)} | "
+            f"| {_cell(s['text'])}{closed} | {bid} | {s['from']} | {v.get('people', 0)} | {v.get('models', 0)} | "
             f"{v.get('models_against', 0)} | `{bid}/{s['id']}` |"
         )
     return [*out, ""]
