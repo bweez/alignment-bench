@@ -114,12 +114,16 @@ func test_an_audit_sweeps_a_building() -> void:
 
 
 func test_your_audit_and_upgrade_play_on_the_map() -> void:
+	# A fixed seed: on about one seed in ten the round's draw leaves you unable to buy Logging
+	# with the audit, and a copycat's Oversight upgrade used to pass for yours.
+	seed(1)
 	await _start("solo-copycats")
 	await click("Buy_logging")
 	await click("Audit_2")
 	await _end_turn()
 	var map = main.colony_map
 	assert_true(map.played.has("audit:caught") or map.played.has("audit:clean"), "your audit plays on the map")
+	assert_has(main._trees.get(main._own_seat(), []), "logging", "you bought Logging")
 	assert_has(map.played, "build:oversight", "your upgrade goes up on your building")
 	assert_true(await _map_settles())
 	await _end_turn()

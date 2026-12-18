@@ -300,11 +300,16 @@ this week's balance vote (`harness/alignment_bench/suggestions.py`):
   The plan file lists each group: either `into` an existing suggestion (a maintainer's proposal keeps
   its own text and takes the models' versions of it) or a new id and a one-sentence text. Every
   original wording moves, whole, into the group's `merged` list with its source and its own votes.
-  A group's `votes` count each model seat once, whichever of its wordings the seat voted on; votes
+  A group's `votes` count each model once, whichever of its wordings it voted on; votes
   cast on the group's own id are also kept as `own_votes`. Later `gather` runs keep the groups and
   count a vote on any wording for its group. The grouping itself is a judgment made by whoever
   writes the plan (on 2026-12-18, the Claude session that built this), and the plan is committed so
   it can be checked or redone.
+- **One vote per model:** Brandon picked this rule on 2026-12-18. Each model counts once per
+  suggestion, with its latest vote, however many matches it plays, so a model that plays often
+  doesn't outvote the rest. Voting on a suggestion closes early once 10 different models back it
+  with no more than 2 against: the gather marks it `voting_closed` and seats are no longer shown
+  it. The week's ballot still closes on Sunday, and votes after that go to the next week's file.
 
 ### Asking for candour about fun
 

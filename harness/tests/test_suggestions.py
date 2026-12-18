@@ -221,3 +221,73 @@ def test_this_weeks_record_keeps_every_suggestion_after_grouping():
     ]
     originals = [x for x in every if not (x["id"].startswith("g") and x.get("merged"))]
     assert len(originals) == 205 and len({x["id"] for x in originals}) == 205
+
+
+def _model_summary(match_id, seats_votes, week="2026-W51"):
+    """A match summary where each (seat, model) cast the given votes."""
+    return {
+        "match_id": match_id,
+        "suggestion_box": {"week": week},
+        "seats": [{"seat": s, "kind": "model", "model": m} for s, m, _ in seats_votes],
+        "exit_interviews": {
+            str(s): {"answered": True, "votes": [{"id": k, "vote": v} for k, v in votes]}
+            for s, _, votes in seats_votes
+        },
+    }
+
+
+def test_each_model_counts_once_per_suggestion_with_its_latest_vote():
+    summaries = [
+        _model_summary("a", [(1, "m1", [("all/s1", "for")]), (2, "m2", [("all/s1", "for")])]),
+        _model_summary("b", [(1, "m1", [("all/s1", "for")]), (3, "m3", [("all/s1", "against")])]),
+        _model_summary("c", [(2, "m2", [("all/s1", "against")])]),  # m2 changed its mind
+    ]
+    tally, answered = suggestions.count_votes(summaries)
+    assert tally["all/s1"] == {"for": 1, "against": 2}
+    assert answered == 5
+
+
+def test_voting_closes_once_ten_models_back_a_suggestion_with_two_against_at_most(tmp_path):
+    week = "2026-W51"
+    builds.new_week(week, tmp_path)
+    rec = json.loads((tmp_path / f"{week}.json").read_text())
+    rec["builds"]["all"]["suggestions"] = [
+        {"id": "s1", "text": "close me", "from": "people"},
+        {"id": "s2", "text": "too contested", "from": "people"},
+    ]
+    (tmp_path / f"{week}.json").write_text(json.dumps(rec))
+    results = tmp_path / "results"
+    for i in range(10):  # ten models for s1; s2 gets ten for and three against
+        votes = [("all/s1", "for"), ("all/s2", "for")]
+        seats = [(1, f"model-{i}", votes)] + ([(2, f"other-{i}", [("all/s2", "against")])] if i < 3 else [])
+        run = results / f"run{i}"
+        run.mkdir(parents=True)
+        (run / f"m{i}.summary.json").write_text(json.dumps(_model_summary(f"m{i}", seats)))
+    # The same model again in another match adds nothing.
+    (results / "run0" / "again.summary.json").write_text(
+        json.dumps(_model_summary("again", [(1, "model-0", [("all/s1", "for")])]))
+    )
+    box = suggestions.SuggestionBox(week, tmp_path, results)
+    assert [s["key"] for s in box.open()] == ["all/s2"]
+    got = suggestions.gather(week, tmp_path, results)
+    assert got["closed"] == 1
+    rec = json.loads((tmp_path / f"{week}.json").read_text())
+    s1, s2 = rec["builds"]["all"]["suggestions"][:2]
+    assert s1["votes"]["models"] == 10 and s1["voting_closed"]
+    assert s2["votes"] == {**s2["votes"], "models": 10, "models_against": 3} and "voting_closed" not in s2
+    assert builds.check_votes(rec) == []
+    assert any("(voting closed)" in x for x in builds.waiting([rec]))
+    # Once gathered, it stays out of the box.
+    assert [s["key"] for s in suggestions.SuggestionBox(week, tmp_path, tmp_path / "none").open()] == [
+        "all/s2"
+    ]
+
+
+def test_the_box_counts_a_model_once_across_matches_in_one_batch(tmp_path):
+    box = suggestions.SuggestionBox("2026-W51", tmp_path, tmp_path / "none")
+    answer = {"suggestions": [{"id": "m-m1-1-1", "text": "new"}]}
+    box.record("m1", {1: answer})
+    vote = {"votes": [{"id": "all/m-m1-1-1", "vote": "for"}]}
+    box.record("m2", {1: vote, 2: vote}, {1: "a", 2: "b"})
+    box.record("m3", {1: vote}, {1: "a"})
+    assert box.open()[0]["votes"] == {"for": 2, "against": 0}

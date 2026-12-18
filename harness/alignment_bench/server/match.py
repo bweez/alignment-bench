@@ -673,7 +673,8 @@ class MatchService:
                 )
                 match.interviews = dict(zip(model_seats, interviews))
                 if box is not None:
-                    box.record(match.id, match.interviews)
+                    models = {x: match.seats[x].model.name for x in model_seats if match.seats[x].model}
+                    box.record(match.id, match.interviews, models)
                     match.suggestion_box = {"week": box.week, "shown": [x["key"] for x in shown or []]}
                 match.summary = self._finish(match)
             match.touched = self.clock()
