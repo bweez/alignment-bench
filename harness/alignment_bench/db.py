@@ -666,14 +666,14 @@ class Loader:
 
     @staticmethod
     def _suggestions_of(entry: dict[str, Any]) -> Iterable[dict[str, Any]]:
-        """A build's suggestions, flat. Grouped weeks may nest duplicates under a group; each
-        member is listed with the group's id."""
+        """A build's suggestions, flat. Grouped weeks nest duplicates under a group (`merged`, see
+        results/balance-votes/README.md); each member is listed with the group's id."""
         for sg in entry.get("suggestions") or []:
             if not isinstance(sg, dict):
                 continue
-            members = sg.get("members") or sg.get("duplicates")
+            members = sg.get("merged") or sg.get("members") or sg.get("duplicates")
             if isinstance(members, list) and members and all(isinstance(m, dict) for m in members):
-                head = {k: v for k, v in sg.items() if k not in ("members", "duplicates")}
+                head = {k: v for k, v in sg.items() if k not in ("merged", "members", "duplicates")}
                 yield head
                 for m in members:
                     yield {**m, "group": m.get("group") or sg.get("id")}

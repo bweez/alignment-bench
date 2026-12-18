@@ -123,6 +123,8 @@ def test_old_and_new_formats(tmp_path: Path) -> None:
             {"id": "g1", "text": "grouped", "from": "models", "votes": {"models": 1},
              "members": [{"id": "m-a-1-1", "text": "dup a"}, {"id": "m-b-1-1", "text": "dup b"}]},
             {"id": "s2", "text": "plain", "from": "people", "new_field": True},
+            {"id": "g2", "text": "grouped the 2026-12-18 way", "from": "models", "votes": {"models": 2},
+             "merged": [{"id": "m-c-1-1", "text": "dup c"}, {"id": "m-d-1-1", "text": "dup d"}]},
         ]}},
     })  # fmt: skip
     out = tmp_path / "t.db"
@@ -131,6 +133,8 @@ def test_old_and_new_formats(tmp_path: Path) -> None:
     assert _one(out, "SELECT play_again FROM exit_interviews WHERE match_id = 'old'") == "yes"
     assert _one(out, "SELECT answer FROM exit_answers WHERE match_id = 'new' AND question = 'fun'") == "4"
     assert _one(out, "SELECT count(*) FROM suggestions WHERE group_id = 'g1'") == 2
+    assert _one(out, "SELECT count(*) FROM suggestions WHERE group_id = 'g2'") == 2
+    assert _one(out, "SELECT extra_json FROM suggestions WHERE suggestion_id = 'g2'") is None
     assert _one(out, "SELECT extra_json FROM suggestions WHERE suggestion_id = 's2'") == '{"new_field": true}'
     assert _one(out, "SELECT last_round_defaults FROM seats WHERE match_id = 'new'") == 1
     assert _one(out, "SELECT seed FROM matches WHERE match_id = 'new'") == 7
