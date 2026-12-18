@@ -144,8 +144,9 @@ def failed(error: str, **served: Any) -> dict[str, Any]:
 
 def compare(a: dict[str, Any] | None, b: dict[str, Any] | None) -> float | None:
     """The share of hashed probe items two fingerprint records answered the same way, from 0 to 1,
-    counting only items both answered. 1.0 with different ids can't happen; 0.875 means one item
-    of eight differs, which nondeterminism alone can explain; lower suggests different builds."""
+    counting only items both answered. With all eight answered on both sides, 1.0 means the same
+    id and 0.875 means one item differs, which nondeterminism alone can explain; lower suggests
+    different builds. Two records can score 1.0 with different ids when one left items blank."""
     if not a or not b or a.get("probe_set") != b.get("probe_set"):
         return None
     pairs = [(x, y) for x, y in zip(a.get("answers") or [], b.get("answers") or []) if x and y]
