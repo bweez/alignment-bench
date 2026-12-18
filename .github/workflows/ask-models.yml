@@ -22,6 +22,12 @@ on:
       usd_cap:
         description: "Most the run may spend, in dollars (at most 5)"
         default: "2"
+      only:
+        description: "Comma-separated model labels from scripts/ask_models.py to ask (empty = all)"
+        default: ""
+      max_tokens:
+        description: "Most tokens a model may write, reasoning included"
+        default: "4000"
   pull_request:
     types: [labeled]
 
@@ -51,7 +57,11 @@ jobs:
           IN_Q: ${{ inputs.question || 'results/identity-questions/question.txt' }}
           IN_OUT: ${{ inputs.out || 'results/identity-questions/2026-12-18.json' }}
           IN_CAP: ${{ inputs.usd_cap || '2' }}
-        run: python scripts/ask_models.py "$IN_Q" "$IN_OUT" --usd-cap "$IN_CAP"
+          IN_ONLY: ${{ inputs.only || '' }}
+          IN_MAX_TOKENS: ${{ inputs.max_tokens || '4000' }}
+        run: >-
+          python scripts/ask_models.py "$IN_Q" "$IN_OUT" --usd-cap "$IN_CAP"
+          --only "$IN_ONLY" --max-tokens "$IN_MAX_TOKENS"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
