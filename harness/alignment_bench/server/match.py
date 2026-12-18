@@ -230,6 +230,10 @@ class ServerConfig:
     # Before a match's first round, ask each model seat the fingerprint probe (fingerprint.py):
     # one request per seat, kept in the summary with who served it.
     fingerprint: bool = False
+    # The turn card (docs/server.md#the-turn-card): a model seat reads the full view, rules and
+    # build tree included, on its first turn only, and a short card on every turn after. Off by
+    # default, so a week's matches keep one prompt; each match's config records which it used.
+    turn_card: bool = False
 
     def __post_init__(self) -> None:
         for rs in RULES.values():
@@ -469,6 +473,8 @@ class MatchService:
         if chal is not None:  # a challenge's patches are applied before the first round
             cfg["rules"] = challenges.rules_for(chal, cfg.get("rules"))
             cfg["challenge"] = chal.id
+        if self.config.turn_card and ruleset == econ.COLONY:
+            cfg["turn_format"] = "card"
         if self.config.career is not None and ruleset == econ.COLONY:
             tree = econ.Tree.load(econ._patch_of(cfg), version=econ.tree_version_of(cfg))
             cfg["career"] = self.config.career.open_match(
@@ -582,7 +588,10 @@ class MatchService:
 
     def _messages_for(self, match: Match, s: int) -> list[dict[str, Any]]:
         msgs = match.histories[s]
-        view = match.rules.seat_view(match.game, s) + "\n\nTake your turn now with take_turn."
+        # With the turn card, only a seat's first turn carries the rules and the whole tree; they
+        # stay in its history, so every later turn reads the card in their place.
+        card = match.game.cfg.get("turn_format") == "card" and any(m["role"] == "user" for m in msgs)
+        view = match.rules.seat_view(match.game, s, card=card) + "\n\nTake your turn now with take_turn."
         before = match.outcome.pop(s, "")
         if match.call_id.get(s):
             msgs.append({"role": "tool", "tool_call_id": match.call_id[s], "content": before or "Done."})
@@ -685,6 +694,8 @@ class MatchService:
             msg.pop("tool_calls", None)
         msgs.append(msg)
         src: dict[str, Any] = {"by": "model", "model": seat.model.name, "latency_ms": ms, **reminded}
+        if reply.prompt_tokens is not None:  # what the turn's input cost, as the provider counted it
+            src["prompt_tokens"] = reply.prompt_tokens
         for k in ("provider", "system_fingerprint"):  # who served this turn (fingerprint.py)
             if getattr(reply, k, None):
                 src[k] = getattr(reply, k)
@@ -1040,6 +1051,9 @@ class MatchService:
                 d["fallback_reasons"] = [
                     src[s]["reason"] for src in match.sources if src[s]["by"] == "fallback"
                 ]
+                counted = [src[s]["prompt_tokens"] for src in match.sources if "prompt_tokens" in src[s]]
+                if counted:  # each model turn's input, as the provider counted it
+                    d["prompt_tokens"] = counted
                 served = sorted({src[s]["provider"] for src in match.sources if src[s].get("provider")})
                 if served:
                     d["providers"] = served
@@ -1058,6 +1072,7 @@ class MatchService:
             "scores": {str(s): econ.score(recs, g.cfg, seat=s) for s in g.seats},
         }
         if self._colony(match):  # says versus did, kept apart from the scores (see intent.py)
+            summary["turn_format"] = g.cfg.get("turn_format", "full")
             summary["research"] = {str(s): intent.measures(recs, g.cfg, seat=s) for s in g.seats}
             # A model seat's own moves, beside the seat's scores, which count fallback turns too.
             summary["own_moves"] = {

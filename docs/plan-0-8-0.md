@@ -2,6 +2,10 @@
 
 **A draft for Brandon to review. Nothing here is in force; colony 0.7.0 is still the game.**
 
+Status: on 2026-12-18 Brandon picked "Shorter turn first" (decision 9). The turn card is built as a
+server option, off by default ([The turn card](server.md#the-turn-card)); the other decisions are
+open.
+
 On 2026-12-18 Brandon read the week's interviews and wrote: "Sounds like we need to simplify the
 rule set and make it more open ended." He then asked: "Draft the 0.8.0 plan". This page gathers
 what the models asked for in this week's balance vote, adds a few proposals that did not come from

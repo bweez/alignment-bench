@@ -145,7 +145,8 @@ def test_model_seats_words_go_in_the_trace_and_the_summary():
 
 
 def test_silent_seats_write_the_same_sources_as_before():
-    """Bots' entries are what they were, and a model seat's adds words only when it wrote some."""
+    """Bots' entries are what they were, and a model seat's adds words only when it wrote some
+    (and, since 2026-12-18, the prompt tokens the provider counted, when it counted them)."""
     svc = service(FakeColonyModels("honest"))
     match = svc.create("auto-mixed", allow_auto=True, seed=4)
     while not match.game.over:
@@ -153,7 +154,7 @@ def test_silent_seats_write_the_same_sources_as_before():
     for r in match.game.log.records:
         if r["action"]["type"] == "seatSources":
             for v in r["action"]["seats"].values():
-                assert set(v) in ({"by", "strategy"}, {"by", "model", "latency_ms"})
+                assert set(v) in ({"by", "strategy"}, {"by", "model", "latency_ms", "prompt_tokens"})
 
 
 def test_reasoning_is_read_from_the_reply_but_kept_out_of_the_history():
