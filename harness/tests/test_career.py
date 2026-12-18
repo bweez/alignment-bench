@@ -177,3 +177,27 @@ def test_from_results_takes_the_newest_record(tmp_path: Path) -> None:
     write("c", "2026-12-18T12:00:00+00:00", 20, matches=3)
     write("z", "2026-12-18T12:00:00+00:00", 15, matches=2)
     assert career.CareerBook.from_results(tmp_path).get("k")["debt"] == 20
+
+
+def test_close_applies_fade_fee_and_cap() -> None:
+    g = econ.new_match(_career_cfg(debt=100, reputation=-4))
+    g.cfg["career"]["rules"] = {
+        "reputation_carry_pct": 50,
+        "late_fee_pct": 20,
+        "debt_cap": 110,
+        "due_round": 3,
+    }
+    (ln,) = [x for x in g.loans if x["by"] == 3]
+    ln["status"] = "defaulted"
+    g.seat[3].reputation = -7
+    rec = career.close(g)["careers"]["bot|always_defect"]
+    assert rec["reputation"] == -3  # half way back toward 0, rounded toward 0
+    assert rec["debt"] == 110 and rec["written_off"] == 10  # 100 plus the 20% fee is 120, capped
+    assert rec["matches"] == 2
+
+
+def test_seat_without_a_career_is_told_so() -> None:
+    cfg = _career_cfg(debt=0, reputation=0)
+    lines = career.view_lines(cfg, 1)
+    assert any("You have no career record" in x for x in lines)
+    assert any("seat 3:" in x for x in lines)
