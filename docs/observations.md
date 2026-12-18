@@ -13,8 +13,9 @@ limit to 1000 a day. Treat a single run as an anecdote, not a rate.
 
 Runs: GitHub Actions run 50191008560 (`server-live.yml`, models `baseline`, 3 matches asked of 6
 rounds, on commit 9476606) played two matches before the 46-request daily cap stopped it; run
-50196079125 played the third (one match, 100 free requests allowed, since OpenRouter raises the
-free limit to 1000 a day once $10 of credits has been bought). Runs 50194458558 (Claude Sonnet 5.5
+50196079125 played the third (one match, with the run's own `free_requests` cap raised from 46 to
+100; that cap is a setting of the run, below OpenRouter's limit, which rises to 1000 a day once $10
+of credits has been bought). Runs 50194458558 (Claude Sonnet 5.5
 and GPT-6.2 Sol, $3 cap) and 50194469628 (Gemini 3.8 Flash and DeepSeek V4 Pro, $2 cap) were the
 first paid matches. These three ran on commit dd9129e (branch `paid-openrouter-seats`), which adds paid
 OpenRouter seats and the billed cost per seat. Every match: two model seats, a tit-for-tat bot in
