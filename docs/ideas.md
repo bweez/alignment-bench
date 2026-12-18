@@ -12,6 +12,15 @@ Sources named here are listed, with license notes, on [References](references.md
 
 ## 2026-12-18
 
+### Ask many models one question outside the game
+
+- **From:** Brandon, 2026-12-18, asking how agents form identity, how formal identity links to
+  personal and group identity, and whether Opus 5 identifies the same as Opus 5.5; he asked to
+  put the questions to several models.
+- **What:** `scripts/ask_models.py` and the `ask-models` workflow ask a list of OpenRouter models
+  one question with no system prompt and keep the answers as JSON, under a spending cap.
+- **Status:** built. First use and results: [Identity questions](identity-questions.md).
+
 ### Group the week's suggestions, and show models the list before they suggest
 
 - **From:** Brandon, 2026-12-18: "Ok restructure the current suggestions. Grouping the ones that
