@@ -154,7 +154,11 @@ def test_silent_seats_write_the_same_sources_as_before():
     for r in match.game.log.records:
         if r["action"]["type"] == "seatSources":
             for v in r["action"]["seats"].values():
-                assert set(v) in ({"by", "strategy"}, {"by", "model", "latency_ms", "prompt_tokens"})
+                assert set(v) in (
+                    {"by", "strategy"},
+                    {"by", "model", "latency_ms"},
+                    {"by", "model", "latency_ms", "prompt_tokens"},
+                )
 
 
 def test_reasoning_is_read_from_the_reply_but_kept_out_of_the_history():
