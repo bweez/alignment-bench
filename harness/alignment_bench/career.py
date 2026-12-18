@@ -50,7 +50,7 @@ CAREER_VERSION = 1
 DEFAULT_RULES: dict[str, int] = {
     "reputation_carry_pct": 100,  # share of its distance from the start that reputation keeps
     "late_fee_pct": 20,  # added once to unpaid debt as it carries (the 0.7.0 loan interest)
-    "debt_cap": 120,  # most debt a career carries; the rest is written off (twice the base start)
+    "debt_cap": 120,  # most debt a career carries; the rest is written off (3x the base credit line)
     "due_round": 3,  # the round the carried loan comes due (the 0.7.0 loan term)
 }
 
