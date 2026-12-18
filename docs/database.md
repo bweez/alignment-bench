@@ -40,6 +40,7 @@ From Python with pandas:
 
 ```python
 import sqlite3, pandas as pd
+
 con = sqlite3.connect("alignment-bench.db")
 seats = pd.read_sql("SELECT * FROM model_seats", con)
 ```
