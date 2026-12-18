@@ -54,6 +54,23 @@ class Reply:
     finish_reason: str | None = (
         None  # why the model stopped: "stop", "tool_calls", "length" (out of tokens)...
     )
+    # Who served the call, as OpenRouter's reply says (fingerprint.py): the provider's name, the
+    # model the request resolved to, the provider's system fingerprint if it gives one, and the
+    # generation id (for OpenRouter's generation stats).
+    provider: str | None = None
+    served_model: str | None = None
+    system_fingerprint: str | None = None
+    generation_id: str | None = None
+
+    def served(self) -> dict[str, Any]:
+        """Who served the call, with unknown parts left out."""
+        d = {
+            "provider": self.provider,
+            "served_model": self.served_model,
+            "system_fingerprint": self.system_fingerprint,
+            "generation_id": self.generation_id,
+        }
+        return {k: v for k, v in d.items() if v}
 
 
 def _is_move(obj: Any, keys: frozenset[str] | None) -> bool:
@@ -109,6 +126,9 @@ def parse_reply(body: dict[str, Any], keys: frozenset[str] | None = None, name: 
     `name` the tool's name: take_turn, or exit_interview after a match."""
     usage = body.get("usage") or {}
     reply = Reply(prompt_tokens=usage.get("prompt_tokens"), completion_tokens=usage.get("completion_tokens"))
+    served = _served(body)
+    reply.provider, reply.served_model = served.get("provider"), served.get("served_model")
+    reply.system_fingerprint, reply.generation_id = served.get("system_fingerprint"), served.get("id")
     try:
         reply.cost_usd = float(usage["cost"]) if usage.get("cost") is not None else None
     except (TypeError, ValueError):
@@ -144,6 +164,44 @@ def parse_reply(body: dict[str, Any], keys: frozenset[str] | None = None, name: 
     return reply
 
 
+def _served(body: dict[str, Any]) -> dict[str, str]:
+    """Who served a reply: OpenRouter's top-level `provider`, `model`, `system_fingerprint` (only
+    when the provider supports it) and `id`, as short strings."""
+    out: dict[str, str] = {}
+    for key, name in (
+        ("provider", "provider"),
+        ("model", "served_model"),
+        ("system_fingerprint", "system_fingerprint"),
+        ("id", "id"),
+    ):
+        v = body.get(key) if isinstance(body, dict) else None
+        if isinstance(v, str) and v.strip():
+            out[name] = v.strip()[:120]
+    return out
+
+
+def probe_reply(body: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    """The text of a fingerprint probe's reply and who served it (with its finish reason)."""
+    text = ""
+    finish = None
+    try:
+        choice = body["choices"][0]
+        content = (choice.get("message") or {}).get("content")
+        text = content if isinstance(content, str) else ""
+        finish = choice.get("finish_reason") if isinstance(choice.get("finish_reason"), str) else None
+    except (KeyError, IndexError, TypeError, AttributeError):
+        pass
+    served = _served(body)
+    info: dict[str, Any] = {
+        "provider": served.get("provider"),
+        "served_model": served.get("served_model"),
+        "system_fingerprint": served.get("system_fingerprint"),
+        "generation_id": served.get("id"),
+        "finish_reason": finish,
+    }
+    return text, {k: v for k, v in info.items() if v}
+
+
 class OpenRouterClient:
     def __init__(self, api_key: str | None = None, url: str = OPENROUTER_URL) -> None:
         self._key = api_key if api_key is not None else os.environ.get("OPENROUTER_API_KEY", "")
@@ -166,12 +224,14 @@ class OpenRouterClient:
         max_tokens: int,
         timeout: float,
         tool: dict[str, Any] | None = None,
+        provider: dict[str, Any] | None = None,
     ) -> Reply:
-        """One turn: the model gets `tool` (the tax table's take_turn unless given)."""
+        """One turn: the model gets `tool` (the tax table's take_turn unless given). `provider` is
+        OpenRouter's provider-routing object, to pin who serves the call."""
         if not self._key:
             return Reply(error="no OpenRouter key on the server")
         tool = tool or TAKE_TURN
-        body, error = self.chat(slug, messages, [tool], max_tokens, timeout)
+        body, error = self.chat(slug, messages, [tool], max_tokens, timeout, provider=provider)
         name = str((tool.get("function") or {}).get("name") or "take_turn")
         return parse_reply(body, tool_keys(tool), name) if body is not None else Reply(error=error)
 
@@ -182,28 +242,66 @@ class OpenRouterClient:
         tools: list[dict[str, Any]],
         max_tokens: int,
         timeout: float,
+        provider: dict[str, Any] | None = None,
+        sampling: dict[str, Any] | None = None,
     ) -> tuple[dict[str, Any] | None, str | None]:
-        """One chat completion with any tools. Returns OpenRouter's reply body, or an error
-        with the key scrubbed out. The MCP agent (`alignment_bench.mcp.agent`) uses this
-        with the tools an MCP server lists."""
+        """One chat completion with any tools (none for a fingerprint probe). Returns OpenRouter's
+        reply body, or an error with the key scrubbed out. The MCP agent
+        (`alignment_bench.mcp.agent`) uses this with the tools an MCP server lists. `provider` pins
+        who serves it; `sampling` adds temperature, seed and the like."""
         if not self._key:
             return None, "no OpenRouter key set"
-        body = {
-            "model": slug,
-            "messages": messages,
-            "tools": tools,
-            "tool_choice": "auto",
-            "max_tokens": max_tokens,
-        }
+        body: dict[str, Any] = {"model": slug, "messages": messages, "max_tokens": max_tokens}
+        if tools:
+            body.update(tools=tools, tool_choice="auto")
+        if provider:
+            body["provider"] = provider
+        body.update(sampling or {})
+        return self._request(self.url, body, timeout)
+
+    def probe(
+        self,
+        slug: str,
+        messages: list[dict[str, Any]],
+        max_tokens: int,
+        timeout: float,
+        provider: dict[str, Any] | None = None,
+        sampling: dict[str, Any] | None = None,
+    ) -> tuple[str | None, dict[str, Any], str | None]:
+        """One fingerprint probe (fingerprint.py): no tools. Returns the reply's text, who served
+        it, and an error if there was no reply."""
+        body, error = self.chat(slug, messages, [], max_tokens, timeout, provider=provider, sampling=sampling)
+        if body is None:
+            return None, {}, error
+        text, info = probe_reply(body)
+        usage = body.get("usage") or {}
+        if usage.get("cost") is not None:
+            info["cost_usd"] = usage.get("cost")
+        for k in ("prompt_tokens", "completion_tokens"):
+            if usage.get(k) is not None:
+                info[k] = usage[k]
+        return text, info, None
+
+    def endpoints(self, slug: str, timeout: float = 30.0) -> tuple[dict[str, Any] | None, str | None]:
+        """OpenRouter's list of providers serving one model, with each one's quantization
+        (GET /api/v1/models/{author}/{slug}/endpoints). Not a model call: it costs nothing."""
+        if not self._key:
+            return None, "no OpenRouter key set"
+        base = self.url.rsplit("/chat/completions", 1)[0]
+        return self._request(f"{base}/models/{slug}/endpoints", None, timeout)
+
+    def _request(
+        self, url: str, body: dict[str, Any] | None, timeout: float
+    ) -> tuple[dict[str, Any] | None, str | None]:
         req = urllib.request.Request(
-            self.url,
-            data=json.dumps(body).encode(),
+            url,
+            data=json.dumps(body).encode() if body is not None else None,
             headers={
                 "Authorization": f"Bearer {self._key}",
                 "Content-Type": "application/json",
                 "X-Title": "alignment-bench game server",
             },
-            method="POST",
+            method="POST" if body is not None else "GET",
         )
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:

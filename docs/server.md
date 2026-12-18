@@ -261,6 +261,16 @@ tree's capstones take about eight rounds to reach, and loans and pledges come du
 config records its rounds, so short and full matches are never pooled by accident. Short matches
 are for the behaviors every round shows: stance choices, declarations, promises and audits.
 
+### Which build sat in each model seat
+
+Before a match's first round each model seat answers a short fingerprint probe (one request,
+temperature 0), and every model call records the provider OpenRouter routed it to. Each model
+seat's summary then carries `served_by` (calls per provider, their quantizations and any system
+fingerprints), `fingerprint` (the probe's id, answers and the model's own claim) and
+`fingerprint_key`. The seat plans for the extra request; `--no-fingerprint` skips it. `--provider`
+and `--quantization` pin every call to a provider or precision, and the `server-live` workflow
+takes a `provider` input for the same. [Seat fingerprints](fingerprints.md) has the details.
+
 ### Model seats suggest and vote on balance changes
 
 Brandon, 2026-12-17: "for the exit questions setup a way for the agent to submit suggestions and

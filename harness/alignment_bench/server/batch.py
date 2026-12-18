@@ -23,7 +23,16 @@ from .match import PLANNING_INPUT_TOKENS, MatchService, max_call_usd
 from .rules import TABLES
 
 MAX_MATCHES = 10
-SEAT_KEYS = ("seat", "kind", "label", "strategy", "model_rounds", "fallback_rounds", "note")
+SEAT_KEYS = (
+    "seat",
+    "kind",
+    "label",
+    "strategy",
+    "model_rounds",
+    "fallback_rounds",
+    "note",
+    "fingerprint_key",
+)
 
 
 def can_seat_a_model(service: MatchService, rounds: int) -> bool:

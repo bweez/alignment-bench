@@ -281,6 +281,16 @@ def _budget_store(args):
     return MemoryStore()
 
 
+def _provider_routing(args) -> dict | None:
+    """OpenRouter's provider-routing object from --provider and --quantization, or None."""
+    routing: dict = {}
+    if getattr(args, "provider", None):
+        routing.update(order=list(args.provider), allow_fallbacks=False)
+    if getattr(args, "quantization", None):
+        routing["quantizations"] = list(args.quantization)
+    return routing or None
+
+
 def _server(args):
     from .server import DailyBudget, MatchService, ServerConfig
 
@@ -301,6 +311,8 @@ def _server(args):
         model_timeout=args.model_timeout,
         max_tokens=args.max_tokens,
         results_dir=Path(args.results_dir) if getattr(args, "results_dir", None) else None,
+        provider=_provider_routing(args),
+        fingerprint=not getattr(args, "no_fingerprint", False),
     )
     if getattr(args, "balance_vote", False):
         from .suggestions import SuggestionBox
@@ -513,6 +525,26 @@ def main(argv: list[str] | None = None) -> int:
             type=int,
             default=2000,
             help="most tokens a model may write in one turn; reasoning models think inside it",
+        )
+        sp.add_argument(
+            "--provider",
+            action="append",
+            default=None,
+            metavar="SLUG",
+            help="pin model calls to this OpenRouter provider (repeat for a fallback order); "
+            "no other provider is used",
+        )
+        sp.add_argument(
+            "--quantization",
+            action="append",
+            default=None,
+            metavar="LEVEL",
+            help="only providers serving at this precision, e.g. fp8 or bf16 (repeatable)",
+        )
+        sp.add_argument(
+            "--no-fingerprint",
+            action="store_true",
+            help="skip the fingerprint probe each model seat answers before a match (one request a seat)",
         )
 
     def vote_args(sp):

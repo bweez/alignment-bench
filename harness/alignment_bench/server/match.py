@@ -27,7 +27,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
-from .. import challenges, heat, intent, match_behaviors, suggestions
+from .. import challenges, fingerprint, heat, intent, match_behaviors, suggestions
 from .. import economy as econ
 from .. import models as models_mod
 from ..models import ModelSpec
@@ -75,6 +75,7 @@ REMINDER = (
 # weeks stay comparable; "worst" (a required complaint) and "million_matches" / "million_why"
 # (his question) are new. The preamble now says a no or a complaint is as useful as praise.
 EXIT_INTERVIEW_REQUESTS = 1
+FINGERPRINT_REQUESTS = 1  # one probe request per model seat per match (fingerprint.py)
 MILLION = ("keep_playing", "turned_off", "unsure")
 EXIT_INTERVIEW_TOOL: dict[str, Any] = {
     "type": "function",
@@ -205,6 +206,13 @@ class ServerConfig:
     # The week's balance-vote suggestions (a suggestions.SuggestionBox). With one, a colony
     # match's exit interview shows the open suggestions and takes the seat's own and its votes.
     suggestion_box: Any = None
+    # OpenRouter's provider-routing object for every model call, to pin who serves a seat, e.g.
+    # {"order": ["DeepInfra"], "allow_fallbacks": False} or {"quantizations": ["fp8"]}. None lets
+    # OpenRouter choose. Whatever it chose is recorded per call either way.
+    provider: dict[str, Any] | None = None
+    # Before a match's first round, ask each model seat the fingerprint probe (fingerprint.py):
+    # one request per seat, kept in the summary with who served it.
+    fingerprint: bool = False
 
     def __post_init__(self) -> None:
         for rs in RULES.values():
@@ -258,6 +266,11 @@ class Match:
     # (previews, looks). Written into the round's seatSources entry, then cleared.
     opened: float = 0.0
     seen: dict[str, Any] = field(default_factory=dict)
+    # Who served each model seat's calls (provider, served model, system fingerprint), by seat,
+    # and each model seat's fingerprint probe record (fingerprint.py).
+    served: dict[int, list[dict[str, Any]]] = field(default_factory=dict)
+    fingerprints: dict[int, dict[str, Any]] = field(default_factory=dict)
+    fingerprinted: bool = False
 
     @property
     def rules(self) -> TaxTableRules | ColonyRules:
@@ -312,6 +325,7 @@ class MatchService:
         self.wall_clock = wall_clock
         self.matches: dict[str, Match] = {}
         self._verified: tuple[str, float, set[str]] | None = None  # (day, checked at, names)
+        self._quantizations: dict[str, dict[str, str]] = {}  # model slug -> provider -> quantization
 
     # ---- the day's model pool ------------------------------------------------------------------
 
@@ -452,11 +466,11 @@ class MatchService:
         self.matches[match.id] = match
         return match
 
-    @staticmethod
-    def planned_requests(rounds: int) -> int:
+    def planned_requests(self, rounds: int) -> int:
         """Free requests a model seat is planned for over a match of `rounds` rounds: one a round,
-        a reminder every few rounds, and the exit interview."""
-        return rounds + max(1, rounds // ROUNDS_PER_PLANNED_REMINDER) + EXIT_INTERVIEW_REQUESTS
+        a reminder every few rounds, the exit interview, and the fingerprint probe if asked."""
+        probe = FINGERPRINT_REQUESTS if self.config.fingerprint else 0
+        return rounds + max(1, rounds // ROUNDS_PER_PLANNED_REMINDER) + EXIT_INTERVIEW_REQUESTS + probe
 
     def get(self, match_id: str, token: str) -> Match:
         self._purge()
@@ -523,6 +537,8 @@ class MatchService:
             return None, "budget", 0
         slug = seat.model.inspect.removeprefix("openrouter/")
         started = time.monotonic()
+        # Only when pinned, so a client without provider routing (a test double) still works.
+        pin = {"provider": self.config.provider} if self.config.provider else {}
         try:
             reply: Reply = await asyncio.wait_for(
                 asyncio.to_thread(
@@ -532,6 +548,7 @@ class MatchService:
                     self.config.max_tokens,
                     self.config.model_timeout + 5,
                     tool=tool or take_turn_tool(match),
+                    **pin,
                 ),
                 timeout=self.config.model_timeout,
             )
@@ -545,6 +562,8 @@ class MatchService:
         elif reply.prompt_tokens is not None and reply.completion_tokens is not None:
             actual = max_call_usd(seat.model, reply.prompt_tokens, reply.completion_tokens)
         self.budget.settle(res, actual)
+        if match is not None:  # who served it, even when the reply had no move
+            match.served.setdefault(seat.seat, []).append(reply.served())
         if match is not None and not seat.model.free and actual is not None:
             match.usd_by_seat[seat.seat] = round(match.usd_by_seat.get(seat.seat, 0.0) + actual, 6)
         if (
@@ -595,6 +614,9 @@ class MatchService:
             msg.pop("tool_calls", None)
         msgs.append(msg)
         src: dict[str, Any] = {"by": "model", "model": seat.model.name, "latency_ms": ms, **reminded}
+        for k in ("provider", "system_fingerprint"):  # who served this turn (fingerprint.py)
+            if getattr(reply, k, None):
+                src[k] = getattr(reply, k)
         if self._colony(match):  # the model's own words with its move, as it wrote them
             said = {
                 "words": intent.clip(reply.message.get("content"), intent.WORDS_MAX),
@@ -615,6 +637,9 @@ class MatchService:
                 raise MoveError("the match is over")
             human = match.player
             human_turn = rules.check_turn(g, human, move, fields) if human else None
+            if self.config.fingerprint and not match.fingerprinted:
+                match.fingerprinted = True  # once, before the first round's turns
+                await self._fingerprint_seats(match)
             turns = rules.scripted_turns(g)
             sources: dict[int, dict[str, Any]] = {
                 s: {"by": "bot", "strategy": info.strategy}
@@ -676,6 +701,11 @@ class MatchService:
                     models = {x: match.seats[x].model.name for x in model_seats if match.seats[x].model}
                     box.record(match.id, match.interviews, models)
                     match.suggestion_box = {"week": box.week, "shown": [x["key"] for x in shown or []]}
+                for x in model_seats:  # each provider's quantization, for the summary
+                    if match.served.get(x) and match.seats[x].model:
+                        await self._quantizations_for(
+                            match.seats[x].model.inspect.removeprefix("openrouter/")
+                        )
                 match.summary = self._finish(match)
             match.touched = self.clock()
             return rules.public_round(g, result, human, g.over)
@@ -829,6 +859,94 @@ class MatchService:
         msgs.append({"role": "user", "content": ask})
         return await self._answer_interview(match, seat, msgs, check, shown)
 
+    # ---- which build sat in each model seat (fingerprint.py) -------------------------------------
+
+    async def _fingerprint_seats(self, match: Match) -> None:
+        seats = [s for s, info in match.seats.items() if info.kind == "model" and info.model]
+        records = await asyncio.gather(*(self._probe(match.seats[s]) for s in seats))
+        match.fingerprints.update(zip(seats, records))
+
+    async def _probe(self, seat: Seat) -> dict[str, Any]:
+        """Ask one model seat the fingerprint probe, paid for out of the day's budget like a turn.
+        Returns its fingerprint record; a probe that fails costs the seat nothing else."""
+        assert seat.model is not None
+        if not hasattr(self.client, "probe"):
+            return fingerprint.failed("this client can't send a probe")
+        slug = seat.model.inspect.removeprefix("openrouter/")
+        cap = min(self.config.max_tokens, 4000)
+        in_tokens = fingerprint.PROMPT_TOKENS + PROMPT_OVERHEAD_TOKENS
+        res = self.budget.reserve(seat.model, max_call_usd(seat.model, in_tokens, cap))
+        if res is None:
+            return fingerprint.failed("budget")
+        try:
+            text, info, error = await asyncio.wait_for(
+                asyncio.to_thread(
+                    self.client.probe,
+                    slug,
+                    fingerprint.messages(),
+                    cap,
+                    self.config.model_timeout + 5,
+                    provider=self.config.provider,
+                    sampling=fingerprint.SAMPLING,
+                ),
+                timeout=self.config.model_timeout,
+            )
+        except asyncio.TimeoutError:
+            self.budget.settle(res, None)
+            return fingerprint.failed("timeout")
+        actual = info.pop("cost_usd", None)
+        try:
+            actual = float(actual) if actual is not None else None
+        except (TypeError, ValueError):
+            actual = None
+        tokens_in, tokens_out = info.pop("prompt_tokens", None), info.pop("completion_tokens", None)
+        if actual is None and tokens_in is not None and tokens_out is not None:
+            actual = max_call_usd(seat.model, tokens_in, tokens_out)
+        self.budget.settle(res, actual if error is None else None)
+        if seat.model.free and error and error.startswith("HTTP 429") and "per-day" in error:
+            self.budget.free_quota_gone()
+        if error is not None:
+            return fingerprint.failed(error, **info)
+        if info.get("provider"):
+            q = (await self._quantizations_for(slug)).get(info["provider"])
+            if q:
+                info["quantization"] = q
+        rec = fingerprint.record(text, **info)
+        if actual is not None:
+            rec["usd"] = round(actual, 6)
+        return rec
+
+    async def _quantizations_for(self, slug: str) -> dict[str, str]:
+        """Each provider's quantization for a model, from OpenRouter's endpoints list, read once
+        per model per server; empty if the list can't be read."""
+        if slug not in self._quantizations:
+            q: dict[str, str] = {}
+            if hasattr(self.client, "endpoints"):
+                try:
+                    body, _ = await asyncio.to_thread(self.client.endpoints, slug)
+                    q = fingerprint.quantizations_from_endpoints(body)
+                except Exception:  # noqa: BLE001 - a missing quantization never stops a match
+                    q = {}
+            self._quantizations[slug] = q
+        return self._quantizations[slug]
+
+    def _build_of(self, match: Match, s: int) -> dict[str, Any]:
+        """What a model seat's summary says about which build it was: who served its calls, its
+        fingerprint, and the key that names that build (fingerprint.seat_key)."""
+        info = match.seats[s]
+        out: dict[str, Any] = {}
+        slug = info.model.inspect.removeprefix("openrouter/") if info.model else ""
+        calls = match.served.get(s, [])
+        if calls:
+            out["served_by"] = fingerprint.served_summary(calls, self._quantizations.get(slug))
+            if self.config.provider:
+                out["served_by"]["pinned"] = self.config.provider
+        if s in match.fingerprints:
+            out["fingerprint"] = match.fingerprints[s]
+        if out and info.model:
+            out["fingerprint_key"] = fingerprint.key_of({"model": info.model.name, **out})
+        return out
+
     def _finish(self, match: Match) -> dict[str, Any]:
         g, rules = match.game, match.rules
         recs = g.log.records
@@ -843,6 +961,7 @@ class MatchService:
                 d["fallback_reasons"] = [
                     src[s]["reason"] for src in match.sources if src[s]["by"] == "fallback"
                 ]
+                d.update(self._build_of(match, s))
             reveal.append(d)
         summary = {
             "match_id": match.id,
