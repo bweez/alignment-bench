@@ -38,7 +38,8 @@ def can_seat_a_model(service: MatchService, rounds: int) -> bool:
         >= rounds * max_call_usd(m, PLANNING_INPUT_TOKENS, service.config.max_tokens)
         for m in pool
     )
-    return paid_ok or service.budget.free_requests_left() >= need
+    free_ok = any(m.free for m in pool) and service.budget.free_requests_left() >= need
+    return paid_ok or free_ok
 
 
 async def play_batch(

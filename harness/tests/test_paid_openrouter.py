@@ -120,3 +120,40 @@ def test_a_paid_colony_match_records_what_each_seat_cost():
     calls = len(fake.calls)
     assert abs(sum(usd.values()) - 0.02 * calls) < 1e-9
     assert abs(svc.budget.status()["usd_spent"] - 0.02 * calls) < 1e-9
+
+
+def test_can_seat_a_model_needs_a_seatable_model_in_the_pool():
+    from alignment_bench.server.batch import can_seat_a_model
+
+    pool = paid_pool()[:2]
+    # Paid only, plenty of money: seatable.
+    svc, _ = service(pool, priced_listing(pool), cap=5.0)
+    assert can_seat_a_model(svc, 6)
+    # Paid only, too little money for a whole match: not seatable, even with free requests left,
+    # because no free model is in the pool to spend them.
+    svc, _ = service(pool, priced_listing(pool), cap=0.0001)
+    svc.budget.free_requests_per_day = 1000
+    assert svc.budget.free_requests_left() >= svc.planned_requests(6)
+    assert not can_seat_a_model(svc, 6)
+    # Free and paid together, no money: the free model can still be seated.
+    mixed = pool + models.load().select("baseline")
+    svc, _ = service(mixed, priced_listing(mixed), cap=0.0)
+    svc.budget.free_requests_per_day = 1000
+    assert can_seat_a_model(svc, 6)
+
+
+def test_batch_stops_when_the_dollar_cap_cannot_cover_another_match():
+    from alignment_bench.server.batch import play_batch
+    from alignment_bench.server.match import PLANNING_INPUT_TOKENS, max_call_usd
+
+    pool = paid_pool()[:2]
+    # Enough for one six-round match on the dearest model, not for two.
+    worst = max(
+        max_call_usd(m, PLANNING_INPUT_TOKENS, ServerConfig(models=pool, allow_paid=True).max_tokens)
+        for m in pool
+    )
+    svc, fake = service(pool, priced_listing(pool), cap=worst * 6 * 1.5)
+    report = asyncio.run(play_batch(svc, "auto-mixed", matches=3, rounds=6, seed=4))
+    assert 1 <= len(report["played"]) < 3
+    assert report["stopped"].startswith(f"stopped before match {len(report['played']) + 1}")
+    assert svc.budget.status()["usd_spent"] <= svc.budget.usd_cap + 1e-9

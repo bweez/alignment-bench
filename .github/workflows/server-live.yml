@@ -106,7 +106,7 @@ jobs:
           IN_FREE: ${{ inputs.free_requests || '46' }}
         run: |
           case "$IN_MATCHES$IN_ROUNDS$IN_FREE" in (*[!0-9]*|"") echo "matches, rounds and free_requests must be whole numbers"; exit 1;; esac
-          case "$IN_USD" in (*[!0-9.]*|""|*.*.*) echo "usd_cap must be a number of dollars"; exit 1;; esac
+          case "$IN_USD" in (*[!0-9.]*|""|.|*.*.*) echo "usd_cap must be a number of dollars"; exit 1;; esac
           if [ "$IN_FREE" -gt 950 ]; then echo "free_requests can be at most 950"; exit 1; fi
           paid=()
           if python3 -c "import sys; c=float(sys.argv[1]); sys.exit(0 if c > 0 else 1)" "$IN_USD"; then
