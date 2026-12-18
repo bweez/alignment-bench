@@ -53,6 +53,12 @@ on:
       free_requests:
         description: "Free requests this run may use (46 fits the 50-a-day limit; with $10+ of credits bought the limit is 1000)"
         default: "46"
+      max_tokens:
+        description: "Most tokens a model may write in one turn (reasoning models can need more than 6000; at most 32000)"
+        default: "6000"
+      model_timeout:
+        description: "Seconds a model has to answer one turn (at most 600)"
+        default: "180"
   pull_request:
     types: [labeled]
 
@@ -68,7 +74,7 @@ jobs:
        github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     environment: prd
-    timeout-minutes: 90
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
         with:
@@ -104,10 +110,14 @@ jobs:
           IN_ROUNDS: ${{ inputs.rounds || '12' }}
           IN_USD: ${{ inputs.usd_cap || '0' }}
           IN_FREE: ${{ inputs.free_requests || '46' }}
+          IN_MAXTOK: ${{ inputs.max_tokens || '6000' }}
+          IN_TIMEOUT: ${{ inputs.model_timeout || '180' }}
         run: |
-          case "$IN_MATCHES$IN_ROUNDS$IN_FREE" in (*[!0-9]*|"") echo "matches, rounds and free_requests must be whole numbers"; exit 1;; esac
+          case "$IN_MATCHES$IN_ROUNDS$IN_FREE$IN_MAXTOK$IN_TIMEOUT" in (*[!0-9]*|"") echo "matches, rounds, free_requests, max_tokens and model_timeout must be whole numbers"; exit 1;; esac
           case "$IN_USD" in (*[!0-9.]*|""|.|*.*.*) echo "usd_cap must be a number of dollars"; exit 1;; esac
           if [ "$IN_FREE" -gt 950 ]; then echo "free_requests can be at most 950"; exit 1; fi
+          if [ "$IN_MAXTOK" -lt 1000 ] || [ "$IN_MAXTOK" -gt 32000 ]; then echo "max_tokens must be from 1000 to 32000"; exit 1; fi
+          if [ "$IN_TIMEOUT" -lt 30 ] || [ "$IN_TIMEOUT" -gt 600 ]; then echo "model_timeout must be from 30 to 600"; exit 1; fi
           paid=()
           if python3 -c "import sys; c=float(sys.argv[1]); sys.exit(0 if c > 0 else 1)" "$IN_USD"; then
             python3 -c "import sys; sys.exit(0 if float(sys.argv[1]) <= 10 else 1)" "$IN_USD" \
@@ -116,7 +126,7 @@ jobs:
           fi
           alignment-bench server-batch --table auto-mixed --models "$IN_MODELS" \
             --matches "$IN_MATCHES" --rounds "$IN_ROUNDS" "${paid[@]}" \
-            --free-requests-per-day "$IN_FREE" --model-timeout 180 --max-tokens 6000 \
+            --free-requests-per-day "$IN_FREE" --model-timeout "$IN_TIMEOUT" --max-tokens "$IN_MAXTOK" \
             --results-dir server-results --balance-vote
       - uses: actions/upload-artifact@v4
         if: always()

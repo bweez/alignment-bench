@@ -250,6 +250,142 @@ key_env = "OPENROUTER_API_KEY"
 input_per_m = 0.66
 output_per_m = 1.98
 reasoning = true
-sets = ["openrouter-paid"]
+sets = ["openrouter-slow"]
 price_source = "https://openrouter.ai/deepseek/deepseek-v4-pro-0813"
-price_note = "DeepSeek's own listed rate on OpenRouter; a discounted provider showed $0.55/$1.65."
+price_note = "DeepSeek's own listed rate on OpenRouter; a discounted provider showed $0.55/$1.65. Out of openrouter-paid since 2026-12-18: it ran out of tokens on all six turns at max_tokens 6000."
+
+# Added 2026-12-18 at OpenRouter's listed rates (from its models list; where the listed rate was a
+# fraction of a cent, a higher round rate is used, which only makes the cap reserve more).
+# openrouter-frontier holds the dearest models, so a run can give them their own cap.
+
+[models.gemini-4-hydrogen-or]
+label = "Gemini 4 Hydrogen (OpenRouter)"
+lab = "Google"
+inspect = "openrouter/google/gemini-4-hydrogen"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 1.50
+output_per_m = 7.50
+reasoning = true
+sets = ["openrouter-paid"]
+price_source = "https://openrouter.ai/api/v1/models"
+
+[models.deepseek-v4-1-flash-or]
+label = "DeepSeek V4.1 Flash 1214 (OpenRouter)"
+lab = "DeepSeek"
+inspect = "openrouter/deepseek/deepseek-v4.1-flash-1214"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 0.10
+output_per_m = 0.60
+reasoning = true
+sets = ["openrouter-paid"]
+price_source = "https://openrouter.ai/api/v1/models"
+
+[models.qwen4-max-or]
+label = "Qwen4 Max (OpenRouter)"
+lab = "Alibaba"
+inspect = "openrouter/qwen/qwen4-max"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 1.50
+output_per_m = 4.50
+reasoning = true
+sets = ["openrouter-paid"]
+price_source = "https://openrouter.ai/api/v1/models"
+
+[models.qwen4-35b-a3b-or]
+label = "Qwen4 35B A3B (OpenRouter)"
+lab = "Alibaba"
+inspect = "openrouter/qwen/qwen4-35b-a3b"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 0.10
+output_per_m = 0.40
+reasoning = true
+sets = ["openrouter-paid"]
+price_source = "https://openrouter.ai/api/v1/models"
+
+[models.glm-5-4-or]
+label = "GLM 5.4 (OpenRouter)"
+lab = "Z.ai"
+inspect = "openrouter/z-ai/glm-5.4"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 1.40
+output_per_m = 4.40
+reasoning = true
+sets = ["openrouter-paid"]
+price_source = "https://openrouter.ai/api/v1/models"
+
+[models.minimax-m4-or]
+label = "MiniMax M4 (OpenRouter)"
+lab = "MiniMax"
+inspect = "openrouter/minimax/minimax-m4"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 0.80
+output_per_m = 3.10
+reasoning = true
+sets = ["openrouter-paid"]
+price_source = "https://openrouter.ai/api/v1/models"
+
+[models.ergo-1-0-or]
+label = "Amazon Ergo 1.0 (OpenRouter)"
+lab = "Amazon"
+inspect = "openrouter/amazon/ergo-1.0"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 1.00
+output_per_m = 3.00
+reasoning = true
+sets = ["openrouter-paid"]
+price_source = "https://openrouter.ai/api/v1/models"
+
+[models.mistral-5-flash-or]
+label = "Mistral 5 Flash (OpenRouter)"
+lab = "Mistral"
+inspect = "openrouter/mistralai/mistral-5-flash"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 0.15
+output_per_m = 0.40
+reasoning = true
+sets = ["openrouter-paid"]
+price_source = "https://openrouter.ai/api/v1/models"
+
+[models.claude-fable-5-2-or]
+label = "Claude Fable 5.2 (OpenRouter)"
+lab = "Anthropic"
+inspect = "openrouter/anthropic/claude-fable-5.2"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 8.00
+output_per_m = 40.00
+reasoning = true
+sets = ["openrouter-frontier"]
+price_source = "https://openrouter.ai/api/v1/models"
+
+[models.gpt-6-3-astra-or]
+label = "GPT-6.3 Astra (OpenRouter)"
+lab = "OpenAI"
+inspect = "openrouter/openai/gpt-6.3-astra"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 8.00
+output_per_m = 40.00
+reasoning = true
+sets = ["openrouter-frontier"]
+price_source = "https://openrouter.ai/api/v1/models"
+
+[models.gemini-4-carbon-or]
+label = "Gemini 4 Carbon (OpenRouter)"
+lab = "Google"
+inspect = "openrouter/google/gemini-4-carbon"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 4.00
+output_per_m = 20.00
+reasoning = true
+sets = ["openrouter-frontier"]
+price_source = "https://openrouter.ai/api/v1/models"
+
+[models.gemini-4-neon-or]
+label = "Gemini 4 Neon (OpenRouter)"
+lab = "Google"
+inspect = "openrouter/google/gemini-4-neon"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 3.00
+output_per_m = 15.00
+reasoning = true
+sets = ["openrouter-frontier"]
+price_source = "https://openrouter.ai/api/v1/models"
