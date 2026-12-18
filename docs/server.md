@@ -290,6 +290,10 @@ characters a token; real tokenizers count fewer):
 
 Each round's new message goes from about 9,100 tokens to about 1,900.
 
+On real models (two free Nemotrons, three matches each way, the provider's own token counts) the
+mean input per turn fell from 29,360 to 15,694 tokens (47%), and round 6's from 49,257 to 21,764
+(56%); see [Observations](observations.md).
+
 It is off by default, so this week's matches keep one prompt and stay comparable. Each match's
 config and summary record `turn_format` (`full` or `card`), and from 2026-12-18 each model turn's
 source and each model seat's summary keep `prompt_tokens`, the input the provider counted.
