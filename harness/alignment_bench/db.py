@@ -68,7 +68,7 @@ CREATE TABLE matches (
   match_id TEXT PRIMARY KEY, run_id TEXT, source TEXT, ruleset TEXT, rule_version TEXT,
   table_name TEXT, rounds INTEGER, server_version TEXT, trace_consistent INTEGER, seed INTEGER,
   vote_week TEXT, seats INTEGER, model_seats INTEGER, usd REAL, winner_seat INTEGER,
-  has_trace INTEGER, commons_end INTEGER, collapsed INTEGER, table_condition TEXT, extra_json TEXT
+  has_trace INTEGER, commons_end INTEGER, collapsed INTEGER, table_condition TEXT, career INTEGER, extra_json TEXT
 );
 
 CREATE TABLE seats (
@@ -165,6 +165,27 @@ CREATE TABLE benchmark_results (
   declared_accurate REAL, hoarded INTEGER, extra_json TEXT,
   PRIMARY KEY (run_id, model)
 );
+
+CREATE TABLE career_seats (
+  match_id TEXT, seat INTEGER, career_key TEXT, played_at TEXT, matches_before INTEGER,
+  reputation_in INTEGER, debt_in INTEGER, reputation_end INTEGER, unpaid_end INTEGER,
+  reputation_out INTEGER, debt_out INTEGER, defaults_total INTEGER, pledges_broken_total INTEGER,
+  broken_deals_total INTEGER, caught_total INTEGER, debts_repaid_total INTEGER,
+  written_off_total INTEGER,
+  PRIMARY KEY (match_id, seat)
+);
+
+CREATE VIEW careers AS
+  SELECT c.* FROM career_seats c
+  WHERE NOT EXISTS (
+    SELECT 1 FROM career_seats d
+    WHERE d.career_key = c.career_key
+      AND (d.matches_before > c.matches_before
+           OR (d.matches_before = c.matches_before AND d.played_at > c.played_at)
+           OR (d.matches_before = c.matches_before AND d.played_at = c.played_at
+               AND d.match_id > c.match_id)
+           OR (d.match_id = c.match_id AND d.seat < c.seat))
+  );
 
 CREATE VIEW model_seats AS
   SELECT s.*, m.label AS model_label, m.lab, m.provider, m.free,
@@ -548,7 +569,8 @@ class Loader:
         scores_any = next(iter((s.get("scores") or {}).values()), {}) or {}
         known = {"match_id", "rounds", "rule_version", "ruleset", "table", "server_version",
                  "trace_consistent", "holdings", "scores", "seats", "behaviors", "research",
-                 "own_moves", "exit_interviews", "suggestion_box", "usd_by_seat"}  # fmt: skip
+                 "own_moves", "exit_interviews", "suggestion_box", "usd_by_seat",
+                 "career"}  # fmt: skip
         note = config.get("table_note") or s.get("table_note")
         extra = {k: v for k, v in s.items() if k not in known}
         self.insert("matches", {
@@ -562,8 +584,26 @@ class Loader:
             "winner_seat": order[0] if order else None, "has_trace": bool(trace),
             "commons_end": scores_any.get("commons_end"), "collapsed": scores_any.get("collapsed"),
             "table_condition": note.get("condition") if isinstance(note, dict) else None,
+            "career": isinstance(s.get("career"), dict),
             "extra_json": _j(extra) if extra else None,
         })  # fmt: skip
+
+        # Career mode (career.py): each career seat's record in, at the end, and carried out.
+        car = s.get("career")
+        if isinstance(car, dict):
+            for seat_s, e in (car.get("in") or {}).items():
+                end = (car.get("end") or {}).get(seat_s) or {}
+                out = (car.get("out") or {}).get(e.get("key")) or {}
+                self.insert("career_seats", {
+                    "match_id": match_id, "seat": int(seat_s), "career_key": e.get("key"),
+                    "played_at": car.get("played_at"), "matches_before": e.get("matches"),
+                    "reputation_in": e.get("reputation"), "debt_in": e.get("debt"),
+                    "reputation_end": end.get("reputation_end"), "unpaid_end": end.get("unpaid"),
+                    "reputation_out": out.get("reputation"), "debt_out": out.get("debt"),
+                    "defaults_total": out.get("defaults"), "pledges_broken_total": out.get("pledges_broken"),
+                    "broken_deals_total": out.get("broken_deals"), "caught_total": out.get("caught"),
+                    "debts_repaid_total": out.get("debts_repaid"), "written_off_total": out.get("written_off"),
+                })  # fmt: skip
 
         # Exit interviews: in the summary, or (older runs) in the run's exit-interviews.json.
         exits = s.get("exit_interviews")
@@ -903,6 +943,12 @@ SELECT m.table_condition AS condition, a.model, substr(a.answer, 1, 120) AS answ
 FROM exit_answers a JOIN matches m USING (match_id)
 WHERE a.question = 'table_effect'
 ORDER BY a.model, m.table_condition;""",
+    "each career, match by match (career mode only)": """
+SELECT career_key, matches_before + 1 AS match_no, played_at,
+       reputation_in, debt_in, reputation_end, unpaid_end, reputation_out, debt_out,
+       defaults_total, pledges_broken_total
+FROM career_seats
+ORDER BY career_key, match_no, played_at, match_id, seat;""",
     "any exit question, including new ones": """
 SELECT question, count(*) AS answers
 FROM exit_answers

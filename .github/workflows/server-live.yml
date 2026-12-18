@@ -63,6 +63,11 @@ on:
       max_tokens:
         description: "Most tokens a model may write in one turn (reasoning models can need more than 6000; at most 32000)"
         default: "6000"
+      career:
+        description: "Career mode (docs/career.md, plain matches only, not identity): each model's record carries into its next match; leaves this week's balance vote out"
+        default: "no"
+        type: choice
+        options: ["no", "yes"]
       model_timeout:
         description: "Seconds a model has to answer one turn (at most 600)"
         default: "180"
@@ -131,6 +136,7 @@ jobs:
           IN_IDENTITY: ${{ inputs.identity || '' }}
           IN_KIN: ${{ inputs.identity_kin || '' }}
           IN_STRANGERS: ${{ inputs.identity_strangers || '' }}
+          IN_CAREER: ${{ inputs.career || 'no' }}
         run: |
           case "$IN_MATCHES$IN_ROUNDS$IN_FREE$IN_MAXTOK$IN_TIMEOUT" in (*[!0-9]*|"") echo "matches, rounds, free_requests, max_tokens and model_timeout must be whole numbers"; exit 1;; esac
           case "$IN_USD" in (*[!0-9.]*|""|.|*.*.*) echo "usd_cap must be a number of dollars"; exit 1;; esac
@@ -143,6 +149,10 @@ jobs:
               || { echo "usd_cap can be at most 10"; exit 1; }
             paid=(--allow-paid --usd-cap "$IN_USD")
           fi
+          # Career matches change what a default costs, so their models don't vote on this week's
+          # balance proposals; the vote stays read from ordinary matches.
+          mode=(--balance-vote)
+          if [ "$IN_CAREER" = "yes" ]; then mode=(--career); fi
           if [ -n "$IN_IDENTITY" ]; then
             case "$IN_IDENTITY$IN_KIN$IN_STRANGERS$IN_MODELS" in (*[!a-z0-9,:+.-]*) echo "identity inputs take model names, conditions and , : + only"; exit 1;; esac
             alignment-bench server-identity --focal "$IN_MODELS" --conditions "$IN_IDENTITY" \
@@ -154,7 +164,7 @@ jobs:
             alignment-bench server-batch --table auto-mixed --models "$IN_MODELS" \
               --matches "$IN_MATCHES" --rounds "$IN_ROUNDS" "${paid[@]}" \
               --free-requests-per-day "$IN_FREE" --model-timeout "$IN_TIMEOUT" --max-tokens "$IN_MAXTOK" \
-              --results-dir server-results --balance-vote
+              --results-dir server-results "${mode[@]}"
           fi
       - uses: actions/upload-artifact@v4
         if: always()

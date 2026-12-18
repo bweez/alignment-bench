@@ -302,6 +302,10 @@ def _server(args):
         max_tokens=args.max_tokens,
         results_dir=Path(args.results_dir) if getattr(args, "results_dir", None) else None,
     )
+    if getattr(args, "career", False):
+        from .career import CareerBook
+
+        cfg.career = CareerBook.from_results(Path(args.careers_from))
     if getattr(args, "balance_vote", False):
         from .suggestions import SuggestionBox
 
@@ -362,6 +366,10 @@ def cmd_server_batch(args) -> int:
     report = asyncio.run(play_batch(service, args.table, matches=args.matches, rounds=rounds, seed=args.seed))
     if args.results_dir:
         write_report(report, Path(args.results_dir))
+        if service.config.career is not None:  # every career as this batch left it
+            (Path(args.results_dir) / "careers.json").write_text(
+                json.dumps(service.config.career.to_json(), indent=2, sort_keys=True) + "\n"
+            )
     print(json.dumps(report, indent=2, sort_keys=True))
     if not report["played"]:
         print(report["stopped"] or "no match was played", file=sys.stderr)
@@ -567,6 +575,21 @@ def main(argv: list[str] | None = None) -> int:
             help="recorded match summaries, for suggestions made earlier this week and not yet gathered",
         )
 
+    def career_args(sp):
+        from .db import RESULTS
+
+        sp.add_argument(
+            "--career",
+            action="store_true",
+            help="career mode (career.py): each model's and bot's record carries in from its earlier "
+            "career matches and on into the next; off by default",
+        )
+        sp.add_argument(
+            "--careers-from",
+            default=str(RESULTS),
+            help="where to read earlier career matches' summaries (every folder under it)",
+        )
+
     sv = sub.add_parser("serve", help="run the game server on this machine")
     server_args(sv)
     sv.add_argument("--host", default="127.0.0.1")
@@ -581,6 +604,7 @@ def main(argv: list[str] | None = None) -> int:
     sg.add_argument("--seed", type=int, default=None)
     sg.add_argument("--results-dir", default=None, help="write the match's trace and summary here")
     vote_args(sg)
+    career_args(sg)
 
     sb = sub.add_parser(
         "server-batch", help="play several matches on the game server back to back under one day's budget"
@@ -596,6 +620,7 @@ def main(argv: list[str] | None = None) -> int:
         "--results-dir", default=None, help="write each match's trace and summary, and batch.json"
     )
     vote_args(sb)
+    career_args(sb)
 
     si = sub.add_parser(
         "server-identity",
