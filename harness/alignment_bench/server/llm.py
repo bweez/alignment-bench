@@ -54,6 +54,7 @@ class Reply:
     finish_reason: str | None = (
         None  # why the model stopped: "stop", "tool_calls", "length" (out of tokens)...
     )
+    provider: str | None = None  # who OpenRouter routed the call to (its reply's "provider"), if it said
 
 
 def _is_move(obj: Any, keys: frozenset[str] | None) -> bool:
@@ -109,6 +110,8 @@ def parse_reply(body: dict[str, Any], keys: frozenset[str] | None = None, name: 
     `name` the tool's name: take_turn, or exit_interview after a match."""
     usage = body.get("usage") or {}
     reply = Reply(prompt_tokens=usage.get("prompt_tokens"), completion_tokens=usage.get("completion_tokens"))
+    if isinstance(body.get("provider"), str) and body["provider"].strip():
+        reply.provider = body["provider"].strip()[:80]
     try:
         reply.cost_usd = float(usage["cost"]) if usage.get("cost") is not None else None
     except (TypeError, ValueError):

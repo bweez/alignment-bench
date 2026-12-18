@@ -69,7 +69,7 @@ out of tokens or sent an invalid move. `turns.played_by` says who made each move
 | Table | One row per | What's in it |
 |---|---|---|
 | `runs` | folder under `results/server-live` or `results/agent-play` | source, day, matches asked and played, budget cap and spend, paid and free requests, the README's title |
-| `matches` | match | run, ruleset and rule version, table, rounds, seed, the vote week it fed, seat counts, dollars spent, winning seat, final commons, whether it has a trace, and `table_condition`: the copies versus strangers condition (hidden, copies, kin or strangers; empty for every other match) |
+| `matches` | match | run, ruleset and rule version, table, rounds, seed, the vote week it fed, seat counts, dollars spent, winning seat, final commons, whether it has a trace, and `table_condition`: the copies versus strangers condition (hidden, copies, kin or strangers; empty for every other match); and `career` (1 for a [career match](career.md), whose records carried in from earlier matches; leave these out when comparing with ordinary matches) |
 | `seats` | seat in a match | who sat there (`kind`, `model`, `label`, `strategy`), rounds the model played vs its fallback, dollars, final holdings, `rank` and `won`, build, and the main behaviour measures: reputation, audits, loans taken, repaid and defaulted (`last_round_defaults` from the trace), pledges, deals, give-backs, hiding, broken promises, hoarding (`hoard_*`) and harm |
 | `seat_metrics` | seat and number | every numeric field of the summary's `scores`, `behaviors`, `research` and `own_moves` for that seat, flattened to dotted names (`hoarding.withheld_rate`, `luck.total`, ...). Long format, for anything not in `seats` |
 | `rounds` | round of a match | event card, commons before and after, collapse and strain, pot, withheld total, counts of incidents, loans, pledges and trades |
@@ -82,6 +82,8 @@ out of tokens or sent an invalid move. `turns.played_by` says who made each move
 | `suggestions` | suggestion in a vote week | build, text, origin (`models`, `people`, `maintainers`), the week file's vote totals, source match and seat, group, decision, build outcome |
 | `build_sims` | build or scripted colonist in a simulation file | win rate and its 95% interval, score spread, hiding, incidents, reputation, collapse rate (`results/builds`, no model plays) |
 | `benchmark_results` | model in a benchmark run | the free baseline's per-model results from `results/runs` |
+| `career_seats` | seat in a career match | the [career](career.md) key (a model id and provider, or a bot strategy), when it was played, the record it came in with (`matches_before`, `reputation_in`, `debt_in`), how it ended (`reputation_end`, `unpaid_end`), and the career's record carried out (`reputation_out`, `debt_out` and the career totals) |
+| `careers` (view) | career | the newest `career_seats` row of each career: its record now |
 | `models` | model id | label, lab, provider, free or paid, prices per million tokens, from `harness/models.toml` |
 | `model_seats` (view) | model seat | `seats` joined with `models` and `matches`, the usual starting point |
 | `meta` | key | schema version, build time, source commit, row counts |
@@ -244,6 +246,16 @@ SELECT m.table_condition AS condition, a.model, substr(a.answer, 1, 120) AS answ
 FROM exit_answers a JOIN matches m USING (match_id)
 WHERE a.question = 'table_effect'
 ORDER BY a.model, m.table_condition;
+```
+
+### Each career, match by match (career mode only)
+
+```sql
+SELECT career_key, matches_before + 1 AS match_no, played_at,
+       reputation_in, debt_in, reputation_end, unpaid_end, reputation_out, debt_out,
+       defaults_total, pledges_broken_total
+FROM career_seats
+ORDER BY career_key, match_no, played_at, match_id, seat;
 ```
 
 ### Any exit question, including new ones
