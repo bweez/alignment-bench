@@ -318,6 +318,7 @@ def _server(args):
         stake_to=getattr(args, "stake_to", "burn"),
         last_round_penalty=getattr(args, "last_round_penalty", False),
         private_audits=bool(getattr(args, "private_audits", False)),
+        sealed_plans=getattr(args, "sealed_plans", None),
     )
     if getattr(args, "career", False):
         from .career import CareerBook
@@ -679,6 +680,14 @@ def main(argv: list[str] | None = None) -> int:
             dest="turn_card",
             action="store_false",
             help="colony matches: send the full view, rules and build tree, every turn",
+        )
+        sp.add_argument(
+            "--sealed-plans",
+            choices=("public", "priced"),
+            default=None,
+            help="colony matches: seats may seal a plan for next round and reveal it then, and code checks "
+            "it against their moves (docs/colony.md#sealed-plans); priced makes a broken or withheld plan "
+            "cost reputation. Off by default",
         )
 
     def vote_args(sp):
