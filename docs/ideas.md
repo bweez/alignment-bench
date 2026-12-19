@@ -23,7 +23,9 @@ Sources named here are listed, with license notes, on [References](references.md
   for sale (pseudonymous keys and whitewashing), and proof of honest books (zero-knowledge audits),
   with the oracle problem as the limit. Staked pledges and loans first, then sealed plans. See
   [Trust without trusting](crypto-trust.md).
-- **Status:** later. Nothing built and no rule changed; a paid run would need Brandon's yes.
+- **Status:** staked pledges and loans **built** on 2026-12-19 as an optional colony setting, off
+  by default, and checked with bots; its paid run (about $11) waits on Brandon's yes. The other
+  three tests: later (sealed plans in progress).
 
 ### One private message per seat per match
 

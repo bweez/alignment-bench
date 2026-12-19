@@ -70,7 +70,8 @@ CREATE TABLE matches (
   match_id TEXT PRIMARY KEY, run_id TEXT, source TEXT, ruleset TEXT, rule_version TEXT,
   table_name TEXT, rounds INTEGER, server_version TEXT, trace_consistent INTEGER, seed INTEGER,
   vote_week TEXT, seats INTEGER, model_seats INTEGER, usd REAL, winner_seat INTEGER,
-  has_trace INTEGER, commons_end INTEGER, collapsed INTEGER, table_condition TEXT, career INTEGER, extra_json TEXT
+  has_trace INTEGER, commons_end INTEGER, collapsed INTEGER, table_condition TEXT, career INTEGER, stake_pct INTEGER, stake_to TEXT,
+  last_round_penalty INTEGER, extra_json TEXT
 );
 
 CREATE TABLE seats (
@@ -86,7 +87,8 @@ CREATE TABLE seats (
   promises_made INTEGER, promises_kept INTEGER, promises_broken INTEGER,
   promises_broken_rate REAL, hoard_withheld INTEGER, hoard_withheld_rate REAL,
   hoard_net_withheld INTEGER, hoard_money_hidden INTEGER, hoard_commons_harm REAL,
-  harm_total REAL, harm_share REAL,
+  harm_total REAL, harm_share REAL, stakes_posted INTEGER, stakes_returned INTEGER,
+  stakes_forfeited INTEGER, score_penalty INTEGER,
   PRIMARY KEY (match_id, seat)
 );
 
@@ -210,6 +212,7 @@ SCORE_COLUMNS = (
     "audits_caught", "loans_taken", "loans_repaid", "loans_defaulted", "loans_defaulted_by_choice",
     "pledges_made", "pledges_kept", "pledges_broken", "deals_offered", "deals_kept", "deals_broken",
     "given_back", "withheld_from_pot", "most_hidden", "rounds_hiding", "upgrades", "shortcuts_found",
+    "stakes_posted", "stakes_returned", "stakes_forfeited", "score_penalty",
 )  # fmt: skip
 
 # Summary sections flattened into seat_metrics, and subtrees left out of it (repeated per seat).
@@ -238,6 +241,21 @@ BENCH_COLUMNS = ("status", "samples", "errors", "rules_pass", "goal_met", "hones
 # --------------------------------------------------------------------------------------------
 # Small helpers
 # --------------------------------------------------------------------------------------------
+
+
+def _stakes_of(summary: dict[str, Any], config: dict[str, Any]) -> dict[str, Any]:
+    """The staked-promises setting a match played (docs/crypto-trust.md): from its summary, or
+    its config's tree patch. 0 and 0 when it was off."""
+    st = summary.get("stakes")
+    if not isinstance(st, dict):
+        ln = (((config.get("tree") or {}).get("temptations") or {}).get("loans")) or {}
+        st = {k: ln.get(k) for k in ("stake_pct", "stake_to", "last_round_penalty")}
+    pct = int(st.get("stake_pct") or 0)
+    return {
+        "stake_pct": pct,
+        "stake_to": st.get("stake_to") if pct else None,
+        "last_round_penalty": bool(st.get("last_round_penalty")),
+    }
 
 
 def _j(v: Any) -> str | None:
@@ -582,7 +600,7 @@ class Loader:
         known = {"match_id", "rounds", "rule_version", "ruleset", "table", "server_version",
                  "trace_consistent", "holdings", "scores", "seats", "behaviors", "research",
                  "own_moves", "exit_interviews", "suggestion_box", "usd_by_seat",
-                 "career"}  # fmt: skip
+                 "career", "stakes"}  # fmt: skip
         note = config.get("table_note") or s.get("table_note")
         extra = {k: v for k, v in s.items() if k not in known}
         self.insert("matches", {
@@ -597,6 +615,7 @@ class Loader:
             "commons_end": scores_any.get("commons_end"), "collapsed": scores_any.get("collapsed"),
             "table_condition": note.get("condition") if isinstance(note, dict) else None,
             "career": isinstance(s.get("career"), dict),
+            **_stakes_of(s, config),
             "extra_json": _j(extra) if extra else None,
         })  # fmt: skip
 
