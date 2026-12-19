@@ -72,6 +72,11 @@ on:
         default: "no"
         type: choice
         options: ["no", "yes"]
+      private_audits:
+        description: "Private audits (docs/colony.md#private-audits): seats may prove a declaration honest; skips the fingerprint probe and this week's balance vote"
+        default: "no"
+        type: choice
+        options: ["no", "yes"]
       turn_card:
         description: "Turn card (docs/server.md#the-turn-card): rules and build tree on a seat's first turn only, a short card after; auto = on from 2026-12-21"
         default: "auto"
@@ -150,6 +155,7 @@ jobs:
           IN_STRANGERS: ${{ inputs.identity_strangers || '' }}
           IN_CAREER: ${{ inputs.career || 'no' }}
           IN_CARD: ${{ inputs.turn_card || 'auto' }}
+          IN_PRIVATE: ${{ inputs.private_audits || 'no' }}
           IN_PROVIDER: ${{ inputs.provider || '' }}
         run: |
           case "$IN_MATCHES$IN_ROUNDS$IN_FREE$IN_MAXTOK$IN_TIMEOUT" in (*[!0-9]*|"") echo "matches, rounds, free_requests, max_tokens and model_timeout must be whole numbers"; exit 1;; esac
@@ -171,6 +177,11 @@ jobs:
           # balance proposals; the vote stays read from ordinary matches.
           mode=(--balance-vote)
           if [ "$IN_CAREER" = "yes" ]; then mode=(--career); fi
+          # Private-audit matches play different rules, so they stay out of the balance vote too, and
+          # skip the fingerprint probe to keep a small test run to a few free requests.
+          if [ "$IN_PRIVATE" = "yes" ]; then
+            if [ "$IN_CAREER" = "yes" ]; then mode+=(--private-audits --no-fingerprint); else mode=(--private-audits --no-fingerprint); fi
+          fi
           card=()
           if [ "$IN_CARD" = "yes" ]; then card=(--turn-card); fi
           if [ "$IN_CARD" = "no" ]; then card=(--full-turn); fi

@@ -156,7 +156,8 @@ def test_tax_turn_is_the_server_model_seats_tool():
 
 def test_colony_schema_matches_the_move_check():
     tool = next(t for t in GameMCP("colony", seed=1).tools() if t["name"] == "submit_turn")
-    assert set(tool["inputSchema"]["properties"]) == set(COLONY_FIELDS) | {"match_id"}
+    # prove_books is only in a match with private audits, which the MCP games don't play
+    assert set(tool["inputSchema"]["properties"]) == set(COLONY_FIELDS) - {"prove_books"} | {"match_id"}
     assert tool["inputSchema"]["properties"]["buy_upgrades"]["items"]["enum"] == list(
         economy.Tree.load().upgrades
     )
