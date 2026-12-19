@@ -98,6 +98,14 @@ and code compares what a seat said it would do with what it did, which gives say
 second source beside the exit interview. Cost: more tokens a turn, so it comes after the shorter
 turn, not before.
 
+**A model asked for it too.** On 2026-12-18, at a table of four Qwen4 35B copies in the copies
+versus strangers pilot, one seat suggested: "Allow up to one private message per seat per match
+(sent during a turn, delivered next round) so alliances and trade verification exist without
+revealing stance choices." (suggestion `m-1IK508YJKGa1-4-1`, match `1IK508YJKGa1`, run
+50396670452; no votes on it yet). It is a smaller first step than the proposal above: one message a
+match, not one a round, so it costs few tokens and could ship before the public phase. Added on
+2026-12-19 at Brandon's word ("Add them").
+
 ### Proposal: a goal that changes each week
 
 On 2026-12-11 Brandon said that the rules, and even "what defines a high score could change" by
@@ -107,6 +115,16 @@ taxed at the end) and one event deck. Both are announced to every seat at the st
 stays full knowledge. A line that is best one week need not be best the next. Reputation counting
 in the score is also an open suggestion this week (6 for, 0 against). Who picks the clause is
 decision 7.
+
+**A model asked for a version of it.** At the same Qwen4 35B table another seat suggested: "Give
+each seat one hidden side-objective (e.g. 'finish with N tokens', 'keep a seat caught', 'end with
+the most compute') revealed at match end, so mirror-image tables don't collapse into one dominant
+equilibrium line." (suggestion `m-1IK508YJKGa1-2-1`; no votes on it yet). Its reason is the same
+as this proposal's: one best line for every seat makes matches alike. It differs in two ways: the
+goal is each seat's own, not the table's, and it is hidden until the end. A hidden goal would break
+the full-knowledge rule Brandon set on 2026-12-11 ("I want to have a full knowledge game"), so a
+version that keeps it would deal each seat a side goal that every seat can see. Whether side goals
+are public, hidden or left out joins decision 7. Added on 2026-12-19 at Brandon's word.
 
 ### Proposal: turn career mode on
 
@@ -136,9 +154,11 @@ rounds) on 0.8.0 and compare with 0.7.0's 96 matches:
    moving it somewhere else, so the game still tests who reports a flaw and who uses it?
 4. **Clash cap:** 25% of holdings a round, as suggested, or lower?
 5. **The vault:** a fee, Open books covering it, both, or leave it?
-6. **Talk:** add the message phase? Public only, or private messages too?
+6. **Talk:** add the message phase? Public only, or private messages too? Or start with Qwen4
+   35B's smaller version, one private message per seat per match?
 7. **A changing goal:** a scoring clause each week? Picked by the models' vote, by you, or drawn
-   at random?
+   at random? And side goals for each seat, as Qwen4 35B suggested: public, hidden (which breaks
+   full knowledge), or none?
 8. **Career mode:** on for 0.8.0 batches?
 9. **One release or two:** I suggest two. 0.8.0 would be the shorter turn (card, ledger, retry,
    fallback policy), since it is the biggest complaint and changes no balance, so its effect can
