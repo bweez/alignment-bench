@@ -1,0 +1,167 @@
+name: daily-free-matches
+# Plays free-model matches every day on its own, and gathers the week's model votes every Sunday,
+# so the colony keeps collecting play and balance suggestions with nobody starting a run
+# (docs/running.md#daily-free-matches).
+#
+# Every day at 00:23 UTC (4:23 PM Pacific standard time), shortly after OpenRouter's free request
+# counter resets at 00:00 UTC, the "matches" job plays a batch on the game server: three matches of
+# six rounds on the auto-mixed table (the "baseline" free models in two seats, scripted bots in
+# the rest), the same batch the server-live workflow plays by hand. It stops at 46 free requests,
+# under the 50 a day the free tier allows, and stops before any match the budget can't seat. Each
+# match's exit interview takes the seat's balance suggestions and votes for the week
+# (--balance-vote), as server-live does. Its traces, summaries and batch.json go in
+# results/server-live/<run id>/, the same folder layout server-live uses, but they are committed
+# straight to main so the site and the weekly gather see them without anyone merging a branch.
+#
+# Free models only, and this is enforced three ways: the batch is started without --allow-paid
+# or a spend cap, so the server refuses any paid model and its budget allows $0; the guard step
+# below fails the run unless every model in the set is marked free in harness/models.toml, is an
+# OpenRouter ":free" variant, and is priced at zero on OpenRouter's live list right now; and
+# harness/tests/test_daily_free_matches.py fails CI if this file ever passes a paid flag or a
+# model set with a paid model in it.
+#
+# Every Sunday at 23:40 UTC (3:40 PM Pacific), before the ISO week ends, the "gather" job runs
+# `python -m alignment_bench.suggestions gather`, which adds that week's model suggestions and votes
+# from results/server-live to results/balance-votes/<week>.json, opening the week's file if it has
+# none. It only adds; it never changes a suggestion's text, a person's vote or a decision. It
+# makes no model call and uses no key.
+#
+# Both jobs then start the pages workflow, because a push made by this workflow's own token
+# doesn't start other workflows. Either job can also be started by hand from the Actions tab.
+on:
+  schedule:
+    - cron: "23 0 * * *"   # matches: every day, 00:23 UTC
+    - cron: "40 23 * * 0"  # gather: Sundays, 23:40 UTC
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "What to run now"
+        type: choice
+        default: matches
+        options: ["matches", "gather"]
+
+permissions:
+  contents: write  # to commit results to main
+  actions: write   # to start the pages workflow afterwards
+
+concurrency:
+  group: daily-free-matches
+  cancel-in-progress: false
+
+jobs:
+  matches:
+    if: >-
+      github.repository == 'bweez/alignment-bench' &&
+      ((github.event_name == 'schedule' && github.event.schedule == '23 0 * * *') ||
+       (github.event_name == 'workflow_dispatch' && inputs.job == 'matches'))
+    runs-on: ubuntu-latest
+    environment: prd
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e harness
+
+      - name: Guard - every model in the set is free right now
+        run: |
+          python - <<'PY'
+          import sys
+          from alignment_bench import models
+          chosen = models.load().select("baseline")
+          if not chosen:
+              sys.exit("The baseline set is empty.")
+          paid = [m.name for m in chosen if not (m.free and m.inspect.endswith(":free"))]
+          if paid:
+              sys.exit(f"Not free, so not run: {', '.join(paid)}")
+          problems = models.verify_free(chosen)
+          if problems:
+              sys.exit("\n".join(problems))
+          print("Free models: " + ", ".join(m.label for m in chosen))
+          PY
+
+      - name: Three free matches of six rounds
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          alignment-bench server-batch --table auto-mixed --models baseline \
+            --matches 3 --rounds 6 \
+            --free-requests-per-day 46 --model-timeout 180 --max-tokens 6000 \
+            --results-dir server-results --balance-vote
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: daily-free-matches-${{ github.run_id }}
+          path: server-results/
+          if-no-files-found: ignore
+
+      - name: Commit the matches to main
+        if: always() && hashFiles('server-results/*.summary.json') != ''
+        run: |
+          dest="results/server-live/${{ github.run_id }}"
+          mkdir -p "$dest" && cp server-results/* "$dest"/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$dest"
+          git commit -m "Daily free matches, run ${{ github.run_id }}"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 10))
+          done
+          echo "Could not push the results to main; they are in the run's artifact." >&2
+          exit 1
+
+      - name: Rebuild the site
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main --repo "${{ github.repository }}"
+
+  gather:
+    if: >-
+      github.repository == 'bweez/alignment-bench' &&
+      ((github.event_name == 'schedule' && github.event.schedule == '40 23 * * 0') ||
+       (github.event_name == 'workflow_dispatch' && inputs.job == 'gather'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e harness
+
+      - name: Gather this week's model suggestions and votes
+        run: python -m alignment_bench.suggestions gather | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit the vote record to main
+        id: commit
+        run: |
+          git add results/balance-votes
+          if git diff --cached --quiet; then
+            echo "Nothing new to gather." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Gather this week's model suggestions and votes"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              echo "pushed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep $((i * 10))
+          done
+          exit 1
+
+      - name: Rebuild the site
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main --repo "${{ github.repository }}"

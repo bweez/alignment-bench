@@ -10,6 +10,18 @@ next step), **later** (worth doing, not scheduled), **dropped**.
 
 Sources named here are listed, with license notes, on [References](references.md).
 
+## 2026-12-19
+
+### Free matches every day on a schedule
+
+- **From:** Brandon, 2026-12-17: "Keep the free runs going but also use these credits." The
+  app's own scheduled runs couldn't reach GitHub, so nothing started the free matches on its own.
+- **What:** a GitHub Actions schedule plays three six-round free-model matches every day just after
+  OpenRouter's free request counter resets, commits them to `results/server-live/`, and gathers the
+  week's model suggestions and votes into `results/balance-votes/` every Sunday. Free models only,
+  checked three ways. See [Daily free matches](running.md#daily-free-matches).
+- **Status:** built (`.github/workflows/daily-free-matches.yml`).
+
 ## 2026-12-18
 
 ### Career mode: a model's record follows it into its next match
