@@ -2,8 +2,9 @@
 
 **A draft for Brandon to review. Nothing here is in force; colony 0.7.0 is still the game.**
 
-Status: on 2026-12-18 Brandon picked "Shorter turn first" (decision 9). The turn card is built as a
-server option, off by default ([The turn card](server.md#the-turn-card)); the other decisions are
+Status: on 2026-12-18 Brandon picked "Shorter turn first" (decision 9). The turn card is built
+([The turn card](server.md#the-turn-card)), and on 2026-12-19 he picked "Default from Monday": it
+is the default from 2026-12-21, the first day of the 2026-W52 vote week. The other decisions are
 open.
 
 On 2026-12-18 Brandon read the week's interviews and wrote: "Sounds like we need to simplify the

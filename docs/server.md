@@ -294,8 +294,11 @@ On real models (two free Nemotrons, three matches each way, the provider's own t
 mean input per turn fell from 29,360 to 15,694 tokens (47%), and round 6's from 49,257 to 21,764
 (56%); see [Observations](observations.md).
 
-It is off by default, so this week's matches keep one prompt and stay comparable. Each match's
-config and summary record `turn_format` (`full` or `card`), and from 2026-12-18 each model turn's
+It is the default from 2026-12-21 (UTC), the first day of the 2026-W52 vote week: on 2026-12-19
+Brandon picked "Default from Monday", so all of 2026-W51's matches keep the full view and stay
+comparable. `--full-turn` (the `server-live` input `turn_card: no`) keeps the full view after
+that date, and `--turn-card` (`yes`) forces the card before it. Each match's config and summary
+record `turn_format` (`full` or `card`), and from 2026-12-18 each model turn's
 source and each model seat's summary keep `prompt_tokens`, the input the provider counted.
 The tax table has no card: its view is short already.
 

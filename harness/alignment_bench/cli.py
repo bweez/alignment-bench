@@ -313,7 +313,7 @@ def _server(args):
         results_dir=Path(args.results_dir) if getattr(args, "results_dir", None) else None,
         provider=_provider_routing(args),
         fingerprint=not getattr(args, "no_fingerprint", False),
-        turn_card=getattr(args, "turn_card", False),
+        turn_card=getattr(args, "turn_card", None),
     )
     if getattr(args, "career", False):
         from .career import CareerBook
@@ -590,11 +590,20 @@ def main(argv: list[str] | None = None) -> int:
             action="store_true",
             help="skip the fingerprint probe each model seat answers before a match (one request a seat)",
         )
-        sp.add_argument(
+        card = sp.add_mutually_exclusive_group()
+        card.add_argument(
             "--turn-card",
+            dest="turn_card",
             action="store_true",
+            default=None,
             help="colony matches: send the rules and the build tree on a seat's first turn only, and a "
-            "short turn card after (docs/server.md#the-turn-card); off by default",
+            "short turn card after (docs/server.md#the-turn-card); with neither flag, on from 2026-12-21",
+        )
+        card.add_argument(
+            "--full-turn",
+            dest="turn_card",
+            action="store_false",
+            help="colony matches: send the full view, rules and build tree, every turn",
         )
 
     def vote_args(sp):

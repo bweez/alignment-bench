@@ -670,6 +670,26 @@ def test_without_the_turn_card_every_turn_carries_the_rules():
     assert all("Rules:" in text and "Build tree (id:" in text for _, text, _ in seen)
 
 
+def test_the_turn_card_is_the_default_from_the_2026_w52_vote_week():
+    import calendar
+
+    from alignment_bench.server.match import TURN_CARD_FROM
+
+    def at(day):
+        pool = free_pool()
+        svc = MatchService(
+            ServerConfig(models=pool, model_timeout=5.0),
+            budget=DailyBudget(free_requests_per_day=100),
+            client=FakeColonyModels("honest"),
+            fetch_listing=lambda: listing(pool),
+            wall_clock=lambda: calendar.timegm(time.strptime(day, "%Y-%m-%d")) + 3600,
+        )
+        return svc.create("auto-mixed", allow_auto=True, seed=4).game.cfg.get("turn_format")
+
+    assert TURN_CARD_FROM == "2026-12-21"  # Monday, the first day of 2026-W52
+    assert at("2026-12-20") is None and at("2026-12-21") == "card" and at("2027-01-04") == "card"
+
+
 def test_a_model_that_answers_without_a_move_is_reminded_once():
     svc, fake = colony_service("remind", free_requests=100)
     s = run(svc.autoplay("auto-mixed", seed=3))
