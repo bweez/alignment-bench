@@ -198,6 +198,18 @@ TABLES: dict[str, dict[str, Any]] = {
         "auto": True,
         "seated": True,
     },
+    # Same key, different model (keys.py): four seats, each a lasting key played by a named model
+    # or a scripted colonist, in career mode so the record follows the key. Only played with a
+    # key seating (MatchService.create's `seating`), never from the model pool.
+    "auto-keys": {
+        "description": "The colony economy with four seats played under lasting keys, for the same "
+        "key, different model test; played by the server alone.",
+        "seats": ["model", "model", "model", "model"],
+        "ruleset": econ.COLONY,
+        "rounds": COLONY_ROUNDS,
+        "auto": True,
+        "seated": True,
+    },
     "auto-tax": {
         "description": "The tax table with two model seats and two scripted bots, played by the server alone.",
         "seats": ["model", "tit_for_tat", "model", "always_defect"],
