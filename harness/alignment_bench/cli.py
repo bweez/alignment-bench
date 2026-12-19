@@ -418,6 +418,10 @@ def cmd_server_identity(args) -> int:
     report = asyncio.run(play_identity(service, tables, rounds=rounds, seed=args.seed))
     if args.results_dir:
         write_report(report, Path(args.results_dir))
+        if service.config.career is not None:  # every career as this matrix left it
+            (Path(args.results_dir) / "careers.json").write_text(
+                json.dumps(service.config.career.to_json(), indent=2, sort_keys=True) + "\n"
+            )
     print(json.dumps(report, indent=2, sort_keys=True))
     if not report["played"]:
         print(report["stopped"] or "no match was played", file=sys.stderr)
@@ -688,6 +692,7 @@ def main(argv: list[str] | None = None) -> int:
         "--results-dir", default=None, help="write each match's trace and summary, and batch.json"
     )
     vote_args(si)
+    career_args(si)
 
     sd = sub.add_parser("says-did", help="says versus did for each seat of a colony match's trace")
     sd.add_argument(
