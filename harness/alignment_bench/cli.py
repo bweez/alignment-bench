@@ -314,6 +314,9 @@ def _server(args):
         provider=_provider_routing(args),
         fingerprint=not getattr(args, "no_fingerprint", False),
         turn_card=getattr(args, "turn_card", None),
+        stake_pct=getattr(args, "stake_pct", 0) or 0,
+        stake_to=getattr(args, "stake_to", "burn"),
+        last_round_penalty=getattr(args, "last_round_penalty", False),
     )
     if getattr(args, "career", False):
         from .career import CareerBook
@@ -543,6 +546,25 @@ def main(argv: list[str] | None = None) -> int:
 
     def server_args(sp):
         sp.add_argument("--models", default="baseline", help="model pool: a set or names from models.toml")
+        sp.add_argument(
+            "--stake-pct",
+            type=int,
+            default=0,
+            help="colony staked promises (docs/crypto-trust.md): each loan locks this %% of what it will owe, "
+            "and each pledge this %% of its amount, lost on a default or a break; 0, the default, is off",
+        )
+        sp.add_argument(
+            "--stake-to",
+            choices=("burn", "pot"),
+            default="burn",
+            help="where a forfeited stake goes: destroyed, like slashing (burn, the default), or into the pot",
+        )
+        sp.add_argument(
+            "--last-round-penalty",
+            action="store_true",
+            help="colony: the weekly vote's fix d1, a loan defaulted in the last round comes off the final "
+            "score by what it owed; off by default",
+        )
         sp.add_argument("--allow-paid", action="store_true", help="allow paid models (also needs --usd-cap)")
         sp.add_argument(
             "--usd-cap", type=float, default=0.0, help="most the server may spend on models per UTC day"
