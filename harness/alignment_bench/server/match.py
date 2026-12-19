@@ -202,6 +202,11 @@ class SeatingError(ValueError):
     """A seated table's models aren't all in the day's pool, or the budget can't cover them all."""
 
 
+# Brandon, 2026-12-19 (UTC): "Default from Monday". The turn card is the default from the first day of
+# the 2026-W52 vote week, so 2026-W51's matches all used the full view.
+TURN_CARD_FROM = "2026-12-21"
+
+
 @dataclass
 class ServerConfig:
     """How the server runs. The defaults seat free models only and keep no player data."""
@@ -231,9 +236,10 @@ class ServerConfig:
     # one request per seat, kept in the summary with who served it.
     fingerprint: bool = False
     # The turn card (docs/server.md#the-turn-card): a model seat reads the full view, rules and
-    # build tree included, on its first turn only, and a short card on every turn after. Off by
-    # default, so a week's matches keep one prompt; each match's config records which it used.
-    turn_card: bool = False
+    # build tree included, on its first turn only, and a short card on every turn after. True or
+    # False forces it; None, the default, turns it on for matches from TURN_CARD_FROM (UTC), the
+    # start of a vote week, so each week's matches keep one prompt. Each match records which.
+    turn_card: bool | None = None
 
     def __post_init__(self) -> None:
         for rs in RULES.values():
@@ -473,7 +479,7 @@ class MatchService:
         if chal is not None:  # a challenge's patches are applied before the first round
             cfg["rules"] = challenges.rules_for(chal, cfg.get("rules"))
             cfg["challenge"] = chal.id
-        if self.config.turn_card and ruleset == econ.COLONY:
+        if self.turn_card() and ruleset == econ.COLONY:
             cfg["turn_format"] = "card"
         if self.config.career is not None and ruleset == econ.COLONY:
             tree = econ.Tree.load(econ._patch_of(cfg), version=econ.tree_version_of(cfg))
@@ -509,6 +515,12 @@ class MatchService:
                 match.histories[s] = [{"role": "system", "content": system_prompt(cfg, s)}]
         self.matches[match.id] = match
         return match
+
+    def turn_card(self) -> bool:
+        """Whether a new colony match sends the turn card: as configured, or by the date."""
+        if self.config.turn_card is not None:
+            return self.config.turn_card
+        return utc_day(self.wall_clock()) >= TURN_CARD_FROM
 
     def can_seat(self, seating: identity.Table, rounds: int) -> str | None:
         """Why `seating` can't be seated for a match of `rounds` rounds now, or None if it can:

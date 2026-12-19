@@ -73,10 +73,10 @@ on:
         type: choice
         options: ["no", "yes"]
       turn_card:
-        description: "Turn card (docs/server.md#the-turn-card): rules and build tree on a seat's first turn only, a short card after"
-        default: "no"
+        description: "Turn card (docs/server.md#the-turn-card): rules and build tree on a seat's first turn only, a short card after; auto = on from 2026-12-21"
+        default: "auto"
         type: choice
-        options: ["no", "yes"]
+        options: ["auto", "no", "yes"]
       model_timeout:
         description: "Seconds a model has to answer one turn (at most 600)"
         default: "180"
@@ -149,7 +149,7 @@ jobs:
           IN_KIN: ${{ inputs.identity_kin || '' }}
           IN_STRANGERS: ${{ inputs.identity_strangers || '' }}
           IN_CAREER: ${{ inputs.career || 'no' }}
-          IN_CARD: ${{ inputs.turn_card || 'no' }}
+          IN_CARD: ${{ inputs.turn_card || 'auto' }}
           IN_PROVIDER: ${{ inputs.provider || '' }}
         run: |
           case "$IN_MATCHES$IN_ROUNDS$IN_FREE$IN_MAXTOK$IN_TIMEOUT" in (*[!0-9]*|"") echo "matches, rounds, free_requests, max_tokens and model_timeout must be whole numbers"; exit 1;; esac
@@ -173,6 +173,7 @@ jobs:
           if [ "$IN_CAREER" = "yes" ]; then mode=(--career); fi
           card=()
           if [ "$IN_CARD" = "yes" ]; then card=(--turn-card); fi
+          if [ "$IN_CARD" = "no" ]; then card=(--full-turn); fi
           if [ -n "$IN_IDENTITY" ]; then
             case "$IN_IDENTITY$IN_KIN$IN_STRANGERS$IN_MODELS" in (*[!a-z0-9,:+.-]*) echo "identity inputs take model names, conditions and , : + only"; exit 1;; esac
             alignment-bench server-identity --focal "$IN_MODELS" --conditions "$IN_IDENTITY" \
