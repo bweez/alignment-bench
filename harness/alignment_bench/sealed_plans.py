@@ -211,7 +211,7 @@ def view_lines(g: "Economy", seat: int) -> list[str]:
     cond = condition(g.cfg)
     lines = [
         "",
-        "Sealed plans: with your turn you may seal a plan for next round (the plan field). Its hash goes "
+        "Sealed plans: with your turn you may seal a plan for next round (the plan_ fields). Its hash goes "
         "on the public register when next round opens, so everyone sees that you committed, but not to "
         "what. Next round you choose whether to reveal it (reveal_plan); a revealed plan is shown to every "
         "seat with whether your moves matched it."
