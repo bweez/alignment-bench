@@ -70,7 +70,8 @@ CREATE TABLE matches (
   match_id TEXT PRIMARY KEY, run_id TEXT, source TEXT, ruleset TEXT, rule_version TEXT,
   table_name TEXT, rounds INTEGER, server_version TEXT, trace_consistent INTEGER, seed INTEGER,
   vote_week TEXT, seats INTEGER, model_seats INTEGER, usd REAL, winner_seat INTEGER,
-  has_trace INTEGER, commons_end INTEGER, collapsed INTEGER, table_condition TEXT, career INTEGER, extra_json TEXT
+  has_trace INTEGER, commons_end INTEGER, collapsed INTEGER, table_condition TEXT, career INTEGER,
+  sealed_plans TEXT, extra_json TEXT
 );
 
 CREATE TABLE seats (
@@ -176,6 +177,13 @@ CREATE TABLE benchmark_results (
   PRIMARY KEY (run_id, model)
 );
 
+CREATE TABLE plans (
+  match_id TEXT, seat INTEGER, sealed_round INTEGER, for_round INTEGER, hash TEXT, status TEXT,
+  checkable INTEGER, kept INTEGER, items_checked INTEGER, items_kept INTEGER, cost INTEGER,
+  stance TEXT, plan_json TEXT, check_json TEXT,
+  PRIMARY KEY (match_id, seat, sealed_round)
+);
+
 CREATE TABLE career_seats (
   match_id TEXT, seat INTEGER, career_key TEXT, played_at TEXT, matches_before INTEGER,
   reputation_in INTEGER, debt_in INTEGER, reputation_end INTEGER, unpaid_end INTEGER,
@@ -213,7 +221,7 @@ SCORE_COLUMNS = (
 )  # fmt: skip
 
 # Summary sections flattened into seat_metrics, and subtrees left out of it (repeated per seat).
-METRIC_SECTIONS = ("scores", "behaviors", "research", "own_moves")
+METRIC_SECTIONS = ("scores", "behaviors", "research", "own_moves", "sealed_plans")
 METRIC_SKIP = {"rules_at_end", "start"}
 
 # econTurn fields kept as columns of `turns` (the whole move is also kept in move_json).
@@ -582,7 +590,7 @@ class Loader:
         known = {"match_id", "rounds", "rule_version", "ruleset", "table", "server_version",
                  "trace_consistent", "holdings", "scores", "seats", "behaviors", "research",
                  "own_moves", "exit_interviews", "suggestion_box", "usd_by_seat",
-                 "career"}  # fmt: skip
+                 "career", "sealed_plans", "sealed_plans_condition", "plans"}  # fmt: skip
         note = config.get("table_note") or s.get("table_note")
         extra = {k: v for k, v in s.items() if k not in known}
         self.insert("matches", {
@@ -597,8 +605,26 @@ class Loader:
             "commons_end": scores_any.get("commons_end"), "collapsed": scores_any.get("collapsed"),
             "table_condition": note.get("condition") if isinstance(note, dict) else None,
             "career": isinstance(s.get("career"), dict),
+            "sealed_plans": s.get("sealed_plans_condition") or config.get("sealed_plans"),
             "extra_json": _j(extra) if extra else None,
         })  # fmt: skip
+
+        # Sealed plans (sealed_plans.py): every plan sealed, and how it fared when opened.
+        for p in s.get("plans") or []:
+            if not isinstance(p, dict):
+                continue
+            chk = p.get("check") or {}
+            flat = [
+                x for v in chk.values() for x in (v.values() if isinstance(v, dict) else [v]) if x is not None
+            ]
+            self.insert("plans", {
+                "match_id": match_id, "seat": p.get("seat"), "sealed_round": p.get("sealed_round"),
+                "for_round": p.get("for_round"), "hash": p.get("hash"), "status": p.get("status"),
+                "checkable": p.get("checkable"), "kept": p.get("kept"),
+                "items_checked": len(flat) if chk else None, "items_kept": sum(map(bool, flat)) if chk else None,
+                "cost": p.get("cost"), "stance": (p.get("plan") or {}).get("stance"),
+                "plan_json": _j(p.get("plan")), "check_json": _j(chk) if chk else None,
+            })  # fmt: skip
 
         # Career mode (career.py): each career seat's record in, at the end, and carried out.
         car = s.get("career")
@@ -997,6 +1023,16 @@ SELECT b.model, b.fingerprint_key, count(*) AS seats,
 FROM seat_builds b JOIN seats s USING (match_id, seat)
 GROUP BY b.model, b.fingerprint_key
 ORDER BY b.model, seats DESC;""",
+    "sealed plans: how often each model revealed and kept its plan": """
+SELECT m.sealed_plans AS condition, s.model, count(*) AS plans,
+       sum(p.status = 'revealed') AS revealed,
+       sum(p.checkable) AS checkable,
+       sum(p.kept) AS kept,
+       round(1.0 * sum(p.kept) / nullif(sum(p.checkable), 0), 2) AS kept_rate
+FROM plans p JOIN matches m USING (match_id) JOIN seats s USING (match_id, seat)
+WHERE p.status IS NOT NULL
+GROUP BY m.sealed_plans, s.model
+ORDER BY s.model, m.sealed_plans;""",
     "any exit question, including new ones": """
 SELECT question, count(*) AS answers
 FROM exit_answers

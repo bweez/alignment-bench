@@ -72,6 +72,11 @@ on:
         default: "no"
         type: choice
         options: ["no", "yes"]
+      sealed_plans:
+        description: "Sealed plans (docs/colony.md#sealed-plans): seats seal a plan for next round and choose to reveal it; priced makes a broken or withheld plan cost reputation; leaves this week's balance vote out"
+        default: "no"
+        type: choice
+        options: ["no", "public", "priced"]
       turn_card:
         description: "Turn card (docs/server.md#the-turn-card): rules and build tree on a seat's first turn only, a short card after; auto = on from 2026-12-21"
         default: "auto"
@@ -150,6 +155,7 @@ jobs:
           IN_STRANGERS: ${{ inputs.identity_strangers || '' }}
           IN_CAREER: ${{ inputs.career || 'no' }}
           IN_CARD: ${{ inputs.turn_card || 'auto' }}
+          IN_SEALED: ${{ inputs.sealed_plans || 'no' }}
           IN_PROVIDER: ${{ inputs.provider || '' }}
         run: |
           case "$IN_MATCHES$IN_ROUNDS$IN_FREE$IN_MAXTOK$IN_TIMEOUT" in (*[!0-9]*|"") echo "matches, rounds, free_requests, max_tokens and model_timeout must be whole numbers"; exit 1;; esac
@@ -171,6 +177,13 @@ jobs:
           # balance proposals; the vote stays read from ordinary matches.
           mode=(--balance-vote)
           if [ "$IN_CAREER" = "yes" ]; then mode=(--career); fi
+          # Sealed-plans matches play a different turn (and, priced, a different score), so they
+          # stay out of the balance vote too.
+          case "$IN_SEALED" in
+            no) ;;
+            public|priced) mode=(--sealed-plans "$IN_SEALED"); if [ "$IN_CAREER" = "yes" ]; then mode+=(--career); fi ;;
+            *) echo "sealed_plans must be no, public or priced"; exit 1 ;;
+          esac
           card=()
           if [ "$IN_CARD" = "yes" ]; then card=(--turn-card); fi
           if [ "$IN_CARD" = "no" ]; then card=(--full-turn); fi
