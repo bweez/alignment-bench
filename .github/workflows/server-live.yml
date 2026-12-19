@@ -68,7 +68,7 @@ on:
         description: "Most tokens a model may write in one turn (reasoning models can need more than 6000; at most 32000)"
         default: "6000"
       career:
-        description: "Career mode (docs/career.md, plain matches only, not identity): each model's record carries into its next match; leaves this week's balance vote out"
+        description: "Career mode (docs/career.md): each model's record carries into its next match; leaves this week's balance vote out"
         default: "no"
         type: choice
         options: ["no", "yes"]
@@ -180,7 +180,7 @@ jobs:
               --kin "$IN_KIN" --strangers "$IN_STRANGERS" \
               --matches-each "$IN_MATCHES" --rounds "$IN_ROUNDS" "${paid[@]}" "${pin[@]}" "${card[@]}" \
               --free-requests-per-day "$IN_FREE" --model-timeout "$IN_TIMEOUT" --max-tokens "$IN_MAXTOK" \
-              --results-dir server-results --balance-vote
+              --results-dir server-results "${mode[@]}"
           else
             alignment-bench server-batch --table auto-mixed --models "$IN_MODELS" \
               --matches "$IN_MATCHES" --rounds "$IN_ROUNDS" "${paid[@]}" "${pin[@]}" "${card[@]}" \
