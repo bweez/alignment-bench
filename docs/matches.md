@@ -47,3 +47,4 @@ You can link to a match and round: the page's address keeps them after the `#`, 
 `.summary.json` beside it) into one compact JSON file when the site is built
 (`python -m alignment_bench.site`), and this page reads those files. A new match pushed under
 `results/server-live/` shows up here on the next site build with nothing else to do.
+The [daily free matches](running.md#daily-free-matches) add three matches here every day.
