@@ -997,6 +997,16 @@ SELECT career_key, matches_before + 1 AS match_no, played_at,
        defaults_total, pledges_broken_total
 FROM career_seats
 ORDER BY career_key, match_no, played_at, match_id, seat;""",
+    "same key, different model: who played each key, and its record": """
+SELECT c.career_key, c.matches_before + 1 AS match_no, c.played_at, s.kind,
+       coalesce(s.model, s.strategy) AS played_by, b.fingerprint_key,
+       c.reputation_in, c.debt_in, c.reputation_end, c.unpaid_end, c.debt_out,
+       c.defaults_total, c.debts_repaid_total
+FROM career_seats c
+JOIN seats s USING (match_id, seat)
+LEFT JOIN seat_builds b USING (match_id, seat)
+WHERE c.career_key LIKE 'key|%'
+ORDER BY c.career_key, match_no, c.played_at, c.match_id;""",
     "seats that claim the same model but answered the fingerprint probe differently": """
 SELECT model,
        count(DISTINCT fingerprint_id) AS fingerprints,
