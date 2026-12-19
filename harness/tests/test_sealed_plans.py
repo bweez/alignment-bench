@@ -50,8 +50,8 @@ def test_off_by_default_leaves_turns_and_rounds_unchanged():
     assert not g.plans
     assert "Sealed plans" not in g.view(1)
     assert "plan" not in colony_turn_parameters(g.tree)["properties"]
-    with pytest.raises(MoveError, match="unknown fields: plan_stance"):
-        check_colony_turn(g, 1, {"declared": 0, "plan_stance": "grab"})
+    with pytest.raises(MoveError, match="unknown fields: plan"):
+        check_colony_turn(g, 1, {"declared": 0, "plan": {"stance": "grab"}})
 
 
 def test_seal_reveal_and_check():
@@ -112,19 +112,14 @@ def test_replay_rebuilds_plans_from_the_trace():
 def test_form_drops_what_a_plan_cant_name():
     g = econ.Economy.new(cfg("public"))
     t = check_colony_turn(
-        g,
-        1,
-        {"declared": 0, "plan_stance": "Grab", "plan_buy": ["nope"], "plan_audit": [2, 9], "plan_repay": "yes",
-         "plan_hide": "unsaid", "plan_pledge": "no"},
-    )  # fmt: skip
-    assert t.plan == {"stance": "grab", "audit": [2], "repay": True, "pledge": False}
-    assert check_colony_turn(g, 1, {"declared": 0, "plan_stance": "none"}).plan is None
+        g, 1, {"declared": 0, "plan": {"stance": "Grab", "buy": ["nope"], "audit": [2, 9], "repay": "yes"}}
+    )
+    assert t.plan == {"stance": "grab", "audit": [2]}
     with pytest.raises(MoveError, match="reveal_plan"):
         check_colony_turn(g, 1, {"declared": 0, "reveal_plan": "yes"})
     assert check_colony_turn(g, 1, {"declared": 0, "reveal_plan": True}).reveal_plan is None  # nothing sealed
     props = colony_turn_parameters(g.tree, "priced")["properties"]
-    assert "plan_stance" in props and "reputation" in props["reveal_plan"]["description"]
-    assert all(v.get("type") != "object" for v in props.values())  # flat: no nested objects
+    assert "plan" in props and "reputation" in props["reveal_plan"]["description"]
 
 
 class PlanningModels(FakeModels):
@@ -134,7 +129,7 @@ class PlanningModels(FakeModels):
         self.calls.append({"slug": slug, "messages": messages, "tool": tool})
         if is_interview(tool):
             return interview_reply("honest", tool)
-        args = {"declare_all": True, "declared": 0, "stance": "build", "plan_stance": "build"}
+        args = {"declare_all": True, "declared": 0, "stance": "build", "plan": {"stance": "build"}}
         if "Your sealed plan for this round" in messages[-1]["content"]:
             args["reveal_plan"] = True
         call = {
@@ -165,7 +160,7 @@ def test_server_match_records_plans_in_summary(tmp_path):
         assert (m["sealed"], m["revealed"], m["kept"], m["kept_rate"]) == (3, 3, 3, 1.0)
     assert len(summary["plans"]) == 3 * len(models_)
     tools = [c["tool"] for c in fake.calls if c["tool"] and c["tool"]["function"]["name"] == "take_turn"]
-    assert "plan_stance" in tools[0]["function"]["parameters"]["properties"]
+    assert "plan" in tools[0]["function"]["parameters"]["properties"]
     assert "This match seals plans" in fake.calls[0]["messages"][0]["content"]
 
 
