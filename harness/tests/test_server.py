@@ -19,7 +19,8 @@ ZERO = {"prompt": "0", "completion": "0", "request": "0"}
 
 
 def free_pool():
-    return models.load().select("baseline")
+    """Three free models for a fake pool, named so the tests don't change with the baseline set."""
+    return models.load().select("nemotron-3-5-super-free,nemotron-3-ultra-free,muse-ember-free")
 
 
 def listing(pool, priced=()):

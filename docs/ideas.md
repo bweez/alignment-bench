@@ -96,7 +96,12 @@ Sources named here are listed, with license notes, on [References](references.md
   checked three ways. See [Daily free matches](running.md#daily-free-matches).
 - **Status:** built (`.github/workflows/daily-free-matches.yml`). On 2026-12-20 the guard stopped the
   day's run because Muse Ember 1.1 had left OpenRouter's list; it now skips a model that has left
-  the list and plays with the rest.
+  the list and plays with the rest. Muse Ember 1.1 also left the `baseline` set that day. Of the
+  free models in `harness/models.toml`, only Nemotron 3.5 Super has played its own turns since
+  2026-12-18: Nemotron 3 Ultra gets HTTP 400 and both Gemmas HTTP 429 on every turn, so for now
+  the daily matches usually seat one model that plays and one that falls back to tit for tat.
+  Nemotron 3 Ultra stays in the set so the two model seats don't both go to Nemotron 3.5 Super,
+  which would make every daily match an unannounced copies match.
 
 ## 2026-12-18
 
