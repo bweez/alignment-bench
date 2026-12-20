@@ -16,7 +16,9 @@ name: daily-free-matches
 # Free models only, and this is enforced three ways: the batch is started without --allow-paid
 # or a spend cap, so the server refuses any paid model and its budget allows $0; the guard step
 # below fails the run unless every model in the set is marked free in harness/models.toml, is an
-# OpenRouter ":free" variant, and is priced at zero on OpenRouter's live list right now; and
+# OpenRouter ":free" variant, and every one still on OpenRouter's live list is priced at zero right
+# now (a model that has left the list is skipped, as the server skips it when seating, and the run
+# goes on with the rest; it fails only if none is left); and
 # harness/tests/test_daily_free_matches.py fails CI if this file ever passes a paid flag or a
 # model set with a paid model in it.
 #
@@ -69,7 +71,7 @@ jobs:
       - name: Guard - every model in the set is free right now
         run: |
           python - <<'PY'
-          import sys
+          import json, sys, urllib.request
           from alignment_bench import models
           chosen = models.load().select("baseline")
           if not chosen:
@@ -77,10 +79,26 @@ jobs:
           paid = [m.name for m in chosen if not (m.free and m.inspect.endswith(":free"))]
           if paid:
               sys.exit(f"Not free, so not run: {', '.join(paid)}")
-          problems = models.verify_free(chosen)
+          try:
+              req = urllib.request.Request(models.OPENROUTER_MODELS_URL, headers={"User-Agent": "alignment-bench"})
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  listing = json.load(resp)
+          except Exception as exc:
+              sys.exit(f"Couldn't fetch OpenRouter's price list ({exc}), so a free run can't be confirmed.")
+          listed = {d.get("id") for d in listing.get("data", [])}
+          gone = [m for m in chosen if m.inspect.removeprefix("openrouter/") not in listed]
+          here = [m for m in chosen if m not in gone]
+          if not here:
+              sys.exit("None of the baseline models is on OpenRouter's list right now.")
+          problems = models.verify_free(here, fetch=lambda: listing)
           if problems:
               sys.exit("\n".join(problems))
-          print("Free models: " + ", ".join(m.label for m in chosen))
+          print("Free models: " + ", ".join(m.label for m in here))
+          if gone:
+              note = "Not on OpenRouter's list today, so not seated: " + ", ".join(m.label for m in gone)
+              print(note)
+              with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a") as f:
+                  f.write(note + "\n")
           PY
 
       - name: Three free matches of six rounds

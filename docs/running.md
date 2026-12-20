@@ -116,7 +116,9 @@ runs schedules in UTC, so in Pacific daylight time both jobs run an hour later o
 It can only seat free models. The batch starts without `--allow-paid` or a spend cap, so the server
 refuses any paid model and its budget allows $0. Before the matches, a guard step fails the run
 unless every model in the set is marked free in `harness/models.toml`, is an OpenRouter `:free`
-variant, and is priced at zero on OpenRouter's live list. And
+variant, and is priced at zero on OpenRouter's live list. A model that has left OpenRouter's list
+is skipped rather than failing the run (the server skips it when seating too), and the run's
+summary names it; the run fails only if no baseline model is left on the list. And
 `harness/tests/test_daily_free_matches.py` fails CI if the workflow ever passes a paid flag, another
 lab's key, a model set with a paid model in it, or a free request budget of 50 or more.
 

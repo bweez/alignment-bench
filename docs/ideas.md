@@ -94,7 +94,9 @@ Sources named here are listed, with license notes, on [References](references.md
   OpenRouter's free request counter resets, commits them to `results/server-live/`, and gathers the
   week's model suggestions and votes into `results/balance-votes/` every Sunday. Free models only,
   checked three ways. See [Daily free matches](running.md#daily-free-matches).
-- **Status:** built (`.github/workflows/daily-free-matches.yml`).
+- **Status:** built (`.github/workflows/daily-free-matches.yml`). On 2026-12-20 the guard stopped the
+  day's run because Muse Ember 1.1 had left OpenRouter's list; it now skips a model that has left
+  the list and plays with the rest.
 
 ## 2026-12-18
 
