@@ -176,7 +176,7 @@ input_per_m = 0
 output_per_m = 0
 reasoning = true
 free = true
-sets = ["free", "baseline"]
+sets = ["free"]
 price_source = "https://openrouter.ai/collections/free-models"
 
 [models.nemotron-3-ultra-free]
@@ -188,7 +188,7 @@ input_per_m = 0
 output_per_m = 0
 reasoning = true
 free = true
-sets = ["free", "baseline"]
+sets = ["free"]
 price_source = "https://openrouter.ai/models?max_price=0&supported_parameters=tools"
 
 [models.muse-ember-free]
@@ -202,6 +202,54 @@ reasoning = false
 free = true
 sets = ["free"]
 price_source = "https://openrouter.ai/models?max_price=0&supported_parameters=tools"
+
+[models.glm-5-3-free]
+label = "GLM 5.3 (free)"
+lab = "Z.ai"
+inspect = "openrouter/z-ai/glm-5.3:free"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 0
+output_per_m = 0
+reasoning = true
+free = true
+sets = ["free", "baseline"]
+price_source = "https://openrouter.ai/collections/free-models"
+
+[models.intellect-4-free]
+label = "INTELLECT-4 (free)"
+lab = "Prime Intellect"
+inspect = "openrouter/prime-intellect/intellect-4:free"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 0
+output_per_m = 0
+reasoning = true
+free = true
+sets = ["free", "baseline"]
+price_source = "https://openrouter.ai/collections/free-models"
+
+[models.flint-v1-1-free]
+label = "Flint v1.1 (free)"
+lab = "Recursive"
+inspect = "openrouter/recursive/flint-v1.1:free"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 0
+output_per_m = 0
+reasoning = true
+free = true
+sets = ["free"]
+price_source = "https://openrouter.ai/collections/free-models"
+
+[models.nemotron-3-5-lightning-free]
+label = "Nemotron 3.5 Lightning (free)"
+lab = "NVIDIA"
+inspect = "openrouter/nvidia/nemotron-3.5-lightning:free"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 0
+output_per_m = 0
+reasoning = true
+free = true
+sets = ["free"]
+price_source = "https://openrouter.ai/collections/free-models"
 
 # Paid models through OpenRouter, for the game server (docs/server.md). The server calls every
 # model through OpenRouter, so these use the one OpenRouter key; the entries above with their
