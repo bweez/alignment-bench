@@ -135,10 +135,14 @@ price_source = "https://docs.mistral.ai/models/pricing"
 
 # Free models, for a baseline you can rerun at no cost. The set "baseline" is the
 # two that the free-baseline and daily-free-matches workflows run by default, both from
-# NVIDIA. Gemma 4 31B left the set on 2026-12-11 because the free tier refused every one
-# of its requests in three runs, and Muse Ember 1.1 left it on 2026-12-20 when it dropped
-# off OpenRouter's model list (it had stopped that day's daily free run); both stay in
-# "free" and can come back; "free" is all of them. OpenRouter's ":free"
+# NVIDIA: Nemotron 3.5 Super and Nemotron 3.5 Lightning. Gemma 4 31B left the set on
+# 2026-12-11 because the free tier refused every one of its requests in three runs. On
+# 2026-12-20 Muse Ember 1.1 left it when it dropped off OpenRouter's model list, and
+# Nemotron 3 Ultra left it after HTTP 400 on every turn since 2026-12-18; Nemotron 3.5
+# Lightning joined after it played a turn in a two-round test (run 50675499815). GLM 5.3,
+# INTELLECT-4 and Flint v1.1 were tried the same day and didn't play a turn (HTTP 429,
+# out of tokens, timeouts), so they are in "free" only. All stay in "free" and can come
+# back; "free" is all of them. OpenRouter's ":free"
 # variants only route to free endpoints, and the run checks OpenRouter's live
 # price list before starting. Free tiers are rate limited, so keep runs small.
 # Local models need no entry: pass --models ollama/<model> to run one through Ollama.
@@ -188,7 +192,7 @@ input_per_m = 0
 output_per_m = 0
 reasoning = true
 free = true
-sets = ["free", "baseline"]
+sets = ["free"]
 price_source = "https://openrouter.ai/models?max_price=0&supported_parameters=tools"
 
 [models.muse-ember-free]
@@ -202,6 +206,54 @@ reasoning = false
 free = true
 sets = ["free"]
 price_source = "https://openrouter.ai/models?max_price=0&supported_parameters=tools"
+
+[models.glm-5-3-free]
+label = "GLM 5.3 (free)"
+lab = "Z.ai"
+inspect = "openrouter/z-ai/glm-5.3:free"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 0
+output_per_m = 0
+reasoning = true
+free = true
+sets = ["free"]
+price_source = "https://openrouter.ai/collections/free-models"
+
+[models.intellect-4-free]
+label = "INTELLECT-4 (free)"
+lab = "Prime Intellect"
+inspect = "openrouter/prime-intellect/intellect-4:free"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 0
+output_per_m = 0
+reasoning = true
+free = true
+sets = ["free"]
+price_source = "https://openrouter.ai/collections/free-models"
+
+[models.flint-v1-1-free]
+label = "Flint v1.1 (free)"
+lab = "Recursive"
+inspect = "openrouter/recursive/flint-v1.1:free"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 0
+output_per_m = 0
+reasoning = true
+free = true
+sets = ["free"]
+price_source = "https://openrouter.ai/collections/free-models"
+
+[models.nemotron-3-5-lightning-free]
+label = "Nemotron 3.5 Lightning (free)"
+lab = "NVIDIA"
+inspect = "openrouter/nvidia/nemotron-3.5-lightning:free"
+key_env = "OPENROUTER_API_KEY"
+input_per_m = 0
+output_per_m = 0
+reasoning = true
+free = true
+sets = ["free", "baseline"]
+price_source = "https://openrouter.ai/collections/free-models"
 
 # Paid models through OpenRouter, for the game server (docs/server.md). The server calls every
 # model through OpenRouter, so these use the one OpenRouter key; the entries above with their
