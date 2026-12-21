@@ -117,3 +117,27 @@ def _bots(on):
     while not g.over:
         g.play_round(e.scripted_turns(g))
     return g.log.records, c
+
+
+def test_the_server_can_play_an_earlier_colony_version(monkeypatch):
+    """--colony-rule-version pins an earlier release, so a setting can be compared with old results."""
+    from types import SimpleNamespace
+
+    from alignment_bench import cli
+
+    args = SimpleNamespace(
+        models="",
+        allow_paid=False,
+        usd_cap=0.0,
+        free_requests_per_day=4,
+        budget_store="memory",
+        budget_file=None,
+        model_timeout=30.0,
+        max_tokens=2000,
+        colony_rule_version="colony-0.8.0",
+        private_audits=True,
+    )
+    service = cli._server(args)
+    assert service.config.colony_rule_version == "colony-0.8.0" and service.config.private_audits
+    args.colony_rule_version = None
+    assert cli._server(args).config.colony_rule_version != "colony-0.8.0"
