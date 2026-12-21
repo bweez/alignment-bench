@@ -44,7 +44,7 @@ def test_off_by_default_and_out_of_the_trace():
 def test_the_rule_is_told_in_full():
     g = e.Economy.new(cfg())
     text = e.rules_text(g.rules, g.tree)
-    assert "20. Private audits:" in text  # 19 is Lost turns from colony 0.8.0
+    assert "21. Private audits:" in text  # 19 is Lost turns from colony 0.8.0, 20 Talk and goals from 0.8.1
     for words in (
         "within 5",
         "shows nothing else",

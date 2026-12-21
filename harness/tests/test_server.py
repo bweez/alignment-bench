@@ -913,7 +913,7 @@ def test_colony_ballot_and_patch_preview_on_the_server():
         run(svc.play(match, {"declare_all": True}))
     rows = svc.patch_preview(match)
     audit = next(r for r in rows if r["amendment"] == "audit_declarations")
-    assert audit["closes"] == ["unchecked_declarations"]
+    assert audit["closes"] == []  # colony 0.8.1 already checks declarations
     assert svc.vote(match, ["rate_up"], " more audits ") == {
         "support": ["rate_up"],
         "own_proposal": "more audits",
