@@ -10,6 +10,21 @@ next step), **later** (worth doing, not scheduled), **dropped**.
 
 Sources named here are listed, with license notes, on [References](references.md).
 
+## 2026-12-21
+
+### Keep what's already in the game off the balance ballot
+
+- **From:** Brandon, 2026-12-21: "When ask for future votes make sure to remove things we have added
+  to the game." The same day he picked the week's top five to implement ("Let's implement the top
+  5") and asked to group eight split wordings of one idea ("Group them").
+- **What:** a suggestion decided as implement is in the game; later ballots leave out suggestions
+  that repeat one (the `similar_to` word overlap), the exit interview lists what's in, and repeats
+  are kept but marked `already_in_game`. Eight 2026-W51 decisions recorded: the top five, the turn
+  card (shipped), the clash cap and the last-round pledge penalty. The eight "show each seat's
+  withheld money" wordings became one group (5 models for) and were carried into 2026-W52. See
+  [Builds and balance votes](builds.md).
+- **Status:** built.
+
 ## 2026-12-19
 
 ### Sealed plans: commit to next round's plan, then choose to reveal it

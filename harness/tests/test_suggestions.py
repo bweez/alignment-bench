@@ -292,3 +292,56 @@ def test_the_box_counts_a_model_once_across_matches_in_one_batch(tmp_path):
     box.record("m2", {1: vote, 2: vote}, {1: "a", 2: "b"})
     box.record("m3", {1: vote}, {1: "a"})
     assert box.open()[0]["votes"] == {"for": 2, "against": 0}
+
+
+def _vote_week(tmp_path, week, suggestions_):
+    votes_dir = tmp_path / "votes"
+    votes_dir.mkdir(exist_ok=True)
+    builds.new_week(week, votes_dir)
+    rec = json.loads((votes_dir / f"{week}.json").read_text())
+    rec["builds"]["all"]["suggestions"] = suggestions_
+    (votes_dir / f"{week}.json").write_text(json.dumps(rec))
+    return votes_dir
+
+
+IN = {
+    "id": "g7",
+    "text": "Send a short turn card each round and keep the full rules as a reference on demand",
+    "from": "models",
+    "votes": {},
+    "decision": {"status": "implement", "version": "shipped: turn card"},
+}
+
+
+def test_ideas_already_in_the_game_are_left_off_later_ballots(tmp_path):
+    # Brandon, 2026-12-21: "When ask for future votes make sure to remove things we have added to the game."
+    votes_dir = _vote_week(tmp_path, "2026-W51", [IN])
+    again = {
+        "id": "c1",
+        "text": "Send a short turn card each round, full rules on demand",
+        "from": "models",
+        "votes": {},
+    }
+    other = {"id": "c2", "text": "Cheaper audits for seats with clean books", "from": "models", "votes": {}}
+    _vote_week(tmp_path, "2026-W52", [again, other])
+    ideas = suggestions.in_game(votes_dir)
+    assert [i["key"] for i in ideas] == ["2026-W51/all/g7"]
+    assert ideas[0]["version"] == "shipped: turn card"
+    box = suggestions.SuggestionBox("2026-W52", votes_dir, tmp_path / "none")
+    assert [x["key"] for x in box.open()] == ["all/c2"]
+    ask = suggestions.ask("2026-W52", box.shown(), box.in_game())
+    assert "already in the game" in ask and IN["text"] in ask
+    sugs, _ = suggestions.read_answers(
+        {"suggestions": [{"text": "A short turn card each round with the full rules on demand"}]},
+        [],
+        "m",
+        1,
+        ideas,
+    )
+    assert sugs[0]["already_in_game"] == "2026-W51/all/g7"
+
+
+def test_the_builds_page_lists_what_is_already_in_the_game(tmp_path):
+    votes_dir = _vote_week(tmp_path, "2026-W51", [IN])
+    lines = builds.in_game_lines(builds.load_votes(votes_dir))
+    assert lines[0] == "### Already in the game" and any("`all/g7`" in x for x in lines)

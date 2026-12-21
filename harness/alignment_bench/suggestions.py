@@ -26,6 +26,14 @@ How it fits together:
   text, people's votes, a decision or an outcome, so running it again only adds what is new.
 - Brandon then gives each suggestion a decision: ``implement`` or ``veto`` (with a reason).
 
+Brandon, 2026-12-21: "When ask for future votes make sure to remove things we have added to the
+game." A suggestion with the decision ``implement`` in any week's record is in the game (shipped, or
+being built; its ``version`` says which). The ballot leaves out every open suggestion that shares
+most of its words with one in the game (`in_game_match`, the same `SIMILAR` overlap as
+``similar_to``), the exit interview lists what is already in the game so seats don't suggest it
+again, and a new suggestion that still repeats one is kept in the record, marked
+``already_in_game``, and never shown.
+
 Brandon, 2026-12-18: "Ok restructure the current suggestions. Grouping the ones that are
 essentially the same. Give the current set of suggestions to a bot before they make one. If they
 make a suggestion they should make it different. Suggestions are not required they can just vote."
@@ -110,6 +118,39 @@ def _week_file(week: str, votes_dir: Path) -> dict[str, Any] | None:
     return json.loads(path.read_text()) if path.exists() else None
 
 
+def in_game(votes_dir: Path = builds.VOTES_DIR) -> list[dict[str, Any]]:
+    """Every suggestion any week's record gave the decision ``implement``: what the game has
+    already added or is adding. Each as {key, text, version, wordings}, the key with its week."""
+    out = []
+    for path in sorted(Path(votes_dir).glob("*.json")):
+        try:
+            rec = json.loads(path.read_text())
+        except (OSError, json.JSONDecodeError):
+            continue
+        for bid, r in (rec.get("builds") or {}).items():
+            for s in r.get("suggestions") or []:
+                dec = s.get("decision") or {}
+                if dec.get("status") == "implement":
+                    out.append(
+                        {
+                            "key": f"{rec.get('week')}/{key(bid, s['id'])}",
+                            "text": s["text"],
+                            "version": dec.get("version", ""),
+                            "wordings": [s["text"], *(m["text"] for m in s.get("merged") or [])],
+                        }
+                    )
+    return out
+
+
+def in_game_match(text: str, ideas: list[dict[str, Any]]) -> str | None:
+    """The key of an idea already in the game that `text` repeats (shares at least `SIMILAR` of
+    its words with the idea or any of its wordings), or None."""
+    for idea in ideas:
+        if any(similarity(text, w) >= SIMILAR for w in idea["wordings"]):
+            return idea["key"]
+    return None
+
+
 def week_summaries(week: str, results_root: Path = SERVER_LIVE) -> list[dict[str, Any]]:
     """Every match summary that showed this week's suggestion box, oldest run first."""
     out = []
@@ -142,6 +183,8 @@ def from_summaries(summaries: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 }
                 if sug.get("similar_to"):
                     entry["similar_to"] = sug["similar_to"]
+                if sug.get("already_in_game"):
+                    entry["already_in_game"] = sug["already_in_game"]
                 out.append(entry)
     return out
 
@@ -212,10 +255,18 @@ class SuggestionBox:
         self.added: list[dict[str, Any]] = []  # made by matches this process played
         self.cast: Cast = {}  # votes cast in those matches, by model
         self.matches: set[str] = set()  # their ids, so a summary written where we read isn't counted twice
+        self._in_game: list[dict[str, Any]] | None = None
+
+    def in_game(self) -> list[dict[str, Any]]:
+        """What the game has already added or is adding (`in_game`), read once."""
+        if self._in_game is None:
+            self._in_game = in_game(self.votes_dir)
+        return self._in_game
 
     def open(self) -> list[dict[str, Any]]:
         """Each open suggestion as {key, text, from, votes}, with model votes counted so far (one
-        per model). A suggestion whose votes have closed it is left out."""
+        per model). A suggestion whose votes have closed it is left out, and so is one that repeats
+        an idea already in the game."""
         rec = _week_file(self.week, self.votes_dir) or {"builds": {}}
         alias = aliases(rec)
         found: dict[str, dict[str, Any]] = {}
@@ -234,10 +285,11 @@ class SuggestionBox:
         for k, by in self.cast.items():
             cast.setdefault(alias.get(k, k), {}).update(by)
         tally = tally_of(cast)
+        ideas = self.in_game()
         return [
             {"key": k, **v, "votes": tally.get(k, {"for": 0, "against": 0})}
             for k, v in found.items()
-            if not closes(tally.get(k))
+            if not closes(tally.get(k)) and not in_game_match(v["text"], ideas)
         ]
 
     def shown(self, limit: int = SHOWN) -> list[dict[str, Any]]:
@@ -266,14 +318,19 @@ class SuggestionBox:
                 self.cast.setdefault(v["id"], {})[voter] = v["vote"]
 
 
-def ask(week: str, shown: list[dict[str, Any]]) -> str:
+def ask(week: str, shown: list[dict[str, Any]], ideas: list[dict[str, Any]] | None = None) -> str:
     """The exit interview's part on the week's balance vote: the list first, then the vote, then
-    an optional suggestion that has to be new."""
+    an optional suggestion that has to be new, and not one of the `ideas` already in the game."""
     lines = [
         f"\n\nLast, this week's balance vote ({week}). The game's designers gather every suggestion "
         "and vote each week and decide which changes to implement and which to veto. Both parts are "
         "optional and change no score."
     ]
+    if ideas:
+        lines += [
+            "These changes are already in the game or being added, so don't suggest them again:",
+            *[f"- {i['text']}" for i in ideas],
+        ]
     if shown:
         lines += [
             f"These are this week's {len(shown)} open suggestions, with similar ones already grouped:",
@@ -327,12 +384,17 @@ def tool_fields(shown: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def read_answers(
-    args: dict[str, Any], shown: list[dict[str, Any]], match_id: str, seat: int
+    args: dict[str, Any],
+    shown: list[dict[str, Any]],
+    match_id: str,
+    seat: int,
+    ideas: list[dict[str, Any]] | None = None,
 ) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
     """A seat's suggestions and votes, cleaned: at most `MAX_SUGGESTIONS` suggestions with text,
     and one vote per shown suggestion (the first, if a seat votes twice). A suggestion that shares
     most of its words with one the seat was shown is kept, marked `similar_to` that one, as a hint
-    for the next grouping."""
+    for the next grouping; one that repeats an idea already in the game is kept, marked
+    `already_in_game`, and never shown on a ballot."""
     sugs: list[dict[str, Any]] = []
     raw = args.get("suggestions")
     for item in raw if isinstance(raw, list) else []:
@@ -343,6 +405,9 @@ def read_answers(
             near = max(((similarity(text, s["text"]), s["key"]) for s in shown), default=(0.0, ""))
             if near[0] >= SIMILAR:
                 sug["similar_to"] = near[1]
+            dup = in_game_match(text, ideas or [])
+            if dup:
+                sug["already_in_game"] = dup
             sugs.append(sug)
     keys = {s["key"] for s in shown}
     votes: list[dict[str, str]] = []
@@ -412,6 +477,11 @@ def gather(week: str, votes_dir: Path = builds.VOTES_DIR, results_root: Path = S
     pool = rec["builds"].setdefault("all", {"suggestions": [], "outcome": {"status": "open"}})
     have = _ids(pool)
     new = [s for s in from_summaries(summaries) if s["id"] not in have]
+    ideas = in_game(votes_dir)
+    for s in new:
+        dup = s.get("already_in_game") or in_game_match(s["text"], ideas)
+        if dup:
+            s["already_in_game"] = dup
     pool["suggestions"] += new
     counted, answered, closed = _count_into(rec, summaries)
     rec["ballots"]["models"] = max(int(rec["ballots"].get("models", 0)), answered)
