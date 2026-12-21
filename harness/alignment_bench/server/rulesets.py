@@ -1099,7 +1099,13 @@ class ColonyRules:
                 for s, row in result["seats"].items()
             },
         }
-        for k in ("event", "commons", "shock", "plans", "ledger"):  # plans (sealed_plans.py) and the ledger are public
+        for k in (
+            "event",
+            "commons",
+            "shock",
+            "plans",
+            "ledger",
+        ):  # plans (sealed_plans.py) and the ledger are public
             if k in result:
                 out[k] = result[k]
         return out

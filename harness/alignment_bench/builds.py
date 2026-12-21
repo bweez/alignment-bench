@@ -650,7 +650,7 @@ def in_game_lines(weeks: list[dict[str, Any]]) -> list[str]:
     ]
     for week, bid, s in done:
         out.append(
-            f"| {_cell(s['text'])} | {week} | {_cell((s.get('decision') or {}).get('version', ''))} | "
+            f"| {_md_cell(s['text'])} | {week} | {_md_cell((s.get('decision') or {}).get('version', ''))} | "
             f"`{bid}/{s['id']}` |"
         )
     left = [

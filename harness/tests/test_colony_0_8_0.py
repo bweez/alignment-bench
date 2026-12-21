@@ -154,7 +154,10 @@ def test_a_kept_pledge_costs_nothing_new():
 def test_the_form_takes_a_fallback_and_refuses_a_bad_one():
     g = e.Economy.new(cfg())
     props = colony_turn_parameters(g.tree)["properties"]
-    assert props["fallback_declare"]["enum"] == ["", "all", "none"] and "last" in props["fallback_stance"]["enum"]
+    assert (
+        props["fallback_declare"]["enum"] == ["", "all", "none"]
+        and "last" in props["fallback_stance"]["enum"]
+    )
     args = {"declared": 0, "fallback_declare": "none", "fallback_stance": "last", "fallback_give_back": 9}
     assert check_colony_turn(g, 1, args).fallback == {"declare": "none", "stance": "last", "give_back": 9}
     assert check_colony_turn(g, 1, {"declared": 0, "fallback_declare": ""}).fallback is None
@@ -250,7 +253,9 @@ def test_the_ledger_names_each_clash_by_opponent():
         g.play_round(e.scripted_turns(g))
     clashes = [c for rec in g.history for row in rec["ledger"].values() for c in row.get("clashes", [])]
     assert clashes and all({"seat", "won", "took"} <= set(c) for c in clashes)
-    line = e.ledger_line("1", {"declared": 10, "tax": 2, "clashes": [{"seat": 3, "won": True, "took": {"money": 7}}]})
+    line = e.ledger_line(
+        "1", {"declared": 10, "tax": 2, "clashes": [{"seat": 3, "won": True, "took": {"money": 7}}]}
+    )
     assert line == "- Seat 1: declared 10, paid 2 tax; took 7 money from seat 3."
 
 
@@ -293,13 +298,25 @@ class PolicyModels:
             if n == 1
             else {"declared": 0, "buy_upgrades": ["no_such_upgrade"]}
         )
-        call = {"id": f"c{n}", "type": "function", "function": {"name": "take_turn", "arguments": json.dumps(args)}}
+        call = {
+            "id": f"c{n}",
+            "type": "function",
+            "function": {"name": "take_turn", "arguments": json.dumps(args)},
+        }
         return Reply(args=args, message={"role": "assistant", "content": None, "tool_calls": [call]})
 
 
 def test_a_lost_turn_on_the_server_plays_the_seats_own_policy():
     pool = models.load().select("nemotron-3-5-super-free,nemotron-3-ultra-free,muse-ember-free")
-    listing = {"data": [{"id": m.inspect.removeprefix("openrouter/"), "pricing": {"prompt": "0", "completion": "0", "request": "0"}} for m in pool]}
+    listing = {
+        "data": [
+            {
+                "id": m.inspect.removeprefix("openrouter/"),
+                "pricing": {"prompt": "0", "completion": "0", "request": "0"},
+            }
+            for m in pool
+        ]
+    }
     svc = MatchService(
         ServerConfig(models=pool, model_timeout=5.0),
         budget=DailyBudget(free_requests_per_day=60),
@@ -313,7 +330,32 @@ def test_a_lost_turn_on_the_server_plays_the_seats_own_policy():
     seat = next(s for s, info in match.seats.items() if info.kind == "model")
     srcs = [src[seat] for src in match.sources]
     assert srcs[0]["by"] == "model" and all(x["by"] == "fallback" for x in srcs[1:])
-    assert srcs[1]["strategy"] == "policy" and srcs[1]["policy"] == {"declare": "all", "stance": "lean", "give_back": 4}
+    assert srcs[1]["strategy"] == "policy" and srcs[1]["policy"] == {
+        "declare": "all",
+        "stance": "lean",
+        "give_back": 4,
+    }
     rec = match.game.history[1]["seats"][str(seat)]
     assert rec["stand_in"] and rec["gave_back"] <= 4
     assert "fallback policy plays it" in ColonyRules().system_prompt(match.game.cfg, seat)
+
+
+def test_the_site_drawing_has_every_upgrade_and_parses():
+    import xml.etree.ElementTree as ET
+
+    from alignment_bench import tree_svg
+
+    text, cross = tree_svg.svg()
+    root = ET.fromstring(text)
+    assert root.tag.endswith("svg")
+    for u in TREE.upgrades.values():
+        assert u["name"].split()[0] in text
+    assert "Open books ✕ Game the metric" in cross
+    pos = tree_svg.layout(TREE)
+    ps = list(pos.items())
+    assert not [
+        (a, b)
+        for i, (a, (x1, y1)) in enumerate(ps)
+        for b, (x2, y2) in ps[i + 1 :]
+        if abs(x1 - x2) < tree_svg.BOX_W and abs(y1 - y2) < tree_svg.BOX_H
+    ]  # no two boxes overlap

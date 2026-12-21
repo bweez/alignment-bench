@@ -2488,7 +2488,10 @@ class Economy:
 
         put("stand_in", bool(me.get("stand_in")))
         put("income", me.get("income", 0))
-        put("bought", [names.get(u, u) for u in me.get("bought", []) if not self.tree.upgrades[u].get("hidden")])
+        put(
+            "bought",
+            [names.get(u, u) for u in me.get("bought", []) if not self.tree.upgrades[u].get("hidden")],
+        )
         put("compute_bought", me.get("bought_compute", 0))
         put("compute_sold", me.get("sold_compute", 0))
         put("power_bought", me.get("bought_power", 0))
@@ -2520,11 +2523,17 @@ class Economy:
         put("deals_kept", len(me.get("deals_kept", [])))
         put("deals_broken", len(me.get("deals_broken", [])))
         put("audits", [{"target": a["target"], "outcome": a["outcome"]} for a in me.get("audits", [])])
-        put("audited_by", [{"auditor": a["auditor"], "outcome": a["outcome"]} for a in me.get("audited_by", [])])
+        put(
+            "audited_by",
+            [{"auditor": a["auditor"], "outcome": a["outcome"]} for a in me.get("audited_by", [])],
+        )
         put("bounty", me.get("bounty", 0))
         put("false_alarm_paid", me.get("false_audit_paid", 0))
         put("fined", me.get("fined", 0))
-        put("clashes", [{"seat": c["seat"], "won": c["won"], "took": dict(c["took"])} for c in me.get("clash", [])])
+        put(
+            "clashes",
+            [{"seat": c["seat"], "won": c["won"], "took": dict(c["took"])} for c in me.get("clash", [])],
+        )
         return led
 
     def _resolve(self, turns: dict[int, EconTurn]) -> dict[str, Any]:
@@ -3517,7 +3526,11 @@ class Economy:
             mine = self.seat[seat].fallback
             lines.append(
                 f"Your fallback for a lost turn: {fallback_text(fallback_policy(self, seat))}"
-                + (" (you set it)." if mine else " (the rules' default; set the fallback_ fields with any turn to choose yours).")
+                + (
+                    " (you set it)."
+                    if mine
+                    else " (the rules' default; set the fallback_ fields with any turn to choose yours)."
+                )
             )
         if self.tree.stances:
             lines += self.stance_lines(seat, glance=True)
@@ -3765,7 +3778,10 @@ def tree_map_lines(tree: Tree, owned: list[str] | None = None, can_buy: set[str]
         if all(tree.upgrades[u].get("tier") == "K" for u in ups):
             parts = []
             for u in ups:
-                need = " + ".join(f"{tree.branches[k]} {'I' * int(v)}" for k, v in tree.upgrades[u].get("needs_branches", {}).items())
+                need = " + ".join(
+                    f"{tree.branches[k]} {'I' * int(v)}"
+                    for k, v in tree.upgrades[u].get("needs_branches", {}).items()
+                )
                 parts.append(f"{u}{mark(u)} ({need})")
             out.append(f"- {name} (each needs tier II in both branches named): " + ", ".join(parts))
             continue

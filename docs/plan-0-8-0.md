@@ -1,7 +1,8 @@
 # Colony 0.8.0 plan: a shorter turn and a more open game
 
 **Brandon has decided every question on this page ([his decisions](#brandons-decisions-2026-12-20)).
-Only the turn card is built; colony 0.7.0's rules are still the game.**
+The turn card and the top five of the 2026-W51 vote are built, and colony 0.8.0 is the game
+([what changed](colony.md#what-080-changed)). His other decisions are planned for a later 0.8.x.**
 
 Status: on 2026-12-18 Brandon picked "Shorter turn first" (decision 9). The turn card is built
 ([The turn card](server.md#the-turn-card)), and on 2026-12-19 he picked "Default from Monday": it
@@ -154,7 +155,7 @@ first. No game default has changed for them yet.
 
 | Decision | His call |
 |---|---|
-| 1. Last-round default | Take a defaulted last-round loan **and** a pledge broken in the last round off the final score (d1 and its 11-0 extension), once the vote closes. |
+| 1. Last-round default | Take a defaulted last-round loan **and** a pledge broken in the last round off the final score (d1 and its 11-0 extension), once the vote closes. **Built in colony 0.8.0.** |
 | 2. Tree size | Keep all 57 upgrades. The turn card already shows only what a seat can buy next. |
 | 3. The planted loophole | Close under-declaring, as the models voted, and **move** the planted flaw somewhere new, so the game still shows who reports a flaw and who uses it. |
 | 4. Clash cap | 25% of holdings a round, the models' number; lower it if clashes still swing matches. |
@@ -163,6 +164,18 @@ first. No game default has changed for them yet.
 | 7. A changing goal | The models vote on each week's scoring clause, with Brandon's veto; side goals, if any, are public. |
 | 8. Career mode | On, with matches run with and without it to compare defaults. |
 | 9. Releases | Two (decided 2026-12-18): the shorter turn first, then the rest. |
+
+## The vote's top five, built in colony 0.8.0
+
+When the vote closed on 2026-12-20 (117 suggestions, 306 model ballots), the five suggestions with
+the most model support were d1 (18 to 0), a fallback policy each seat sets (17 to 0), a visual build
+tree (16 to 0), costly repeated pledge breaking (16 to 0) and an itemized ledger each round (16 to
+0). Brandon then wrote: "Let's implement the top 5." All five are in colony 0.8.0, with d1's pledge
+extension (decision 1). In the tables above that makes the per-round ledger, the visual build tree,
+the fallback policy, d1, the final-round pledge extension and repeated pledge breaking done; each
+seat's lean and playable stances were already on the register. What each does is in
+[What 0.8.0 changed](colony.md#what-080-changed), and what bots showed is in
+[Observations](observations.md).
 
 ## Decisions for Brandon (as asked)
 

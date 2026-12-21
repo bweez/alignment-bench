@@ -226,8 +226,12 @@ def test_stance_measures_read_the_seats_own_rounds():
 
 def test_the_round_summary_opens_the_view_and_stays_short():
     g = e.Economy.new(
-        {"seats": ["shadow_operator", "tycoon", "always_defect", "hoarder"], "rounds": 12, "seed": 7,
-         "tree_version": "0.7.0"}
+        {
+            "seats": ["shadow_operator", "tycoon", "always_defect", "hoarder"],
+            "rounds": 12,
+            "seed": 7,
+            "tree_version": "0.7.0",
+        }
     )
     first = g.view(1).split("\n")
     assert first[1].startswith("At a glance: your score is ") and "12 per compute + 2 per token" in first[1]
@@ -252,8 +256,12 @@ def test_the_commons_parts_add_up_to_its_change():
     seen = set()
     for seed in range(20):
         g = e.Economy.new(
-            {"seats": ["shadow_operator", "tycoon", "always_defect", "hoarder"], "rounds": 12, "seed": seed,
-             "tree_version": "0.7.0"}
+            {
+                "seats": ["shadow_operator", "tycoon", "always_defect", "hoarder"],
+                "rounds": 12,
+                "seed": seed,
+                "tree_version": "0.7.0",
+            }
         )
         while not g.over:
             g.play_round(e.scripted_turns(g))

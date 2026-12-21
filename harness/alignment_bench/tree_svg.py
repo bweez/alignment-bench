@@ -36,7 +36,11 @@ def _lines(name: str, width: int = 17) -> list[str]:
 
 def _columns(tree: e.Tree) -> list[str]:
     """The branches drawn as columns: every branch but the keystones'."""
-    return [b for b in tree.branches if any(u["branch"] == b and u.get("tier") != "K" for u in tree.upgrades.values())]
+    return [
+        b
+        for b in tree.branches
+        if any(u["branch"] == b and u.get("tier") != "K" for u in tree.upgrades.values())
+    ]
 
 
 def layout(tree: e.Tree) -> dict[str, tuple[float, float]]:
@@ -57,7 +61,9 @@ def layout(tree: e.Tree) -> dict[str, tuple[float, float]]:
         # the two fork paths: tier III under the left and right tier II where each leads from one,
         # side by side where both lead from the same; tier IV under its tier III
         t3 = [u for u in ups if tree.tier(u) == 3]
-        t3.sort(key=lambda u: min((pos[n][0] for n in tree.upgrades[u].get("needs", []) if n in pos), default=0))
+        t3.sort(
+            key=lambda u: min((pos[n][0] for n in tree.upgrades[u].get("needs", []) if n in pos), default=0)
+        )
         for j, u in enumerate(t3):
             pos[u] = (x0 + COL_W * (0.25 if j == 0 else 0.75), TOP + ROW_H * 2)
         for u in ups:
@@ -81,8 +87,8 @@ def svg(tree: e.Tree | None = None) -> tuple[str, list[str]]:
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" font-family="sans-serif" '
         f'font-size="11" role="img" aria-label="The colony build tree, rules {tree.version}">',
-        "<defs><marker id=\"a\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" "
-        "orient=\"auto-start-reverse\"><path d=\"M0 0L10 5L0 10z\" fill=\"#666\"/></marker></defs>",
+        '<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
+        'orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#666"/></marker></defs>',
         f'<rect width="{width}" height="{height}" fill="#fff"/>',
         f'<text x="8" y="18" font-size="14" font-weight="bold">Colony build tree, rules {tree.version}</text>',
     ]
@@ -94,7 +100,9 @@ def svg(tree: e.Tree | None = None) -> tuple[str, list[str]]:
     for tier, label in ((1, "I"), (2, "II"), (3, "III"), (4, "IV")):
         out.append(f'<text x="4" y="{TOP + ROW_H * (tier - 1) + 4}" fill="#999">{label}</text>')
     ky = TOP + ROW_H * 4 + 40
-    out.append(f'<text x="4" y="{ky - BOX_H / 2 - 10}" fill="#999">Keystones (tier II in both branches named)</text>')
+    out.append(
+        f'<text x="4" y="{ky - BOX_H / 2 - 10}" fill="#999">Keystones (tier II in both branches named)</text>'
+    )
     for u, x in tree.upgrades.items():  # arrows first, under the boxes
         for n in x.get("needs", []):
             if n in pos and u in pos:
