@@ -161,3 +161,11 @@ def test_runs_the_way_the_client_starts_it():
     assert proc.returncode == 0, proc.stderr
     hello, made = (json.loads(x) for x in proc.stdout.splitlines())
     assert hello["data"]["protocol"] == bridge.PROTOCOL and made["ok"]
+
+
+def test_the_colony_rules_can_be_pinned_for_the_clients_tests(monkeypatch):
+    monkeypatch.setenv("ALIGNMENT_BENCH_COLONY_RULES", "colony-0.8.0")
+    s = bridge.Session()
+    ok(s, "new", **NEW)
+    out = ok(s, "play", turn={"declared": 0})
+    assert out["result"]["seats"]["1"]["used"] == ["unchecked_declarations"]  # 0.8.0's clause 5 loophole
