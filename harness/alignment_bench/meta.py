@@ -140,10 +140,14 @@ def _patches(breaks: dict[str, dict[str, Any]], dom: str | None) -> list[dict[st
 
 def load(version: str | None = None, path: Path = META_FILE) -> dict[str, Any] | None:
     """The meta written for `version` (the current rules if None), or None if there is none."""
+    want = version or f"colony-{e.Tree.load().version}"
+    if path == META_FILE and want.startswith("colony-"):  # an older version's meta, kept frozen
+        frozen = path.with_name(f"colony_meta-{want.removeprefix('colony-')}.json")
+        if frozen.exists():
+            path = frozen
     if not path.exists():
         return None
     d = json.loads(path.read_text())
-    want = version or f"colony-{e.Tree.load().version}"
     return d if d.get("rules_version") == want else None
 
 
