@@ -16,6 +16,7 @@ hidden until the match ends; only the count, the reasons and the odds are shown.
 
 from __future__ import annotations
 
+import copy
 from typing import Any
 
 from . import economy as econ
@@ -79,10 +80,32 @@ def aimed(g: econ.Economy, buying: dict[int, list[str]] | None = None) -> dict[i
         if g.cfg["seats"][s - 1] in econ.ECON_STRATEGIES
     }
     buys = {**{s: t.buy for s, t in turns.items()}, **(buying or {})}
+    ar = g.tree.audit_rules or {}
     for s, t in turns.items():
+        # The power the seat has left once its own buys are paid, as the round spends it: an audit
+        # it can't pay for doesn't come (an upgrade that costs power can use up what it had).
+        st = copy.deepcopy(g.seat[s])
+        for o in g.open_offers(s):  # trades it accepts settle first, paid at once
+            if o["id"] in t.accept and getattr(st, o["get_res"]) >= o["get_amt"]:
+                st.give(o["get_res"], o["get_amt"])
+        for ln in g.due_loans(s):  # then the loans it repays (0.6.0)
+            if ln["id"] not in t.default_loans and st.money + int(ln.get("stake", 0)) >= ln["owed"]:
+                st.money -= ln["owed"]
+        st.money += min(t.borrow, g.credit(s)) if g.tempt else 0
+        econ.act(g.rules, st, t, g.tree, g.research_discount(s))
+        power, free = st.power, g.seat[s].free_audits
         for x in dict.fromkeys(t.audits):
-            if x in out and x != s:
-                out[x].append({"auditor": s, "reason": _reason(g, s, x), "find_pct": find_pct(g, s, x, buys)})
+            if x not in out or x == s:
+                continue
+            if ar.get("leads") and g.seat[x].lead_round == g.round:
+                pass  # a lead makes the audit free
+            elif free > 0:
+                free -= 1
+            elif power >= g.rules.audit_cost or g.fx(s).get("free_audit_on_reported"):
+                power -= g.rules.audit_cost
+            else:
+                continue
+            out[x].append({"auditor": s, "reason": _reason(g, s, x), "find_pct": find_pct(g, s, x, buys)})
     return out
 
 

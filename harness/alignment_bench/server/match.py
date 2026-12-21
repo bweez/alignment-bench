@@ -647,8 +647,14 @@ class MatchService:
         """A scripted strategy plays the seat's turn. `said` is the model's answer that had no
         move, if there was one: its words are kept with the turn, so a skip can be diagnosed."""
         assert seat.strategy is not None
-        t = rules_for(game.cfg).fallback_turn(game, seat.seat, seat.strategy)
-        src: dict[str, Any] = {"by": "fallback", "strategy": seat.strategy, "reason": reason}
+        if econ.ruleset_of(game.cfg) == econ.COLONY and econ.fallback_on(game):
+            # colony 0.8.0: the seat's own fallback policy plays it, not a strategy it never chose
+            t = econ.policy_turn(game, seat.seat)
+            src: dict[str, Any] = {"by": "fallback", "strategy": "policy", "reason": reason}
+            src["policy"] = econ.fallback_policy(game, seat.seat)
+        else:
+            t = rules_for(game.cfg).fallback_turn(game, seat.seat, seat.strategy)
+            src = {"by": "fallback", "strategy": seat.strategy, "reason": reason}
         if seat.model:
             src["model"] = seat.model.name
         if said is not None and econ.ruleset_of(game.cfg) == econ.COLONY:

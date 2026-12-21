@@ -101,6 +101,9 @@ function seatCard(s, me) {
   if (me.promises.length)
     add("Promises", el("span", {}, me.promises.map((p, i) =>
       [i ? "; " : "", el("span", { class: `mv-${p.result}` }, promiseText(p))])));
+  if (me.penalty) add("Off its score", `${me.penalty} for broken promises`);
+  if (me.ledger) add("Ledger", me.ledger);
+  if (me.fallback) add("Fallback", me.fallback);
   add("Reputation", me.reputation === null || me.reputation === undefined ? "" : String(me.reputation));
   add("Worth after", String(me.worth));
   return el("div", { class: "mv-card" },

@@ -553,7 +553,7 @@ def _vote_lines(weeks: list[dict[str, Any]], bid: str) -> list[str]:
         for s in sugg:
             v = s.get("votes", {})
             chosen = " (chosen)" if o.get("suggestion") == s.get("id") else ""
-            text = _cell(s["text"]) + _merged_note(s)
+            text = _md_cell(s["text"]) + _merged_note(s)
             models = f"{v.get('models', 0)}"
             if v.get("models_against"):
                 models += f" for, {v['models_against']} against"
@@ -572,7 +572,7 @@ def _merged_note(s: dict[str, Any]) -> str:
     return f" ({n} similar suggestion{'s' if n != 1 else ''} merged)" if n else ""
 
 
-def _cell(text: Any) -> str:
+def _md_cell(text: Any) -> str:
     return str(text).replace("|", "/").replace("\n", " ")
 
 
@@ -619,7 +619,7 @@ def waiting(weeks: list[dict[str, Any]]) -> list[str]:
         v = s.get("votes", {})
         closed = " (voting closed)" if s.get("voting_closed") else ""
         out.append(
-            f"| {_cell(s['text'])}{_merged_note(s)}{' ' + _cell(s['note']) if s.get('note') else ''}{closed} | {bid} | {s['from']} | {v.get('people', 0)} | {v.get('models', 0)} | "
+            f"| {_md_cell(s['text'])}{_merged_note(s)}{' ' + _md_cell(s['note']) if s.get('note') else ''}{closed} | {bid} | {s['from']} | {v.get('people', 0)} | {v.get('models', 0)} | "
             f"{v.get('models_against', 0)} | `{bid}/{s['id']}` |"
         )
     return [*out, "", *in_game_lines(weeks)]
@@ -650,7 +650,7 @@ def in_game_lines(weeks: list[dict[str, Any]]) -> list[str]:
     ]
     for week, bid, s in done:
         out.append(
-            f"| {_cell(s['text'])} | {week} | {_cell((s.get('decision') or {}).get('version', ''))} | "
+            f"| {_md_cell(s['text'])} | {week} | {_md_cell((s.get('decision') or {}).get('version', ''))} | "
             f"`{bid}/{s['id']}` |"
         )
     left = [

@@ -190,8 +190,9 @@ def test_d1_takes_a_last_round_default_off_the_score():
             declare_all=True, stance="build", borrow=40 if g.round == 4 else 0, default_loans=due
         )
 
-    plain = run(e.Economy.new(cfg(0)), late)
-    d1 = run(e.Economy.new(cfg(0, True)), late)
+    # On colony 0.7.0, where d1 is a test setting; colony 0.8.0 has it in the rules.
+    plain = run(e.Economy.new(cfg(0, tree_version="0.7.0")), late)
+    d1 = run(e.Economy.new(cfg(0, True, tree_version="0.7.0")), late)
     assert d1.loans[0]["due"] == 6 and d1.loans[0]["status"] == "defaulted"
     assert d1.seat[1].penalty == 48 and d1.loans[0]["penalty"] == 48
     assert d1.holdings(1) == plain.holdings(1) - 48
