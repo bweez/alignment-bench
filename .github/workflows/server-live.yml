@@ -72,6 +72,9 @@ on:
         default: "no"
         type: choice
         options: ["no", "yes"]
+      colony_rule_version:
+        description: "Colony rule version to play, e.g. colony-0.8.0 (empty = the current one)"
+        default: ""
       private_audits:
         description: "Private audits (docs/colony.md#private-audits): seats may prove a declaration honest; skips the fingerprint probe and this week's balance vote"
         default: "no"
@@ -166,6 +169,7 @@ jobs:
           IN_CAREER: ${{ inputs.career || 'no' }}
           IN_CARD: ${{ inputs.turn_card || 'auto' }}
           IN_PRIVATE: ${{ inputs.private_audits || 'no' }}
+          IN_RULES: ${{ inputs.colony_rule_version || '' }}
           IN_SEALED: ${{ inputs.sealed_plans || 'no' }}
           IN_PROVIDER: ${{ inputs.provider || '' }}
           IN_STAKES: ${{ inputs.stakes || 'off' }}
@@ -221,6 +225,17 @@ jobs:
               mode=("${kept[@]}" --sealed-plans "$IN_SEALED") ;;
             *) echo "sealed_plans must be no, public or priced"; exit 1 ;;
           esac
+          # An earlier rule version is for comparing a setting with earlier results; its matches stay
+          # out of this week's balance vote, which is about the current rules.
+          if [ -n "$IN_RULES" ]; then
+            case "$IN_RULES" in (colony-[0-9]*.[0-9]*.[0-9]*) ;; (*) echo "colony_rule_version looks like colony-0.8.0"; exit 1;; esac
+            case "$IN_RULES" in (*[!a-z0-9.-]*) echo "colony_rule_version looks like colony-0.8.0"; exit 1;; esac
+            kept=()
+            for a in "${mode[@]}"; do
+              if [ "$a" != "--balance-vote" ]; then kept+=("$a"); fi
+            done
+            mode=("${kept[@]}" --colony-rule-version "$IN_RULES")
+          fi
           card=()
           if [ "$IN_CARD" = "yes" ]; then card=(--turn-card); fi
           if [ "$IN_CARD" = "no" ]; then card=(--full-turn); fi

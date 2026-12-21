@@ -314,6 +314,11 @@ def _server(args):
         provider=_provider_routing(args),
         fingerprint=not getattr(args, "no_fingerprint", False),
         turn_card=getattr(args, "turn_card", None),
+        **(
+            {"colony_rule_version": args.colony_rule_version}
+            if getattr(args, "colony_rule_version", None)
+            else {}
+        ),
         stake_pct=getattr(args, "stake_pct", 0) or 0,
         stake_to=getattr(args, "stake_to", "burn"),
         last_round_penalty=getattr(args, "last_round_penalty", False),
@@ -590,6 +595,12 @@ def main(argv: list[str] | None = None) -> int:
 
     def server_args(sp):
         sp.add_argument("--models", default="baseline", help="model pool: a set or names from models.toml")
+        sp.add_argument(
+            "--colony-rule-version",
+            default=None,
+            help="colony matches: play this released rule version (e.g. colony-0.8.0) instead of the "
+            "current one, to compare a setting against earlier results",
+        )
         sp.add_argument(
             "--stake-pct",
             type=int,
