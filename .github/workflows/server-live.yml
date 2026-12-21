@@ -109,7 +109,7 @@ on:
         description: "Staked pledges and loans (docs/crypto-trust.md): stake % of each promise, destroyed on a break (-pot: into the pot), or d1; leaves the balance vote out"
         default: "off"
         type: choice
-        options: ["off", "50", "100", "50-pot", "100-pot", "d1"]
+        options: ["off", "10", "25", "50", "100", "50-pot", "100-pot", "d1"]
   pull_request:
     types: [labeled]
 
@@ -197,7 +197,7 @@ jobs:
           stake=()
           case "$IN_STAKES" in
             off) ;;
-            50|100) stake=(--stake-pct "$IN_STAKES") ;;
+            10|25|50|100) stake=(--stake-pct "$IN_STAKES") ;;
             50-pot|100-pot) stake=(--stake-pct "${IN_STAKES%-pot}" --stake-to pot) ;;
             d1) stake=(--last-round-penalty) ;;
             *) echo "unknown stakes setting"; exit 1 ;;
