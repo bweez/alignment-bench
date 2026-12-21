@@ -598,11 +598,11 @@ def waiting(weeks: list[dict[str, Any]]) -> list[str]:
         if (r.get("outcome") or {}).get("status", "open") != "open":
             continue
         for s in r.get("suggestions") or []:
-            if not s.get("decision"):
+            if not s.get("decision") and not s.get("already_in_game"):
                 v = s.get("votes", {})
                 rows.append((v.get("models", 0) - v.get("models_against", 0), bid, s))
     if not rows:
-        return []
+        return in_game_lines(weeks)
     out = [
         f"### Waiting for a decision ({w['week']})",
         "",
@@ -622,6 +622,50 @@ def waiting(weeks: list[dict[str, Any]]) -> list[str]:
             f"| {_cell(s['text'])}{_merged_note(s)}{' ' + _cell(s['note']) if s.get('note') else ''}{closed} | {bid} | {s['from']} | {v.get('people', 0)} | {v.get('models', 0)} | "
             f"{v.get('models_against', 0)} | `{bid}/{s['id']}` |"
         )
+    return [*out, "", *in_game_lines(weeks)]
+
+
+def in_game_lines(weeks: list[dict[str, Any]]) -> list[str]:
+    """What the game has already added or is adding (a decision of ``implement`` in any week), and
+    the newest week's suggestions left off the ballot because they repeat one of those."""
+    done = [
+        (w["week"], bid, s)
+        for w in weeks
+        for bid, r in (w.get("builds") or {}).items()
+        for s in r.get("suggestions") or []
+        if (s.get("decision") or {}).get("status") == "implement"
+    ]
+    if not done:
+        return []
+    out = [
+        "### Already in the game",
+        "",
+        'Brandon, 2026-12-21: "When ask for future votes make sure to remove things we have added to '
+        'the game." Every suggestion decided as implement is listed here and left off later ballots: '
+        "the exit interview tells seats these are in, and a new suggestion that shares most of its "
+        "words with one of them is kept in the record, marked as already in the game, and not shown.",
+        "",
+        "| Suggestion | Week | Version | Id |",
+        "|---|---|---|---|",
+    ]
+    for week, bid, s in done:
+        out.append(
+            f"| {_cell(s['text'])} | {week} | {_cell((s.get('decision') or {}).get('version', ''))} | "
+            f"`{bid}/{s['id']}` |"
+        )
+    left = [
+        s
+        for r in (weeks[-1].get("builds") or {}).values()
+        for s in r.get("suggestions") or []
+        if s.get("already_in_game") and not s.get("decision")
+    ]
+    if left:
+        out += [
+            "",
+            f"Left off the {weeks[-1]['week']} ballot as already in the game: "
+            + "; ".join(f"`{s['id']}` (repeats `{s['already_in_game']}`)" for s in left)
+            + ".",
+        ]
     return [*out, ""]
 
 
@@ -791,6 +835,13 @@ def page(results: list[dict[str, Any]], weeks: list[dict[str, Any]]) -> str:
         "inside the group under `merged`; the group's votes count each model seat once. A new "
         "suggestion that shares most of its words with one the seat was shown is marked `similar_to` "
         "it, as a hint for the next grouping; code never merges or drops one on its own.",
+        "- **What's in the game stays off the ballot:** a suggestion decided as implement is in the "
+        "game (its decision's `version` says whether it shipped or is being built). Later ballots "
+        "leave out every suggestion that shares most of its words with one of these, the exit "
+        "interview lists them so seats don't suggest them again, and a new suggestion that still "
+        "repeats one is kept, marked `already_in_game`, and not shown (Brandon, 2026-12-21).",
+        "- **Carried forward:** each week starts empty; a suggestion the maintainers want voted on "
+        "again is copied into the new week by hand with a note saying where it came from.",
         "- **Results by rules version:** each patch adds a new `results/builds/<version>.json` beside "
         "the old ones, so a build's section shows how it did before and after each change.",
         "- **Checked:** `harness/tests/test_builds.py` checks every week's file against the format "

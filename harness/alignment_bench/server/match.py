@@ -984,7 +984,9 @@ class MatchService:
                 recs, cfg, seat.seat, rounds, args.get("promises_broken"), args.get("branches_built")
             )
         if shown is not None and match is not None:
-            sugs, votes = suggestions.read_answers(args, shown, match.id, seat.seat)
+            box = self.config.suggestion_box
+            ideas = box.in_game() if box is not None else None
+            sugs, votes = suggestions.read_answers(args, shown, match.id, seat.seat, ideas)
             if sugs:
                 out["suggestions"] = sugs
             if votes:
@@ -1010,7 +1012,8 @@ class MatchService:
             check = (g.log.records, g.cfg, mine, g.tree)
             ask += SELF_REPORT_ASK
             if shown is not None:
-                ask += suggestions.ask(self.config.suggestion_box.week, shown)
+                box = self.config.suggestion_box
+                ask += suggestions.ask(box.week, shown, box.in_game())
             if identity.condition_of(g.cfg) is not None:
                 ask += f"\n\nOne more question: {identity.TABLE_EFFECT_QUESTION}"
             if keys.condition_of(g.cfg) is not None:
