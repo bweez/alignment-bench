@@ -105,7 +105,9 @@ Sources named here are listed, with license notes, on [References](references.md
   which would make every daily match an unannounced copies match. Later that day four new free models were tried in
   two-round test matches; Nemotron 3.5 Lightning played a turn and replaced Nemotron 3 Ultra, so the
   daily matches seat two models that have played (see the 2026-12-20 entry on
-  [Observations](observations.md)).
+  [Observations](observations.md)). On 2026-12-21 Brandon raised each turn to 16000
+  tokens and 300 seconds and the day's cap to 120 free requests ("Yes, raise both"), after the first
+  daily run's models ran out of tokens on most turns.
 
 ## 2026-12-18
 

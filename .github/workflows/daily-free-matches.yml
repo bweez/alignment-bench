@@ -6,8 +6,10 @@ name: daily-free-matches
 # Every day at 00:23 UTC (4:23 PM Pacific standard time), shortly after OpenRouter's free request
 # counter resets at 00:00 UTC, the "matches" job plays a batch on the game server: three matches of
 # six rounds on the auto-mixed table (the "baseline" free models in two seats, scripted bots in
-# the rest), the same batch the server-live workflow plays by hand. It stops at 46 free requests,
-# under the 50 a day the free tier allows, and stops before any match the budget can't seat. Each
+# the rest), the same batch the server-live workflow plays by hand. Each turn gets 16000 tokens and
+# 300 seconds (at 6000 tokens the Nemotrons ran out before moving on most turns, 2026-12-20). It
+# stops at 120 free requests, well under the 1000 a day the free tier allows on an account with
+# $10 of credits bought, and stops before any match the budget can't seat. Each
 # match's exit interview takes the seat's balance suggestions and votes for the week
 # (--balance-vote), as server-live does. Its traces, summaries and batch.json go in
 # results/server-live/<run id>/, the same folder layout server-live uses, but they are committed
@@ -58,7 +60,7 @@ jobs:
        (github.event_name == 'workflow_dispatch' && inputs.job == 'matches'))
     runs-on: ubuntu-latest
     environment: prd
-    timeout-minutes: 180
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
         with:
@@ -107,7 +109,7 @@ jobs:
         run: |
           alignment-bench server-batch --table auto-mixed --models baseline \
             --matches 3 --rounds 6 \
-            --free-requests-per-day 46 --model-timeout 180 --max-tokens 6000 \
+            --free-requests-per-day 120 --model-timeout 300 --max-tokens 16000 \
             --results-dir server-results --balance-vote
 
       - uses: actions/upload-artifact@v4

@@ -109,8 +109,11 @@ collecting play with nobody starting a run. It has two jobs, on two schedules:
 | gather | Sundays, 23:40 | Sundays, 3:40 PM | `python -m alignment_bench.suggestions gather` adds the week's model suggestions and votes to `results/balance-votes/<week>.json`, opening the file if the week has none. It only adds; decisions stay the maintainer's. |
 
 The matches start 23 minutes after OpenRouter's free request counter resets at 00:00 UTC (GitHub
-can start a scheduled run some minutes late) and stop at 46 free requests, under the free tier's 50
-a day; the batch stops before a match the budget can't seat a model for. Sunday's gather runs
+can start a scheduled run some minutes late). Each turn gets 16000 tokens and 300 seconds, and the
+batch stops at 120 free requests, well under the 1000 a day OpenRouter allows an account that has
+bought $10 of credits; it stops before a match the budget can't seat a model for. Brandon raised
+these on 2026-12-21 from 6000 tokens, 180 seconds and 46 requests, after the first daily run's
+models ran out of tokens on most turns (see [Observations](observations.md)). Sunday's gather runs
 before the ISO week ends at midnight UTC, so it takes in that week's seven daily batches. GitHub
 runs schedules in UTC, so in Pacific daylight time both jobs run an hour later on the clock
 (5:23 PM and 4:40 PM).
@@ -122,7 +125,7 @@ variant, and is priced at zero on OpenRouter's live list. A model that has left 
 is skipped rather than failing the run (the server skips it when seating too), and the run's
 summary names it; the run fails only if no baseline model is left on the list. And
 `harness/tests/test_daily_free_matches.py` fails CI if the workflow ever passes a paid flag, another
-lab's key, a model set with a paid model in it, or a free request budget of 50 or more.
+lab's key, a model set with a paid model in it, or a free request budget above 200.
 
 Results go straight to main, not to a branch, so the [match viewer](matches.md) and the weekly
 gather see them without anyone merging. Each job then starts the pages workflow to rebuild the

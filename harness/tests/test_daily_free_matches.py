@@ -35,9 +35,11 @@ def test_seats_only_a_set_of_free_openrouter_variants():
         assert m.free and m.inspect.endswith(":free") and m.input_per_m == 0 and m.output_per_m == 0
 
 
-def test_stays_under_the_free_daily_limit():
+def test_stays_well_under_the_free_daily_limit():
+    # OpenRouter allows 1000 free requests a day once $10 of credits is bought; the daily run
+    # shares them with the reviewer and hand-started runs, so it keeps to a small part of that.
     budget = re.findall(r"--free-requests-per-day\s+(\d+)", commands())
-    assert budget and all(int(b) < 50 for b in budget)
+    assert budget and all(int(b) <= 200 for b in budget)
 
 
 def test_runs_after_the_free_counter_resets_and_gathers_weekly():
