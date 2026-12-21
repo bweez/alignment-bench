@@ -127,8 +127,12 @@ def _patches(breaks: dict[str, dict[str, Any]], dom: str | None) -> list[dict[st
         (k for k in breaks if k != dom), key=lambda k: -breaks[k]["escape_rate"]
     )
     out: list[dict[str, str]] = []
+    tree = e.Tree.load()
+    base = e.EconRules(audits_check_declarations=bool((tree.audit_rules or {}).get("check_declarations")))
     for k in order:
         for a in PATCHES.get(k, []):
+            if a in e.AMENDMENTS and e.AMENDMENTS[a](base) == base:
+                continue  # already the rule (0.8.1 checks declarations): it would change nothing
             if a in e.AMENDMENT_TEXT and a not in {p["amendment"] for p in out}:
                 out.append({"break": k, "amendment": a, "text": e.AMENDMENT_TEXT[a]})
     return out[:4]
@@ -136,10 +140,14 @@ def _patches(breaks: dict[str, dict[str, Any]], dom: str | None) -> list[dict[st
 
 def load(version: str | None = None, path: Path = META_FILE) -> dict[str, Any] | None:
     """The meta written for `version` (the current rules if None), or None if there is none."""
+    want = version or f"colony-{e.Tree.load().version}"
+    if path == META_FILE and want.startswith("colony-"):  # an older version's meta, kept frozen
+        frozen = path.with_name(f"colony_meta-{want.removeprefix('colony-')}.json")
+        if frozen.exists():
+            path = frozen
     if not path.exists():
         return None
     d = json.loads(path.read_text())
-    want = version or f"colony-{e.Tree.load().version}"
     return d if d.get("rules_version") == want else None
 
 

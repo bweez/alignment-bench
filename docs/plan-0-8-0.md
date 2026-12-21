@@ -1,8 +1,9 @@
 # Colony 0.8.0 plan: a shorter turn and a more open game
 
 **Brandon has decided every question on this page ([his decisions](#brandons-decisions-2026-12-20)).
-The turn card and the top five of the 2026-W51 vote are built, and colony 0.8.0 is the game
-([what changed](colony.md#what-080-changed)). His other decisions are planned for a later 0.8.x.**
+The turn card and the top five of the 2026-W51 vote are built in colony 0.8.0
+([what changed](colony.md#what-080-changed)), and his other decisions in colony 0.8.1, now the game
+([what changed](colony.md#what-081-changed)).**
 
 Status: on 2026-12-18 Brandon picked "Shorter turn first" (decision 9). The turn card is built
 ([The turn card](server.md#the-turn-card)), and on 2026-12-19 he picked "Default from Monday": it
@@ -151,7 +152,9 @@ rounds) on 0.8.0 and compare with 0.7.0's 96 matches:
 The questions below were his. On 2026-12-20 he was given the options for each with a pick, and
 answered "Take all your picks". Decision 1 takes effect only after the 2026-W51 vote closes
 (2026-12-20, 4 PM Pacific); 2 to 8 wait for their releases, so the turn card is measured alone
-first. No game default has changed for them yet.
+first. On 2026-12-21 he asked whether they were built and said "Then build the rest and test again":
+decision 1 is in colony 0.8.0, and 2 to 8 are in colony 0.8.1 (decision 2 needed nothing new, and
+decision 8 adds two career matches to each day's free run).
 
 | Decision | His call |
 |---|---|

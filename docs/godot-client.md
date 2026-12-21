@@ -35,7 +35,9 @@ every balance, tax, bot move, audit and score:
   operations on a game server of its own inside one Python process, with no model seats, no API
   key and no network, and serves one match at a time over stdin and stdout, one JSON object per
   line. `client/scripts/engine_bridge.gd` starts it (`python3 -I -c ...` with the `harness` folder
-  put on the path, so nothing needs installing).
+  put on the path, so nothing needs installing). `ALIGNMENT_BENCH_COLONY_RULES` (say `colony-0.8.0`)
+  pins the colony rules it plays; unset, the current ones. The client's tests in CI pin 0.8.0, since
+  they play the clause 5 loophole that colony 0.8.1 closed.
 - The [game server](server.md) answers the same operations at `POST /api/bridge`, and
   `client/scripts/server_engine.gd` sends them there when `ALIGNMENT_BENCH_SERVER` is set, for
   example `ALIGNMENT_BENCH_SERVER=http://127.0.0.1:8000 godot --path client`.

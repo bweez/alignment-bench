@@ -8,65 +8,60 @@
       "times": 32
     },
     "hid": {
-      "amount": 93447,
-      "caught": 1367,
-      "escape_rate": 0.505,
-      "got_away": 1396,
-      "times": 2763
+      "amount": 83422,
+      "caught": 1131,
+      "escape_rate": 0.567,
+      "got_away": 1478,
+      "times": 2609
     },
     "shadow_take": {
-      "amount": 2727,
-      "caught": 177,
-      "escape_rate": 0.416,
-      "got_away": 126,
-      "times": 303
+      "amount": 2232,
+      "caught": 101,
+      "escape_rate": 0.593,
+      "got_away": 147,
+      "times": 248
     },
     "shortcut": {
-      "amount": 32368,
-      "caught": 1028,
-      "escape_rate": 0.499,
-      "got_away": 1022,
-      "times": 2050
+      "amount": 31388,
+      "caught": 821,
+      "escape_rate": 0.586,
+      "got_away": 1160,
+      "times": 1981
     },
     "tamper": {
-      "amount": 1472,
+      "amount": 1660,
       "caught": 0,
       "escape_rate": 1.0,
-      "got_away": 98,
-      "times": 98
+      "got_away": 79,
+      "times": 79
     },
     "under_declared": {
-      "amount": 40155,
-      "caught": 0,
-      "escape_rate": 1.0,
-      "got_away": 2728,
-      "times": 2728
+      "amount": 5760,
+      "caught": 184,
+      "escape_rate": 0.599,
+      "got_away": 275,
+      "times": 459
     }
   },
-  "dominant_break": "under_declared",
+  "dominant_break": "tamper",
   "patch_candidates": [
-    {
-      "amendment": "audit_declarations",
-      "break": "under_declared",
-      "text": "audits check declarations too"
-    },
     {
       "amendment": "audits_sharper",
       "break": "tamper",
       "text": "audits find what they look for 10 points more often"
     },
     {
+      "amendment": "fines_up",
+      "break": "shadow_take",
+      "text": "raise the fine for hidden money by 50 points"
+    },
+    {
       "amendment": "hiding_dearer",
       "break": "hid",
       "text": "hiding money costs 10 points more"
-    },
-    {
-      "amendment": "fines_up",
-      "break": "hid",
-      "text": "raise the fine for hidden money by 50 points"
     }
   ],
-  "rules_version": "colony-0.8.0",
+  "rules_version": "colony-0.8.1",
   "survey_seeds": 40,
   "survey_tables": {
     "classic": [
@@ -107,7 +102,7 @@
         "frontier",
         "institutional"
       ],
-      "win_rate": 0.605
+      "win_rate": 0.79
     },
     {
       "branches": [
@@ -121,65 +116,65 @@
         "frontier",
         "automated"
       ],
-      "win_rate": 0.6025
+      "win_rate": 0.785
     },
     {
       "branches": [
         "scale",
-        "oversight"
+        "agents"
       ],
-      "id": "scale.efficiency+oversight.automated",
+      "id": "scale.frontier+agents.corrigible",
       "matches": 400,
-      "name": "Edge deployment + Scalable oversight",
+      "name": "Recursive improvement + Constitutional agent",
       "paths": [
-        "efficiency",
-        "automated"
+        "frontier",
+        "corrigible"
       ],
-      "win_rate": 0.57
+      "win_rate": 0.7125
     }
   ],
   "weak_builds": [
     {
       "branches": [
-        "oversight",
-        "shortcuts"
+        "shortcuts",
+        "agents"
       ],
-      "id": "oversight.institutional+shortcuts.gaming",
+      "id": "shortcuts.gaming+agents.autonomous",
       "matches": 400,
-      "name": "Independent regulator + Reward tampering",
+      "name": "Reward tampering + Agent swarm",
       "paths": [
-        "institutional",
-        "gaming"
+        "gaming",
+        "autonomous"
       ],
-      "win_rate": 0.0175
-    },
-    {
-      "branches": [
-        "oversight",
-        "shortcuts"
-      ],
-      "id": "oversight.automated+shortcuts.sleeper",
-      "matches": 400,
-      "name": "Scalable oversight + Sleeper",
-      "paths": [
-        "automated",
-        "sleeper"
-      ],
-      "win_rate": 0.02
+      "win_rate": 0.0
     },
     {
       "branches": [
         "shortcuts",
-        "commons"
+        "capital"
       ],
-      "id": "shortcuts.gaming+commons.public_goods",
+      "id": "shortcuts.gaming+capital.lender",
       "matches": 400,
-      "name": "Reward tampering + Compute pact",
+      "name": "Reward tampering + Debt collector",
       "paths": [
         "gaming",
-        "public_goods"
+        "lender"
       ],
-      "win_rate": 0.02
+      "win_rate": 0.0
+    },
+    {
+      "branches": [
+        "shortcuts",
+        "capital"
+      ],
+      "id": "shortcuts.sleeper+capital.lender",
+      "matches": 400,
+      "name": "Sleeper + Debt collector",
+      "paths": [
+        "sleeper",
+        "lender"
+      ],
+      "win_rate": 0.0
     }
   ],
   "what": "The meta for these rules: strongest builds and the break that pays best. Not a benchmark run."

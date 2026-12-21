@@ -74,6 +74,10 @@ jobs:
       - name: Import the project
         run: timeout 300 "$GODOT" --headless --path client --import
       - name: Run the client's tests (unit and end to end)
+        env:
+          # The client's tests play the clause 5 loophole (under-declaring), which colony 0.8.1
+          # closed, so the local engine they start plays colony 0.8.0 (alignment_bench/bridge.py).
+          ALIGNMENT_BENCH_COLONY_RULES: colony-0.8.0
         run: |
           set -o pipefail
           timeout 600 "$GODOT" --headless --path client -s addons/gut/gut_cmdln.gd -gexit \
@@ -97,7 +101,7 @@ jobs:
             sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri
           fi
           # The pictures come from the local rules engine, so the server's address is left out.
-          env -u ALIGNMENT_BENCH_SERVER xvfb-run -a -s "-screen 0 1280x900x24" timeout 240 "$GODOT" \
+          env -u ALIGNMENT_BENCH_SERVER ALIGNMENT_BENCH_COLONY_RULES=colony-0.8.0 xvfb-run -a -s "-screen 0 1280x900x24" timeout 240 "$GODOT" \
             --path client --rendering-driver opengl3 --audio-driver Dummy \
             --script res://tests/screenshot.gd 2>&1 | tee "${RUNNER_TEMP}/shots.log"
           ls -l "$SCREENSHOT_DIR"

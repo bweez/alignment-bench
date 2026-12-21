@@ -19,7 +19,7 @@ from alignment_bench.server.llm import Reply
 from alignment_bench.server.rules import MoveError
 from alignment_bench.server.rulesets import ColonyRules, check_colony_turn, colony_turn_parameters
 
-TREE = e.Tree.load()
+TREE = e.Tree.load(version="0.8.0")
 CALM = {"events": {"deck": [{"id": "calm", "name": "calm", "weight": 1, "text": "x"}], "deck_size": 0}}
 NO_STANCES = {"stances": None}
 COOP = ["human", "always_cooperate", "always_cooperate", "always_cooperate"]
@@ -32,7 +32,7 @@ def cfg(seats=None, tree=None, rounds=6, **kw):
         "seed": 7,
         "noise": 0,
         "tree": {**CALM, **NO_STANCES, **(tree or {})},
-        **kw,
+        **{"tree_version": "0.8.0", **kw},
     }
 
 
@@ -326,7 +326,7 @@ def test_a_lost_turn_on_the_server_plays_the_seats_own_policy():
     match = svc.create("auto-mixed", allow_auto=True, seed=5)
     while not match.game.over:
         asyncio.run(svc.play(match))
-    assert match.game.cfg["rule_version"] == "colony-0.8.0"
+    assert match.game.cfg["rule_version"] == f"colony-{e.Tree.load().version}"  # the current rules
     seat = next(s for s, info in match.seats.items() if info.kind == "model")
     srcs = [src[seat] for src in match.sources]
     assert srcs[0]["by"] == "model" and all(x["by"] == "fallback" for x in srcs[1:])

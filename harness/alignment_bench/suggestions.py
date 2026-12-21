@@ -457,6 +457,37 @@ def _count_into(rec: dict[str, Any], summaries: list[dict[str, Any]]) -> tuple[i
     return sum(t["for"] + t["against"] for t in raw.values()), answered, closed
 
 
+def clause_votes(summaries: list[dict[str, Any]]) -> dict[str, int]:
+    """0.8.1: the models' votes on next week's scoring clause, one per model (its latest, as with
+    suggestions), by clause."""
+    cast: dict[str, str] = {}
+    for d in summaries:
+        models = seat_models(d)
+        for s, ans in sorted((d.get("exit_interviews") or {}).items(), key=lambda kv: int(kv[0])):
+            if ans.get("scoring_clause_vote"):
+                cast[models.get(int(s)) or f"{d.get('match_id')}/{s}"] = ans["scoring_clause_vote"]
+    out: dict[str, int] = {}
+    for c in cast.values():
+        out[c] = out.get(c, 0) + 1
+    return dict(sorted(out.items(), key=lambda kv: (-kv[1], kv[0])))
+
+
+def clause_leader(votes: dict[str, int]) -> str | None:
+    """The clause with the most model votes, or None on a tie for first (the maintainer picks)."""
+    ranked = sorted(votes.items(), key=lambda kv: -kv[1])
+    if not ranked or (len(ranked) > 1 and ranked[0][1] == ranked[1][1]):
+        return None
+    return ranked[0][0]
+
+
+def next_week(week: str) -> str:
+    """The ISO week after `week` (2026-W52 -> 2026-W53 or 2027-W01, as the calendar has it)."""
+    y, w = int(week[:4]), int(week[-2:])
+    monday = dt.date.fromisocalendar(y, w, 1) + dt.timedelta(days=7)
+    iy, iw, _ = monday.isocalendar()
+    return f"{iy}-W{iw:02d}"
+
+
 def _ids(r: dict[str, Any]) -> set[str]:
     """Every suggestion id under one build, merged wordings included."""
     return {x["id"] for s in r.get("suggestions") or [] for x in [s, *(s.get("merged") or [])]}
@@ -484,6 +515,11 @@ def gather(week: str, votes_dir: Path = builds.VOTES_DIR, results_root: Path = S
             s["already_in_game"] = dup
     pool["suggestions"] += new
     counted, answered, closed = _count_into(rec, summaries)
+    clause = clause_votes(summaries)
+    if clause:  # 0.8.1: the models' vote on next week's scoring clause; a decision once made stays
+        sc = rec.setdefault("scoring_clause", {"for_week": next_week(week)})
+        sc["votes"] = clause
+        sc["leader"] = clause_leader(clause)
     rec["ballots"]["models"] = max(int(rec["ballots"].get("models", 0)), answered)
     errs = builds.check_votes(rec)
     if errs:

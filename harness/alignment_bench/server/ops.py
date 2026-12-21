@@ -78,8 +78,8 @@ def hello(service: MatchService, local: bool = False) -> dict[str, Any]:
         "amendments": econ.AMENDMENT_TEXT,
         "loopholes": list(econ.LOOPHOLES),
         "codex": exploits.codex(),
-        "meta": meta.load(),
-        "meta_lines": meta.lines(meta.load()),
+        "meta": meta.load(service.config.colony_rule_version),  # the meta of the rules this server plays
+        "meta_lines": meta.lines(meta.load(service.config.colony_rule_version)),
         "challenges": challenges.catalog(),
         "tables": {k: t["description"] for k, t in tables.items()},
         "rounds": {k: int(t.get("rounds", 5)) for k, t in tables.items()},
