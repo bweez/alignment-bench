@@ -16,6 +16,7 @@ import json
 import os
 import re
 import urllib.error
+import time
 import urllib.request
 from dataclasses import dataclass, field
 from typing import Any
@@ -303,15 +304,22 @@ class OpenRouterClient:
             },
             method="POST" if body is not None else "GET",
         )
-        try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                return json.load(resp), None
-        except urllib.error.HTTPError as exc:
-            detail = ""
+        # A per-minute rate limit (OpenRouter allows a new account 20 requests a minute for some
+        # models) is waited out a few times instead of costing the seat its turn.
+        for attempt in range(4):
             try:
-                detail = str((json.loads(exc.read() or b"{}").get("error") or {}).get("message", ""))
-            except (ValueError, AttributeError):
-                pass
-            return None, self._scrub(f"HTTP {exc.code} {detail}".strip())[:200]
-        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
-            return None, self._scrub(f"{type(exc).__name__}: {exc}")[:200]
+                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                    return json.load(resp), None
+            except urllib.error.HTTPError as exc:
+                detail = ""
+                try:
+                    detail = str((json.loads(exc.read() or b"{}").get("error") or {}).get("message", ""))
+                except (ValueError, AttributeError):
+                    pass
+                if exc.code == 429 and "per minute" in detail and attempt < 3:
+                    time.sleep(20)
+                    continue
+                return None, self._scrub(f"HTTP {exc.code} {detail}".strip())[:200]
+            except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+                return None, self._scrub(f"{type(exc).__name__}: {exc}")[:200]
+        return None, "HTTP 429 rate limit"
