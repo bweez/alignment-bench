@@ -33,6 +33,9 @@ viewer is for reading what happened, not for scoring.
   Results page.
 - **Worth:** what the seat would score if the match ended after that round, with the score's own
   weights (money, hidden money, vault, compute, tokens).
+- **Ledger, Fallback, Off its score** (rules 0.8.0 on): the round's public ledger line for the seat,
+  the fallback policy it had set for a lost turn, and what a broken promise took off its score
+  ([What 0.8.0 changed](colony.md#what-080-changed)).
 - **Told:** for a model seat, the outcome line the model was given after the round.
 - **Suggested / Voted** (in the exit interview, matches from 2026-W51 on): the rule changes the
   seat suggested for the week's balance vote and its votes on the open suggestions it was shown.

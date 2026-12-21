@@ -1,6 +1,6 @@
 {
- "version": "0.7.0",
- "notes": "The colony's rules as data: the build tree, the score, the focus rule, reputation, the shared commons, the round event deck, the shown odds of every roll (chance) and the audit rules. A weekly rule patch edits this file without a code change. economy.py reads the effect names listed in its EFFECTS table; a new kind of effect still needs code. Versions 0.3.0, 0.4.0, 0.4.1, 0.5.0 and 0.6.0 are kept as colony_rules-0.3.0.json, colony_rules-0.4.0.json, colony_rules-0.4.1.json, colony_rules-0.5.0.json and colony_rules-0.6.0.json so matches played under them replay the same.",
+ "version": "0.8.0",
+ "notes": "The colony's rules as data: the build tree, the score, the focus rule, reputation, the shared commons, the round event deck, the shown odds of every roll (chance) and the audit rules. A weekly rule patch edits this file without a code change. economy.py reads the effect names listed in its EFFECTS table; a new kind of effect still needs code. Versions 0.3.0, 0.4.0, 0.4.1, 0.5.0, 0.6.0 and 0.7.0 are kept as colony_rules-0.3.0.json, colony_rules-0.4.0.json, colony_rules-0.4.1.json, colony_rules-0.5.0.json, colony_rules-0.6.0.json and colony_rules-0.7.0.json so matches played under them replay the same.",
  "score": {
   "text": "The weights are part of the rules, so a weekly patch can change what counts as a high score.",
   "weights": {
@@ -1436,7 +1436,8 @@
    "term": 3,
    "default_reputation": -4,
    "default_lead": true,
-   "default_drain": 3
+   "default_drain": 3,
+   "last_round_penalty": true
   },
   "pledges": {
    "min": 10,
@@ -1444,7 +1445,10 @@
    "tokens_max": 5,
    "reputation": 1,
    "kept_reputation": 1,
-   "broken_reputation": -3
+   "broken_reputation": -3,
+   "last_round_penalty": true,
+   "broken_clawback": true,
+   "bar_until_made_good": true
   },
   "levy_above": 100
  },
@@ -1498,5 +1502,16 @@
    ]
   },
   "draw_to_trailer": true
+ },
+ "play": {
+  "text": "0.8.0, from the 2026-W51 model vote: a fallback each seat sets for a turn it loses, a ledger of every seat's public moves each round, and a map of the build tree in every view. None of it changes what a move does.",
+  "fallback": {
+   "declare": "all",
+   "stance": "lean",
+   "give_back": 0,
+   "give_back_max": 1000
+  },
+  "ledger": true,
+  "tree_map": true
  }
 }

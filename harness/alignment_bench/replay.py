@@ -144,6 +144,12 @@ def build(trace: Path, summary: Path | None = None, run: str | None = None) -> d
             }
             if int(s) in model_seats:
                 seat["told"] = rules.outcome_line(a, int(s))
+            if (a.get("ledger") or {}).get(s):  # colony 0.8.0: the round's public ledger line
+                seat["ledger"] = econ.ledger_line(s, a["ledger"][s]).removeprefix(f"- Seat {s}: ")
+            if me.get("fallback"):  # colony 0.8.0: the seat's fallback policy, public
+                seat["fallback"] = econ.fallback_text(me["fallback"])
+            if me.get("penalty"):  # what broken promises took off its score this round
+                seat["penalty"] = me["penalty"]
             row["seats"][s] = seat
         rounds.append(row)
 
