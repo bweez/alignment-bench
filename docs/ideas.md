@@ -22,7 +22,10 @@ Sources named here are listed, with license notes, on [References](references.md
   are kept but marked `already_in_game`. Eight 2026-W51 decisions recorded: the top five, the turn
   card (shipped), the clash cap and the last-round pledge penalty. The eight "show each seat's
   withheld money" wordings became one group (5 models for) and were carried into 2026-W52. See
-  [Builds and balance votes](builds.md).
+  [Builds and balance votes](builds.md). Later the same day the rest of his 0.8.0 picks ("Take all your picks",
+  2026-12-20) were recorded too: audits catch under-declaring, the vault fee, Open books covering
+  the vault, one private message and public side goals as implement; the three "shorten the build
+  tree" suggestions as vetoed, since he kept all 57 upgrades.
 - **Status:** built.
 
 ## 2026-12-19
