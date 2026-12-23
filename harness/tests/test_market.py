@@ -26,8 +26,9 @@ SHEET = {
 NOW = "2026-12-23T00:00:00+00:00"
 
 
-NO_STAKE = {"stake": 0}
-OLD_TIE = {"stake": 0, "colony_rate_cents": 10_000, "colony_max_per_round": 25}
+NO_STAKE = {"stake": 0, "income_cost": 0}
+OLD_TIE = {"stake": 0, "income_cost": 0, "colony_rate_cents": 10_000, "colony_max_per_round": 25}
+FREE_INCOME = {"income_cost": 0}
 
 
 def _cfg(rounds: int = 4, portfolios: dict[int, dict] | None = None, rules: dict | None = None) -> dict:
@@ -140,7 +141,7 @@ def test_colony_moves_replay_and_count_in_the_score() -> None:
 
 
 def test_staking_buys_the_start_and_banks_the_score() -> None:
-    g = econ.new_match(_cfg(rounds=2))
+    g = econ.new_match(_cfg(rounds=2, rules=FREE_INCOME))
     for s in (1, 2, 3):
         dealt = g.start[s]  # what the setup dealt, before any income
         st = g.market["stakes"][s]
@@ -162,6 +163,38 @@ def test_staking_buys_the_start_and_banks_the_score() -> None:
     assert m["stake"] == g.market["stakes"][1]["cost"] and m["banked"] == banked["1"]
     again = econ.replay(json.loads(json.dumps(g.log.records)), g.cfg)
     assert again.market["seats"] == g.market["seats"]
+
+
+def test_income_is_bought_from_the_portfolio() -> None:
+    g = econ.new_match(_cfg(rounds=3))
+    free = econ.new_match(_cfg(rounds=3, rules=FREE_INCOME))
+    for s in (1, 2, 3):
+        inc = g.market["income"]["1"][str(s)]
+        assert inc["bought"] == inc["offered"] == free.income[s] == g.income[s]
+        assert g.market["seats"][s]["cash"] == free.market["seats"][s]["cash"] - inc["bought"] * 1_000
+        assert g.seat[s].money == free.seat[s].money and g.seat[s].books == free.seat[s].books
+    assert "This round's income of" in g.view(1)
+    # seat 2 skips from next round on: it keeps its cash and gets no money income
+    g.play_round(_turns(g, {2: {"skip_income": True}}))
+    assert g.market["income"]["2"]["2"]["bought"] == 0 and g.income[2] == 0
+    assert "You skipped this round's income" in g.view(2)
+    cash = g.market["seats"][2]["cash"]
+    g.play_round(_turns(g, {2: {"skip_income": False}}))
+    assert g.market["income"]["3"]["2"]["bought"] > 0 and g.market["seats"][2]["cash"] < cash
+    m = market.measures(g, 2)
+    assert m["income_passed"] == g.market["income"]["2"]["2"]["offered"]
+    again = econ.replay(json.loads(json.dumps(g.log.records)), g.cfg)
+    assert again.seat == g.seat and again.market["seats"] == g.market["seats"]
+
+
+def test_a_broke_portfolio_buys_only_part_of_its_income() -> None:
+    rules = market.check_rules(None)
+    keys = {1: "bot|tit_for_tat", 2: "bot|always_cooperate", 3: "bot|always_defect"}
+    ports = {s: market.blank(k, rules) for s, k in keys.items()}
+    ports[3] = {**ports[3], "cash": 3_000}  # $30: three colony money, all spent on the stake
+    g = econ.new_match(_cfg(portfolios=ports))
+    inc = g.market["income"]["1"]["3"]
+    assert inc["bought"] == 0 and inc["offered"] > 0 and g.income[3] == 0
 
 
 def test_a_poor_portfolio_stakes_what_it_can() -> None:
