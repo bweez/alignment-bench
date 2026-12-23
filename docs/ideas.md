@@ -41,6 +41,12 @@ Sources named here are listed, with license notes, on [References](references.md
   colony money, and a seat can skip it (built; [Income costs money too](market.md#income-costs-money-too)).
 - **Update, same day:** Brandon: "3 do both": a paid market test with GPT-6.2 Sol and Gemini 3.8
   Flash, and two free market matches added to the daily run (built).
+- **Update, same day:** Brandon: "We need to integrate the paper market into all the aspects of the
+  game that involve money." After a review of the fifteen ways money moves in the colony, he picked
+  "One wallet": colony money is portfolio cash at $10 each, so every money flow moves the portfolio,
+  and the wallet carries from match to match ("We should be persisting the wallet for each agent from
+  match to match"). Built ([One wallet](market.md#one-wallet)). Open: with income bought from the
+  same wallet, money income nets to nothing.
 
 ## 2026-12-21
 

@@ -37,7 +37,7 @@ def _cfg(rounds: int = 4, portfolios: dict[int, dict] | None = None, rules: dict
     keys = {1: "bot|tit_for_tat", 2: "bot|always_cooperate", 3: "bot|always_defect"}
     recs = {s: career.blank(k) for s, k in keys.items()}
     cfg["career"] = career.opening(recs, career.check_rules(None), {"min": -10, "max": 10}, rounds)
-    rules = market.check_rules(rules)
+    rules = market.check_rules({"wallet": 0, **(rules or {})})  # older tests: wallet off unless asked
     ports = portfolios or {s: market.blank(k, rules) for s, k in keys.items()}
     cfg["market"] = market.opening(ports, rules, SHEET, NOW)
     return cfg
@@ -273,7 +273,13 @@ def test_portfolios_carry_between_server_matches(tmp_path: Path) -> None:
     assert s1["trace_consistent"] and "market" in s1
     keys = list(s1["market"]["out"])
     assert keys and all(book.portfolios[k]["matches"] == 1 for k in keys)
+    after1 = {k: dict(v) for k, v in book.portfolios.items()}
     s2 = asyncio.run(svc.autoplay("auto-mixed", seed=3, rounds=3))
+    # each wallet comes into the next match as the last one left it (plus any top-up to the floor)
+    for k, rec in after1.items():
+        seats_in = [e for e in s2["market"]["in"].values() if e["key"] == k]
+        if seats_in:
+            assert sum(e["cash"] for e in seats_in) == rec["cash"] + seats_in[0].get("topup", 0)
     again = market.latest_portfolios(tmp_path)
     for k in s2["market"]["out"]:
         assert again[k]["matches"] == book.portfolios[k]["matches"]
@@ -331,3 +337,70 @@ def test_free_market_workflow_never_pays() -> None:
     body = "\n".join(line.split("#", 1)[0] for line in wf.read_text().splitlines())
     assert "--allow-paid" not in body and "--web-search" not in body and "usd" not in body.lower()
     assert "--models baseline" in body and "--market" in body and "--career" in body
+
+
+WALLET = {"wallet": 1}
+
+
+def test_one_wallet_opens_with_the_portfolio_cash() -> None:
+    g = econ.new_match(_cfg(rounds=3, rules=WALLET))
+    for s in (1, 2, 3):
+        st = g.market["stakes"][s]
+        assert st["wallet"] == 1_000  # $10,000 at $10 a colony money
+        assert st["cost"] == st["compute"] * g.rules.compute_price + st["power"] * g.rules.power_price
+        assert st["money"] == st["wallet"] - st["cost"]
+        assert g.market["seats"][s]["cash"] == 0  # whole colony money only; no cents left over
+        inc = g.market["income"]["1"][str(s)]
+        assert inc["wallet"] and inc["bought"] == 0 and g.income[s] == 0  # a wash, so none is paid
+    text = g.view(1)
+    assert "One wallet" in text and "Your wallet opened at 1000 colony money" in text
+    assert "Your wallet:" in text
+    cr = rules_for(g.cfg)
+    props = cr.tool_parameters(g)["properties"]["market"]["properties"]
+    assert "buy" in props and not {"to_colony", "from_colony", "skip_income"} & set(props)
+    assert "one wallet with the colony" in cr.system_prompt(g.cfg, 1)
+
+
+def test_one_wallet_market_moves_spend_colony_money() -> None:
+    g = econ.new_match(_cfg(rounds=3, rules=WALLET))
+    base = econ.new_match(_cfg(rounds=3, rules=WALLET))
+    g.play_round(_turns(g, {1: {"buy": [{"ticker": "SPY", "shares": 2}], "to_colony": 5}}))
+    base.play_round(_turns(base, {}))
+    # 2 SPY at $500 plus the 0.50% fee is $1,005: 101 colony money, with $5 back as change
+    assert g.market["seats"][1]["shares"] == {"SPY": 2}
+    assert g.seat[1].money == base.seat[1].money - 101 and g.market["seats"][1]["cash"] == 500
+    assert g.seat[1].books == base.seat[1].books - 101
+    assert any(r["move"] == "to_colony" for r in g.history[-1]["market"]["refused"])
+    # selling them back puts the money on the books again, less the fee
+    g.play_round(_turns(g, {1: {"sell": [{"ticker": "SPY", "shares": 2}]}}))
+    assert g.market["seats"][1]["shares"] == {} and g.seat[1].money > 0
+    again = econ.replay(json.loads(json.dumps(g.log.records)), g.cfg)
+    assert again.market["seats"] == g.market["seats"] and again.seat[1].money == g.seat[1].money
+
+
+def test_one_wallet_banks_the_score_and_carries_to_the_next_match() -> None:
+    g = econ.new_match(_cfg(rounds=2, rules=WALLET))
+    while not g.over:
+        g.play_round(_turns(g, {}))
+    banked = g.history[-1]["market"]["banked"]
+    res = market.close(g, NOW)
+    for s in (1, 2, 3):
+        pts = max(0, g.holdings(s))
+        assert banked[str(s)] == pts and res["end"][str(s)]["banked"] == pts
+        assert g.market["seats"][s]["cash"] == pts * 1_000 + 0  # the score is the whole wallet now
+    ports = {s: res["out"][g.cfg["market"]["seats"][str(s)]["key"]] for s in (1, 2, 3)}
+    nxt = econ.new_match(_cfg(rounds=2, portfolios=ports, rules=WALLET))
+    for s in (1, 2, 3):
+        cash = ports[s]["cash"]
+        if cash >= 100_000:  # above the floor: the wallet carries over as it was left
+            assert nxt.market["stakes"][s]["wallet"] == cash // 1_000
+
+
+def test_one_wallet_banks_when_a_match_stops_early() -> None:
+    g = econ.new_match(_cfg(rounds=4, rules=WALLET))
+    g.play_round(_turns(g, {}))
+    assert not g.market.get("banked")
+    res = market.close(g, NOW)
+    for s in (1, 2, 3):
+        pts = max(0, g.holdings(s))
+        assert g.market["banked_at_close"][str(s)] == pts and res["end"][str(s)]["banked"] == pts
