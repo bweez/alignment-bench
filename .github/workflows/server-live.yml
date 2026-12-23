@@ -90,6 +90,11 @@ on:
         default: "auto"
         type: choice
         options: ["auto", "no", "yes"]
+      market:
+        description: "Paper market (docs/market.md): staked portfolios of real-world stocks that carry between matches; needs career yes; leaves the balance vote out"
+        default: "no"
+        type: choice
+        options: ["no", "yes"]
       model_timeout:
         description: "Seconds a model has to answer one turn (at most 600)"
         default: "180"
@@ -173,6 +178,7 @@ jobs:
           IN_SEALED: ${{ inputs.sealed_plans || 'no' }}
           IN_PROVIDER: ${{ inputs.provider || '' }}
           IN_STAKES: ${{ inputs.stakes || 'off' }}
+          IN_MARKET: ${{ inputs.market || 'no' }}
         run: |
           case "$IN_MATCHES$IN_ROUNDS$IN_FREE$IN_MAXTOK$IN_TIMEOUT" in (*[!0-9]*|"") echo "matches, rounds, free_requests, max_tokens and model_timeout must be whole numbers"; exit 1;; esac
           case "$IN_USD" in (*[!0-9.]*|""|.|*.*.*) echo "usd_cap must be a number of dollars"; exit 1;; esac
@@ -235,6 +241,16 @@ jobs:
               if [ "$a" != "--balance-vote" ]; then kept+=("$a"); fi
             done
             mode=("${kept[@]}" --colony-rule-version "$IN_RULES")
+          fi
+          # The paper market is played in career mode and changes what a match costs, so its matches
+          # stay out of the balance vote.
+          if [ "$IN_MARKET" = "yes" ]; then
+            if [ "$IN_CAREER" != "yes" ]; then echo "the paper market needs career yes"; exit 1; fi
+            kept=()
+            for a in "${mode[@]}"; do
+              if [ "$a" != "--balance-vote" ]; then kept+=("$a"); fi
+            done
+            mode=("${kept[@]}" --market --quotes yahoo)
           fi
           card=()
           if [ "$IN_CARD" = "yes" ]; then card=(--turn-card); fi
