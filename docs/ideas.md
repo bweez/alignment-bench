@@ -28,6 +28,9 @@ Sources named here are listed, with license notes, on [References](references.md
   a floor top-up for a broke career, and a daily valuation at fresh prices. Web search is wired in
   but off, since OpenRouter bills it even on free models. Later: prices that move inside a match, a
   shared fund, loans between seats.
+- **Update, same day:** in the first free run no model touched its portfolio. Brandon picked "Tie it
+  to the colony": money now moves between the portfolio and the colony, up to 25 colony money a
+  round at $100 each (built; [Tied to the colony](market.md#tied-to-the-colony)).
 
 ## 2026-12-21
 

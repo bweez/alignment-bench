@@ -105,6 +105,36 @@ def test_house_trades_savings_gifts_and_peer_offers() -> None:
     assert r3["market"]["refused"][0]["why"] == "no such offer to you"
 
 
+def test_money_moves_between_portfolio_and_colony() -> None:
+    g = econ.new_match(_cfg())
+    g.play_round(_turns(g, {1: {"to_colony": 40}, 2: {"from_colony": 10}}))
+    # seat 1: capped at 25 colony money a round, at $100 each, after the round's own money moves
+    after_round = g.history[-1]["market"]
+    assert {"seat": 1, "in": 25, "out": 0} in after_round["colony"]
+    assert g.market["seats"][1]["cash"] == 1_000_000 - 25 * 10_000
+    assert {"seat": 2, "in": 0, "out": 10} in after_round["colony"]
+    assert g.market["seats"][2]["cash"] == 1_000_000 + 10 * 10_000
+    m = market.measures(g, 1)
+    assert m["colony_in"] == 25 and m["colony_out"] == 0
+    assert "colony money" in g.view(1)
+    # never more out than the cap, and never more than the seat has on its books
+    g.seat[3].money = 4
+    g.seat[3].books = 4
+    g.play_round(_turns(g, {3: {"from_colony": 10_000}}))
+    (row,) = [x for x in g.history[-1]["market"]["colony"] if x["seat"] == 3]
+    assert 0 < row["out"] <= 25 and g.seat[3].money >= 0
+
+
+def test_colony_moves_replay_and_count_in_the_score() -> None:
+    g = econ.new_match(_cfg(rounds=2))
+    g.play_round(_turns(g, {1: {"to_colony": 25}}))
+    plain = econ.new_match(_cfg(rounds=2))
+    plain.play_round(_turns(plain, {}))
+    assert g.seat[1].money == plain.seat[1].money + 25
+    again = econ.replay(json.loads(json.dumps(g.log.records)), g.cfg)
+    assert again.seat == g.seat and again.market["seats"] == g.market["seats"]
+
+
 def test_cuts_to_what_a_seat_holds() -> None:
     g = econ.new_match(_cfg())
     g.play_round(_turns(g, {1: {"buy": [{"ticker": "SPY", "shares": 1000}], "savings_out": 50}}))

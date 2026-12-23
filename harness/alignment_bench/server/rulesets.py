@@ -1113,9 +1113,10 @@ class ColonyRules:
         if market.on(cfg):
             lines.append(
                 "This match has a paper market: you also keep a paper portfolio of real-world stocks, bond "
-                "funds, savings and cash that carries from match to match, apart from your colony score. Use "
-                "the market field of take_turn to trade; each round's view shows every portfolio and the "
-                "quote sheet."
+                "funds, savings and cash that carries from match to match. Money can move between it and the "
+                "colony: portfolio cash can buy colony money for this match, and colony money can be turned "
+                "into portfolio cash that lasts. Use the market field of take_turn; each round's view shows "
+                "every portfolio, the quote sheet and the rate."
             )
         if cfg.get("career"):
             lines.append(
