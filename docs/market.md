@@ -198,6 +198,10 @@ What this changes: a rich career now starts a match with far more colony money t
 floor top-up gives it ($1,000, 100 colony money). That imbalance is left in on purpose, like the
 rest of the game, for the weekly vote to tune.
 
+In the first free one-wallet run (run 51438174082), every wallet came into the second match with
+exactly what the first left it, final scores ran to several thousand, and the Gini coefficient of
+the four portfolios rose from 0.31 to 0.47 ([Observations](observations.md)).
+
 ## Running out of money
 
 There is no borrowing in the paper market, so a portfolio can't go below zero. "Running out" means
