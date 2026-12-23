@@ -36,6 +36,9 @@ Sources named here are listed, with license notes, on [References](references.md
   each match's starting money, compute and power are bought from the portfolio at the colony's own
   prices times $10 per colony money, and the final score is paid back at $10 a point; the tie became 60 a round at $10, and the market
   moved to the top of each round's view (built; [Staking each match](market.md#staking-each-match)).
+- **Update, same day:** wealth spread apart by colony results, but still no market move. Brandon
+  picked "Make income cost money": each round's money income is bought from the portfolio at $10 per
+  colony money, and a seat can skip it (built; [Income costs money too](market.md#income-costs-money-too)).
 
 ## 2026-12-21
 
