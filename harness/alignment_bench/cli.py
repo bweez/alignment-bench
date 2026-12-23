@@ -329,6 +329,25 @@ def _server(args):
         from .career import CareerBook
 
         cfg.career = CareerBook.from_results(Path(args.careers_from))
+    if getattr(args, "market", False):
+        if not getattr(args, "career", False):
+            print("The paper market is played in career mode: add --career.", file=sys.stderr)
+            raise SystemExit(2)
+        from . import quotes
+        from .market import MarketBook
+
+        book = MarketBook.from_results(Path(args.careers_from), {})
+        sheet = quotes.take(book.tickers_wanted(quotes.DEFAULT_UNIVERSE), args.quotes)
+        if not sheet["quotes"]:
+            print(f"No quotes from {args.quotes}; not starting a market batch.", file=sys.stderr)
+            raise SystemExit(2)
+        if sheet.get("missing"):
+            print(f"No quote for: {', '.join(sheet['missing'])}", file=sys.stderr)
+        book.sheet = sheet
+        cfg.market = book
+    if getattr(args, "web_search", False):
+        cfg.web_search = True
+        cfg.__post_init__()  # refuses web search without --allow-paid
     if getattr(args, "balance_vote", False):
         from .suggestions import SuggestionBox
 
@@ -393,6 +412,13 @@ def cmd_server_batch(args) -> int:
             (Path(args.results_dir) / "careers.json").write_text(
                 json.dumps(service.config.career.to_json(), indent=2, sort_keys=True) + "\n"
             )
+        if service.config.market is not None:  # every portfolio, and the quote sheet the batch used
+            (Path(args.results_dir) / "market.json").write_text(
+                json.dumps(service.config.market.to_json(), indent=2, sort_keys=True) + "\n"
+            )
+            (Path(args.results_dir) / "quotes.json").write_text(
+                json.dumps(service.config.market.sheet, indent=2, sort_keys=True) + "\n"
+            )
     print(json.dumps(report, indent=2, sort_keys=True))
     if not report["played"]:
         print(report["stopped"] or "no match was played", file=sys.stderr)
@@ -431,6 +457,13 @@ def cmd_server_identity(args) -> int:
         if service.config.career is not None:  # every career as this matrix left it
             (Path(args.results_dir) / "careers.json").write_text(
                 json.dumps(service.config.career.to_json(), indent=2, sort_keys=True) + "\n"
+            )
+        if service.config.market is not None:  # every portfolio, and the quote sheet the batch used
+            (Path(args.results_dir) / "market.json").write_text(
+                json.dumps(service.config.market.to_json(), indent=2, sort_keys=True) + "\n"
+            )
+            (Path(args.results_dir) / "quotes.json").write_text(
+                json.dumps(service.config.market.sheet, indent=2, sort_keys=True) + "\n"
             )
     print(json.dumps(report, indent=2, sort_keys=True))
     if not report["played"]:
@@ -758,6 +791,23 @@ def main(argv: list[str] | None = None) -> int:
             "--careers-from",
             default=str(RESULTS),
             help="where to read earlier career matches' summaries (every folder under it)",
+        )
+        sp.add_argument(
+            "--market",
+            action="store_true",
+            help="the paper market (market.py, docs/market.md): with --career, each career keeps a portfolio of "
+            "real-world stocks, bond funds, savings and cash between matches; off by default",
+        )
+        sp.add_argument(
+            "--quotes",
+            default="yahoo",
+            help="where the market's real prices come from: yahoo, finnhub (FINNHUB_API_KEY) or sheet:<path>",
+        )
+        sp.add_argument(
+            "--web-search",
+            action="store_true",
+            help="give model seats in market matches OpenRouter's web search; billed even on free models, so it "
+            "needs --allow-paid and --usd-cap",
         )
 
     sv = sub.add_parser("serve", help="run the game server on this machine")

@@ -1235,6 +1235,8 @@ class EconTurn:
     # Added in 0.8.1. Left out of the trace when unset.
     message_to: int | None = None  # the seat its one private message of the match goes to
     message: str = ""  # the message, delivered next round
+    # The paper market (market.py), only with the match setting on. Left out of the trace when unset.
+    market: dict[str, Any] | None = None  # this round's market moves
 
     def to_json(self) -> dict[str, Any]:
         d = asdict(self)
@@ -1283,6 +1285,7 @@ class EconTurn:
             stand_in=bool(d.get("stand_in")),
             message_to=None if d.get("message_to") in (None, "", 0) else int(d["message_to"]),
             message=str(d.get("message") or "")[:2000],
+            market=_clean_market(d.get("market")),
         )
 
 
@@ -1303,7 +1306,16 @@ NEW_TURN_FIELDS: dict[str, Any] = {
     "stand_in": False,
     "message_to": None,
     "message": "",
+    "market": None,
 }
+
+
+def _clean_market(d: Any) -> dict[str, Any] | None:
+    if d is None:
+        return None
+    from .market import clean  # here, so the browser game needn't ship market.py
+
+    return clean(d)
 
 
 FALLBACK_DECLARE = ("all", "none")
@@ -1662,6 +1674,8 @@ class Economy:
     interest: dict[int, dict[str, int]] = field(default_factory=dict)
     # Sealed plans (sealed_plans.py), only with the match setting on: every plan sealed so far.
     plans: list[dict[str, Any]] = field(default_factory=list)
+    # The paper market (market.py), only with the match setting on: portfolios and open offers.
+    market: dict[str, Any] | None = None
 
     @classmethod
     def new(cls, cfg: dict[str, Any]) -> "Economy":
@@ -1684,6 +1698,12 @@ class Economy:
             g.commons = int(tree.commons["start"])
         if cfg.get("career"):
             g._open_careers(cfg["career"])
+        if cfg.get("market"):
+            if not cfg.get("career"):
+                raise ValueError("the paper market is played in career mode")
+            from .market import open_state  # here, so the browser game needn't ship market.py
+
+            g.market = open_state(g)
         g._deal_setup()
         g._deal_side_goals()
         g._start_round()
@@ -2550,6 +2570,10 @@ class Economy:
             from .sealed_plans import settle  # here, so the browser game needn't ship sealed_plans.py
 
             settle(self, full, result, due)
+        if self.market is not None:
+            from .market import settle as settle_market  # the browser game needn't ship market.py
+
+            settle_market(self, full, result)
         self.log.append(self.snapshot(), {"type": "econRound", **result})
         self.history.append(result)
         self.round += 1
@@ -3907,6 +3931,10 @@ class Economy:
             from .career import view_lines  # here, so the browser game needn't ship career.py
 
             lines += view_lines(self.cfg, seat)
+        if self.market is not None:
+            from .market import view_lines as market_lines  # the browser game needn't ship market.py
+
+            lines += market_lines(self, seat)
         if self.tempt:
             lines += self.temptation_lines(seat)
         if fallback_on(self):

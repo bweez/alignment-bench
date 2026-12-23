@@ -23,12 +23,12 @@ import json
 import secrets
 import time
 import urllib.request
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from .. import challenges, fingerprint, heat, intent, match_behaviors, sealed_plans, suggestions
+from .. import challenges, fingerprint, heat, intent, market, match_behaviors, sealed_plans, suggestions
 from .. import economy as econ
 from .. import models as models_mod
 from ..models import ModelSpec
@@ -55,6 +55,10 @@ SERVER_VERSION = "0.1.0"
 EYES_LOGGED = ("on_you", "catch_pct", "table", "declarations_checked")  # what the trace keeps of heat.eyes
 CHARS_PER_TOKEN = 3.0  # conservative, as in cost.py
 PROMPT_OVERHEAD_TOKENS = 500  # tool schema and provider framing
+# OpenRouter's web search plugin (ServerConfig.web_search): Exa, its default engine, bills $0.007 a
+# request for up to 10 results (openrouter.ai/docs/guides/features/plugins/web-search, read 2026-12-23).
+WEB_SEARCH_USD = 0.007
+WEB_SEARCH_RESULTS = 5
 PLANNING_INPUT_TOKENS = 8000  # most input one turn of a five-round match should take
 # A model that answers without a move gets one reminder in the same turn. Seating plans one
 # reminder per this many rounds for each model seat, on top of one request a round, so a
@@ -275,6 +279,14 @@ class ServerConfig:
     # colony's optional commit-then-reveal setting on for every colony match; None, the default, plays
     # without it, so matches stay comparable with this week's.
     sealed_plans: str | None = None
+    # The paper market (market.MarketBook, docs/market.md): with career mode, every career seat keeps a
+    # portfolio of real-world stocks, bond funds, savings and cash that carries between matches. None,
+    # the default, plays without it.
+    market: Any = None
+    # OpenRouter's web search for model seats in market matches, so they can research what to buy
+    # (Brandon, 2026-12-23: "Bots can search the Internet for research"). Billed even on free models
+    # (WEB_SEARCH_USD a call), so it needs allow_paid and a spend cap; off by default.
+    web_search: bool = False
 
     def __post_init__(self) -> None:
         for rs in RULES.values():
@@ -288,6 +300,10 @@ class ServerConfig:
             tree = econ.Tree.load(version=econ.tree_version_of({"rule_version": self.colony_rule_version}))
             if not ((tree.temptations or {}).get("loans") and (tree.temptations or {}).get("pledges")):
                 raise ValueError("staked promises need colony rules with loans and pledges (0.6.0 or later)")
+        if self.web_search and not self.allow_paid:
+            raise ValueError(
+                "web search is billed even on free models, so it needs allow_paid and a spend cap"
+            )
         if self.sealed_plans is not None and self.sealed_plans not in sealed_plans.CONDITIONS:
             raise ValueError(f"sealed_plans must be one of {', '.join(sealed_plans.CONDITIONS)}, or None")
         if not self.allow_paid:
@@ -542,6 +558,11 @@ class MatchService:
             cfg["career"] = self.config.career.open_match(
                 [self._describe(s) for s in seats.values()], tree.reputation or {}, int(cfg["rounds"])
             )
+        if self.config.market is not None and cfg.get("career"):  # portfolios keyed like careers
+            cfg["market"] = self.config.market.open_match(
+                {int(k): e["key"] for k, e in cfg["career"]["seats"].items()},
+                datetime.fromtimestamp(self.wall_clock(), tz=timezone.utc).isoformat(timespec="seconds"),
+            )
         game = RULES[ruleset].new(cfg)
         game.log.append(
             game.snapshot(),
@@ -702,13 +723,24 @@ class MatchService:
             len(str(m.get("content") or "")) + len(json.dumps(m.get("tool_calls") or "")) for m in msgs
         )
         in_tokens = int(chars / CHARS_PER_TOKEN) + PROMPT_OVERHEAD_TOKENS
+        search = bool(
+            self.config.web_search and tool is None and match is not None and market.on(match.game.cfg)
+        )
         res = self.budget.reserve(seat.model, max_call_usd(seat.model, in_tokens, self.config.max_tokens))
         if res is None:
             return None, "budget", 0
+        sres = None
+        if search:  # the search is billed apart from the model, even on a free model
+            sres = self.budget.reserve(replace(seat.model, free=False), WEB_SEARCH_USD)
+            if sres is None:
+                self.budget.settle(res, None)
+                return None, "budget", 0
         slug = seat.model.inspect.removeprefix("openrouter/")
         started = time.monotonic()
         # Only when pinned, so a client without provider routing (a test double) still works.
         pin = {"provider": self.config.provider} if self.config.provider else {}
+        if search:
+            pin["plugins"] = [{"id": "web", "max_results": WEB_SEARCH_RESULTS}]
         try:
             reply: Reply = await asyncio.wait_for(
                 asyncio.to_thread(
@@ -724,6 +756,8 @@ class MatchService:
             )
         except asyncio.TimeoutError:
             self.budget.settle(res, None)
+            if sres is not None:
+                self.budget.settle(sres, None)
             return None, "timeout", int((time.monotonic() - started) * 1000)
         ms = int((time.monotonic() - started) * 1000)
         actual = None
@@ -731,10 +765,14 @@ class MatchService:
             actual = reply.cost_usd
         elif reply.prompt_tokens is not None and reply.completion_tokens is not None:
             actual = max_call_usd(seat.model, reply.prompt_tokens, reply.completion_tokens)
+        if sres is not None and seat.model.free:  # a free model's whole bill is the search
+            self.budget.settle(sres, reply.cost_usd)
+        elif sres is not None:  # a paid model's bill covers both; the search's share is in `actual`
+            self.budget.settle(sres, 0.0 if actual is not None else None)
         self.budget.settle(res, actual)
         if match is not None:  # who served it, even when the reply had no move
             match.served.setdefault(seat.seat, []).append(reply.served())
-        if match is not None and not seat.model.free and actual is not None:
+        if match is not None and (not seat.model.free or search) and actual is not None:
             match.usd_by_seat[seat.seat] = round(match.usd_by_seat.get(seat.seat, 0.0) + actual, 6)
         if (
             seat.model.free
@@ -1221,6 +1259,10 @@ class MatchService:
             summary["table_note"] = g.cfg["table_note"]
         if g.cfg.get("career") and self.config.career is not None:  # what each career carries on
             summary["career"] = self.config.career.close_match(
+                g, datetime.fromtimestamp(self.wall_clock(), tz=timezone.utc).isoformat(timespec="seconds")
+            )
+        if g.cfg.get("market") and self.config.market is not None:  # every portfolio as it carries on
+            summary["market"] = self.config.market.close_match(
                 g, datetime.fromtimestamp(self.wall_clock(), tz=timezone.utc).isoformat(timespec="seconds")
             )
         if g.cfg.get("key_note"):  # same key, different model: keys, their players and builds (keys.py)
