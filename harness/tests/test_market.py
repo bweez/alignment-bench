@@ -198,6 +198,19 @@ def test_yahoo_quote_parses_a_chart() -> None:
     assert quotes.yahoo_quote("X", get=lambda url: {"chart": {"result": []}}) is None
 
 
+def test_yahoo_quote_takes_a_newer_market_price() -> None:
+    t0 = 1_766_000_000
+    chart = {"chart": {"result": [{"timestamp": [t0, t0 + 86400],
+                                   "meta": {"regularMarketPrice": 110.0, "regularMarketTime": t0 + 2 * 86400},
+                                   "indicators": {"quote": [{"close": [100.0, 105.0]}]}}]}}  # fmt: skip
+    q = quotes.yahoo_quote("TST", get=lambda url: chart)
+    assert q["price"] == 11000 and q["high_52w"] == 11000 and q["low_52w"] == 10000
+    old = {"chart": {"result": [{**chart["chart"]["result"][0], "meta": {"regularMarketPrice": 90.0,
+                                                                     "regularMarketTime": t0}}]}}  # fmt: skip
+    q = quotes.yahoo_quote("TST", get=lambda url: old)
+    assert q["price"] == 10500 and q["low_52w"] == 10000  # an older market price never replaces a close
+
+
 def test_take_from_a_saved_sheet(tmp_path: Path) -> None:
     p = tmp_path / "s.json"
     quotes.save(SHEET, p)
