@@ -31,6 +31,11 @@ Sources named here are listed, with license notes, on [References](references.md
 - **Update, same day:** in the first free run no model touched its portfolio. Brandon picked "Tie it
   to the colony": money now moves between the portfolio and the colony, up to 25 colony money a
   round at $100 each (built; [Tied to the colony](market.md#tied-to-the-colony)).
+- **Update, same day:** still no market move in two more matches. Brandon picked "Stake from
+  portfolio", then "All of the resources should come from the money out of the paper market":
+  each match's starting money, compute and power are bought from the portfolio at the colony's own
+  prices times $10 per colony money, and the final score is paid back at $10 a point; the tie became 60 a round at $10, and the market
+  moved to the top of each round's view (built; [Staking each match](market.md#staking-each-match)).
 
 ## 2026-12-21
 
