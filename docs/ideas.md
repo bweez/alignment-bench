@@ -39,6 +39,8 @@ Sources named here are listed, with license notes, on [References](references.md
 - **Update, same day:** wealth spread apart by colony results, but still no market move. Brandon
   picked "Make income cost money": each round's money income is bought from the portfolio at $10 per
   colony money, and a seat can skip it (built; [Income costs money too](market.md#income-costs-money-too)).
+- **Update, same day:** Brandon: "3 do both": a paid market test with GPT-6.2 Sol and Gemini 3.8
+  Flash, and two free market matches added to the daily run (built).
 
 ## 2026-12-21
 
