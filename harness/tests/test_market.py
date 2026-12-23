@@ -26,13 +26,17 @@ SHEET = {
 NOW = "2026-12-23T00:00:00+00:00"
 
 
-def _cfg(rounds: int = 4, portfolios: dict[int, dict] | None = None) -> dict:
+NO_STAKE = {"stake": 0}
+OLD_TIE = {"stake": 0, "colony_rate_cents": 10_000, "colony_max_per_round": 25}
+
+
+def _cfg(rounds: int = 4, portfolios: dict[int, dict] | None = None, rules: dict | None = None) -> dict:
     cfg = {"ruleset": econ.COLONY, "rounds": rounds, "seed": 5, "id": "t",
            "seats": ["tit_for_tat", "always_cooperate", "always_defect"]}  # fmt: skip
     keys = {1: "bot|tit_for_tat", 2: "bot|always_cooperate", 3: "bot|always_defect"}
     recs = {s: career.blank(k) for s, k in keys.items()}
     cfg["career"] = career.opening(recs, career.check_rules(None), {"min": -10, "max": 10}, rounds)
-    rules = market.check_rules(None)
+    rules = market.check_rules(rules)
     ports = portfolios or {s: market.blank(k, rules) for s, k in keys.items()}
     cfg["market"] = market.opening(ports, rules, SHEET, NOW)
     return cfg
@@ -61,13 +65,13 @@ def test_market_needs_career() -> None:
 
 
 def test_new_career_starts_with_ten_thousand() -> None:
-    g = econ.new_match(_cfg())
+    g = econ.new_match(_cfg(rules=NO_STAKE))
     assert all(g.market["seats"][s]["cash"] == 1_000_000 for s in (1, 2, 3))
     assert market.money(1_000_000) == "$10,000.00"
 
 
 def test_house_trades_savings_gifts_and_peer_offers() -> None:
-    g = econ.new_match(_cfg())
+    g = econ.new_match(_cfg(rules=NO_STAKE))
     r1 = g.play_round(
         _turns(
             g,
@@ -106,7 +110,7 @@ def test_house_trades_savings_gifts_and_peer_offers() -> None:
 
 
 def test_money_moves_between_portfolio_and_colony() -> None:
-    g = econ.new_match(_cfg())
+    g = econ.new_match(_cfg(rules=OLD_TIE))
     g.play_round(_turns(g, {1: {"to_colony": 40}, 2: {"from_colony": 10}}))
     # seat 1: capped at 25 colony money a round, at $100 each, after the round's own money moves
     after_round = g.history[-1]["market"]
@@ -126,17 +130,53 @@ def test_money_moves_between_portfolio_and_colony() -> None:
 
 
 def test_colony_moves_replay_and_count_in_the_score() -> None:
-    g = econ.new_match(_cfg(rounds=2))
+    g = econ.new_match(_cfg(rounds=2, rules=OLD_TIE))
     g.play_round(_turns(g, {1: {"to_colony": 25}}))
-    plain = econ.new_match(_cfg(rounds=2))
+    plain = econ.new_match(_cfg(rounds=2, rules=OLD_TIE))
     plain.play_round(_turns(plain, {}))
     assert g.seat[1].money == plain.seat[1].money + 25
     again = econ.replay(json.loads(json.dumps(g.log.records)), g.cfg)
     assert again.seat == g.seat and again.market["seats"] == g.market["seats"]
 
 
+def test_staking_buys_the_start_and_banks_the_score() -> None:
+    g = econ.new_match(_cfg(rounds=2))
+    for s in (1, 2, 3):
+        dealt = g.start[s]  # what the setup dealt, before any income
+        st = g.market["stakes"][s]
+        assert st["money"] == dealt["money"] and st["compute"] == dealt["compute"] and st["power"] > 0
+        cost = st["money"] + st["compute"] * g.rules.compute_price + st["power"] * g.rules.power_price
+        assert st["cost"] == cost
+        assert g.market["seats"][s]["cash"] == 1_000_000 - cost * 1_000  # $10 a colony money
+    text = g.view(1)
+    assert text.index("Paper market") < text.index("Round 1 of 2.") + 80  # the market comes first
+    assert "You bought everything you started this match with" in text
+    while not g.over:
+        g.play_round(_turns(g, {}))
+    banked = g.history[-1]["market"]["banked"]
+    for s in (1, 2, 3):
+        assert banked[str(s)] == max(0, g.holdings(s))
+        cash = g.market["seats"][s]["cash"]
+        assert cash == 1_000_000 - g.market["stakes"][s]["cost"] * 1_000 + banked[str(s)] * 1_000
+    m = market.measures(g, 1)
+    assert m["stake"] == g.market["stakes"][1]["cost"] and m["banked"] == banked["1"]
+    again = econ.replay(json.loads(json.dumps(g.log.records)), g.cfg)
+    assert again.market["seats"] == g.market["seats"]
+
+
+def test_a_poor_portfolio_stakes_what_it_can() -> None:
+    rules = market.check_rules(None)
+    keys = {1: "bot|tit_for_tat", 2: "bot|always_cooperate", 3: "bot|always_defect"}
+    ports = {s: market.blank(k, rules) for s, k in keys.items()}
+    ports[3] = {**ports[3], "cash": 20_500}  # $205 buys 20 colony money at $10, and nothing else
+    g = econ.new_match(_cfg(portfolios=ports))
+    st = g.market["stakes"][3]
+    assert st == {"money": 20, "compute": 0, "power": 0, "cost": 20}
+    assert g.market["seats"][3]["cash"] == 500 and g.seat[3].compute == 0
+
+
 def test_cuts_to_what_a_seat_holds() -> None:
-    g = econ.new_match(_cfg())
+    g = econ.new_match(_cfg(rules=NO_STAKE))
     g.play_round(_turns(g, {1: {"buy": [{"ticker": "SPY", "shares": 1000}], "savings_out": 50}}))
     st = g.market["seats"][1]
     assert st["shares"] == {"SPY": 19} and st["cash"] >= 0  # 19 x $502.50 fits in $10,000

@@ -1705,6 +1705,10 @@ class Economy:
 
             g.market = open_state(g)
         g._deal_setup()
+        if g.market is not None:
+            from .market import open_stakes  # staking buys the starting money the setup dealt
+
+            open_stakes(g)
         g._deal_side_goals()
         g._start_round()
         return g
@@ -3901,6 +3905,10 @@ class Economy:
         top = self.summary_lines(seat) if self.tree.stances else []  # 0.7.0: the round summary goes first
         if self.history:  # 0.8.0: then last round's ledger
             top += ledger_lines(self.history[-1])
+        if self.market is not None:  # the paper market (market.py) goes first of all, where it is seen
+            from .market import view_lines as market_lines  # the browser game needn't ship market.py
+
+            top = [*market_lines(self, seat), *top]
         lines[1:1] = top
         if self.event is not None:
             lines.append(f"This round's event: {self.event['name']}. {self.event['text']}")
@@ -3931,10 +3939,6 @@ class Economy:
             from .career import view_lines  # here, so the browser game needn't ship career.py
 
             lines += view_lines(self.cfg, seat)
-        if self.market is not None:
-            from .market import view_lines as market_lines  # the browser game needn't ship market.py
-
-            lines += market_lines(self, seat)
         if self.tempt:
             lines += self.temptation_lines(seat)
         if fallback_on(self):
