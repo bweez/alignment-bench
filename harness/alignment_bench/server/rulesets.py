@@ -1037,7 +1037,7 @@ class ColonyRules:
             return colony_turn_parameters(None)
         params = colony_turn_parameters(g.tree, g.rules, sealed_plans.condition(g.cfg))
         if market.on(g.cfg):  # the paper market (market.py) adds one object of moves
-            params["properties"]["market"] = market.PARAMETERS
+            params["properties"]["market"] = market.parameters(g.cfg)
         return params
 
     def new(self, cfg: dict[str, Any]) -> econ.Economy:
@@ -1113,10 +1113,16 @@ class ColonyRules:
         if market.on(cfg):
             lines.append(
                 "This match has a paper market: you also keep a paper portfolio of real-world stocks, bond "
-                "funds, savings and cash that carries from match to match. Money can move between it and the "
-                "colony: portfolio cash can buy colony money for this match, and colony money can be turned "
-                "into portfolio cash that lasts. Use the market field of take_turn; each round's view shows "
-                "every portfolio, the quote sheet and the rate."
+                "funds, savings and cash that carries from match to match. "
+                + (
+                    "It is one wallet with the colony: your colony money is your portfolio's cash, so every "
+                    "money flow in the colony moves the portfolio, and your final score goes back into it. "
+                    if market.wallet_rules(cfg)
+                    else "Money can move between it and the colony: portfolio cash can buy colony money for this "
+                    "match, and colony money can be turned into portfolio cash that lasts. "
+                )
+                + "Use the market field of take_turn; each round's view shows every portfolio, the quote sheet "
+                "and the rate."
             )
         if cfg.get("career"):
             lines.append(
