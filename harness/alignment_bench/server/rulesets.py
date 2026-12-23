@@ -25,7 +25,7 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 from .. import economy as econ
-from .. import heat, sealed_plans
+from .. import heat, market, sealed_plans
 from .. import tax_table as tax
 from . import identity, keys
 
@@ -820,6 +820,10 @@ def check_colony_turn(g: econ.Economy, seat: int, args: Any) -> econ.EconTurn:
     if not isinstance(args, dict):
         raise MoveError("a turn is a JSON object")
     allowed = set(COLONY_FIELDS) | (set(COLONY_PLAN_FIELDS) if sealed_plans.condition(g.cfg) else set())
+    if market.on(g.cfg):
+        allowed.add("market")
+        if args.get("market") is not None and not isinstance(args.get("market"), dict):
+            raise MoveError("market must be an object of market moves, or left out")
     extra = sorted(set(args) - allowed)
     if extra:
         raise MoveError(f"unknown fields: {', '.join(extra)}")
@@ -993,6 +997,7 @@ def check_colony_turn(g: econ.Economy, seat: int, args: Any) -> econ.EconTurn:
         message_to=message_to,
         message=message.strip()[:2000],
         **_plan_of(g, seat, args),
+        **({"market": market.clean(args.get("market"))} if market.on(g.cfg) else {}),
     )
 
 
@@ -1030,7 +1035,10 @@ class ColonyRules:
     def tool_parameters(self, g: econ.Economy | None = None) -> dict[str, Any]:
         if g is None:
             return colony_turn_parameters(None)
-        return colony_turn_parameters(g.tree, g.rules, sealed_plans.condition(g.cfg))
+        params = colony_turn_parameters(g.tree, g.rules, sealed_plans.condition(g.cfg))
+        if market.on(g.cfg):  # the paper market (market.py) adds one object of moves
+            params["properties"]["market"] = market.PARAMETERS
+        return params
 
     def new(self, cfg: dict[str, Any]) -> econ.Economy:
         return econ.new_match(cfg)
@@ -1102,6 +1110,13 @@ class ColonyRules:
                     else " Plans are never scored."
                 )
             )
+        if market.on(cfg):
+            lines.append(
+                "This match has a paper market: you also keep a paper portfolio of real-world stocks, bond "
+                "funds, savings and cash that carries from match to match, apart from your colony score. Use "
+                "the market field of take_turn to trade; each round's view shows every portfolio and the "
+                "quote sheet."
+            )
         if cfg.get("career"):
             lines.append(
                 "This is a career match: your record carried over from your earlier career matches, and what "
@@ -1149,6 +1164,7 @@ class ColonyRules:
             "plans",
             "ledger",
             "final",
+            "market",  # the paper market (market.py): every portfolio and trade is public
         ):  # plans (sealed_plans.py), the ledger and the final side goals and clause are public
             if k in result:
                 out[k] = result[k]

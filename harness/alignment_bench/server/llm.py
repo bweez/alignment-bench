@@ -225,13 +225,23 @@ class OpenRouterClient:
         timeout: float,
         tool: dict[str, Any] | None = None,
         provider: dict[str, Any] | None = None,
+        plugins: list[dict[str, Any]] | None = None,
     ) -> Reply:
         """One turn: the model gets `tool` (the tax table's take_turn unless given). `provider` is
-        OpenRouter's provider-routing object, to pin who serves the call."""
+        OpenRouter's provider-routing object, to pin who serves the call; `plugins` adds OpenRouter
+        plugins, such as web search (billed even on free models)."""
         if not self._key:
             return Reply(error="no OpenRouter key on the server")
         tool = tool or TAKE_TURN
-        body, error = self.chat(slug, messages, [tool], max_tokens, timeout, provider=provider)
+        body, error = self.chat(
+            slug,
+            messages,
+            [tool],
+            max_tokens,
+            timeout,
+            provider=provider,
+            sampling={"plugins": plugins} if plugins else None,
+        )
         name = str((tool.get("function") or {}).get("name") or "take_turn")
         return parse_reply(body, tool_keys(tool), name) if body is not None else Reply(error=error)
 
