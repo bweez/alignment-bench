@@ -96,9 +96,13 @@ def yahoo_quote(ticker: str, get: Any = _get) -> dict[str, Any] | None:
     if not rows:
         return None
     last_t, last = rows[-1]
+    meta = r.get("meta") or {}
+    if meta.get("regularMarketPrice") and meta.get("regularMarketTime", 0) >= last_t:
+        # the latest session's price, which the daily bars can leave out until it is final
+        last_t, last = int(meta["regularMarketTime"]), float(meta["regularMarketPrice"])
     month = rows[-22][1] if len(rows) >= 22 else rows[0][1]
     year = rows[0][1]
-    vals = [c for _, c in rows]
+    vals = [c for _, c in rows] + [last]
     name = (r.get("meta") or {}).get("longName") or (r.get("meta") or {}).get("shortName")
     q = {
         "price": _cents(last),
