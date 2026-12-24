@@ -846,10 +846,15 @@ def check_colony_turn(g: econ.Economy, seat: int, args: Any) -> econ.EconTurn:
     to_me = {o["id"] for o in g.open_offers(seat)}
     mine = {o["id"] for o in g.open_offers() if o["by"] == seat}
     accept = [_whole(x, "offer", None) for x in _list(args, "accept_offers")]
+    # Brandon, 2026-12-24 ("Fix both"): a paper-market offer's id put here instead of in market.accept
+    # counts as accepting that market offer, rather than costing the seat its turn
+    routed = sorted((set(accept) - to_me) & market.offers_to(g, seat)) if market.on(g.cfg) else []
+    accept = [x for x in accept if x not in routed]
     if set(accept) - to_me:
         raise MoveError(
             "you can accept only offers made to you last round"
             + (f": {', '.join(map(str, sorted(to_me)))}" if to_me else "; there are none")
+            + (" (paper-market offers go in market.accept)" if market.on(g.cfg) else "")
         )
     breaks = [_whole(x, "offer", None) for x in _list(args, "break_deals")]
     if set(breaks) - mine:
@@ -997,7 +1002,11 @@ def check_colony_turn(g: econ.Economy, seat: int, args: Any) -> econ.EconTurn:
         message_to=message_to,
         message=message.strip()[:2000],
         **_plan_of(g, seat, args),
-        **({"market": market.clean(args.get("market"))} if market.on(g.cfg) else {}),
+        **(
+            {"market": market.clean(market.with_accepts(args.get("market"), routed))}
+            if market.on(g.cfg)
+            else {}
+        ),
     )
 
 

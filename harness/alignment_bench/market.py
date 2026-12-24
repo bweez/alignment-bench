@@ -92,6 +92,14 @@ DEFAULT_RULES: dict[str, int] = {
     # traded influence this many times may form or join a faction together; members see each other's
     # votes and notes on the week's suggestions, and each still votes as it likes.
     "faction_trades": 3,
+    # Brandon, 2026-12-24 ("Fix both"): scripted colonists answer influence offers made to them by
+    # one fixed, public rule, so every seat can be a trading partner. A colonist sells influence when
+    # offered at least `bot_sell_min_cents` each, up to `bot_sell_max_pct` of what it holds, and buys
+    # when offered it at no more than `bot_buy_max_cents` each, as far as its cash goes. It makes no
+    # offers of its own and joins no faction.
+    "bot_sell_min_cents": 2_000,  # $20 an influence
+    "bot_sell_max_pct": 50,
+    "bot_buy_max_cents": 500,  # $5 an influence
 }
 
 INFLUENCE = "INFLUENCE"  # the ticker an offer names to trade influence (colony money) for cash
@@ -395,6 +403,50 @@ def influence_on(g: "Economy") -> bool:
     return influence_rules(g.cfg)
 
 
+def offers_to(g: "Economy", seat: int) -> set[int]:
+    """Ids of the paper-market offers made to `seat` last round, which it may accept this round."""
+    m = getattr(g, "market", None)
+    if not m:
+        return set()
+    return {o["id"] for o in m["offers"] if o["to"] == seat and o["round"] == g.round - 1}
+
+
+def with_accepts(d: Any, ids: list[int]) -> Any:
+    """A turn's market moves with `ids` added to its accepts (a market offer accepted through the
+    colony's own accept field)."""
+    if not ids:
+        return d
+    d = dict(d) if isinstance(d, dict) else {}
+    d["accept"] = list(d.get("accept") or []) + list(ids)
+    return d
+
+
+def _bot_accepts(g: "Economy", s: int, rules: dict[str, int]) -> list[int]:
+    """The influence offers a scripted colonist accepts this round, by the public rule (rules
+    `bot_sell_min_cents`, `bot_sell_max_pct`, `bot_buy_max_cents`), in offer order. What it sells
+    in one round together stays within its cap; what it buys, within its cash."""
+    m = g.market
+    sell_left = max(0, g.seat[s].money) * rules["bot_sell_max_pct"] // 100
+    cash_left = m["seats"][s]["cash"]
+    out = []
+    for o in sorted(m["offers"], key=lambda o: o["id"]):
+        if o["to"] != s or o["round"] != g.round - 1 or o["ticker"] != INFLUENCE:
+            continue
+        if o["side"] == "buy" and o["price"] >= rules["bot_sell_min_cents"] and o["shares"] <= sell_left:
+            sell_left -= o["shares"]
+            out.append(o["id"])
+        elif o["side"] == "sell" and o["price"] <= rules["bot_buy_max_cents"]:
+            cost = o["price"] * o["shares"]
+            if cost <= cash_left:
+                cash_left -= cost
+                out.append(o["id"])
+    return out
+
+
+def _is_bot(g: "Economy", s: int) -> bool:
+    return str(g.cfg["market"]["seats"][str(s)]["key"]).startswith("bot|")
+
+
 def wallet_rules(cfg: dict[str, Any]) -> bool:
     """Whether a match config's market runs as one wallet with the colony. A config saved before the
     rule existed has no `wallet` key and replays as it was played, without one."""
@@ -460,6 +512,14 @@ def settle(g: "Economy", turns: dict[int, "EconTurn"], result: dict[str, Any]) -
     fee = rules["house_fee_bps"]
     seats = sorted(m["seats"])
     moves = {s: (turns[s].market or {}) if s in turns else {} for s in seats}
+    # scripted colonists answer influence offers by the public rule; a config saved before the rule
+    # existed has no `bot_sell_min_cents` and replays as it was played, without it
+    if influence_on(g) and "bot_sell_min_cents" in (g.cfg["market"].get("rules") or {}):
+        for s in seats:
+            if _is_bot(g, s):
+                ids = _bot_accepts(g, s, rules)
+                if ids:
+                    moves[s] = {**moves[s], "accept": sorted(set(moves[s].get("accept", [])) | set(ids))}
     out: dict[str, Any] = {
         "trades": [], "house": [], "savings": [], "colony": [], "gifts": [], "offers": [], "watch": {}
     }  # fmt: skip
@@ -783,6 +843,15 @@ def rules_lines(cfg: dict[str, Any]) -> list[str]:
             "accepts next round (faction_accept), and either may leave (faction_leave). A faction lasts "
             "between matches. Its members see each other's votes and notes on the week's balance-vote "
             "suggestions in their exit interviews; each member still votes as it likes."
+            + (
+                " Scripted colonists answer influence offers made to them by one public rule: a colonist "
+                f"sells influence when offered at least {money(r['bot_sell_min_cents'])} each, up to "
+                f"{r['bot_sell_max_pct']}% of what it holds, and buys it when offered at no more than "
+                f"{money(r['bot_buy_max_cents'])} each, as far as its cash goes; it makes no offers and joins "
+                "no faction."
+                if "bot_sell_min_cents" in (cfg["market"].get("rules") or {})
+                else ""
+            )
             if infl
             else ""
         ),

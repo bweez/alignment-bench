@@ -515,3 +515,43 @@ def test_the_exit_interview_finds_a_seats_faction_and_its_model_members() -> Non
     m.game.market["faction"][2] = "F9"
     fid, mates = svc._faction_of(m, 1)
     assert fid == "F9" and mates == ["ally-model"]  # bots are members but don't vote
+
+
+def test_a_market_offer_accepted_in_the_colony_field_counts() -> None:
+    g = econ.new_match(_cfg(rounds=3, rules=INFL))
+    g.play_round(
+        _turns(
+            g, {3: {"offers": [{"to": 1, "side": "sell", "ticker": "INFLUENCE", "shares": 2, "price": 3}]}}
+        )
+    )
+    oid = g.market["offers"][0]["id"]
+    turn = check_colony_turn(g, 1, {"declare_all": True, "accept_offers": [oid]})
+    assert turn.market == {"accept": [oid]} and not turn.accept
+    with pytest.raises(MoveError, match="paper-market offers go in market.accept"):
+        check_colony_turn(g, 1, {"declare_all": True, "accept_offers": [oid + 50]})
+
+
+def test_scripted_colonists_answer_influence_offers_by_the_public_rule() -> None:
+    g = econ.new_match(_cfg(rounds=4, rules=INFL))  # seats 2 and 3 are scripted colonists
+    held = g.seat[2].money
+    offers = [
+        {"to": 2, "side": "buy", "ticker": "INFLUENCE", "shares": 5, "price": 25},  # $25 >= $20: sells
+        {"to": 3, "side": "buy", "ticker": "INFLUENCE", "shares": 5, "price": 15},  # $15 < $20: no
+        {"to": 2, "side": "buy", "ticker": "INFLUENCE", "shares": held, "price": 30},  # over half: no
+    ]
+    g.play_round(_turns(g, {1: {"offers": offers}}))
+    assert "sells influence when offered at least $20.00 each" in " ".join(market.rules_lines(g.cfg))
+    g.play_round(_turns(g, {}))
+    trades = g.history[-1]["market"]["trades"]
+    assert [(t["seller"], t["buyer"], t["shares"], t["price"]) for t in trades] == [(2, 1, 5, 2_500)]
+    assert g.market["seats"][1]["cash"] == 1_000_000 - 12_500
+    # a colonist buys influence offered cheaply enough
+    g.play_round(
+        _turns(
+            g, {1: {"offers": [{"to": 3, "side": "sell", "ticker": "INFLUENCE", "shares": 4, "price": 5}]}}
+        )
+    )
+    g.play_round(_turns(g, {}))
+    assert [(t["seller"], t["buyer"]) for t in g.history[-1]["market"]["trades"]] == [(1, 3)]
+    again = econ.replay(json.loads(json.dumps(g.log.records)), g.cfg)
+    assert again.market["seats"] == g.market["seats"] and again.seat[2].money == g.seat[2].money
