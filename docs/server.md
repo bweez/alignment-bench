@@ -371,7 +371,7 @@ Measured on the two matches of run 51514177958 (replayed from their traces; the 
 offers and register), the card a seat reads each round fell from a mean of 14,495 characters to
 6,283 (57% shorter) over rounds 2 to 6; the full first view is about 38,000. In the first free check (run
 51526884614, two Nemotrons), each later turn's input, as the provider counted it, grew about 2,100
-tokens a round instead of about 4,750, so round 6 read 37% less; neither model called `look_up`
+tokens a round instead of about 4,800, so round 6 read 37% less; neither model called `look_up`
 ([Observations](observations.md)).
 
 It is the default from 2026-12-28 (UTC), the first day of the 2026-W53 vote week, the way the turn
