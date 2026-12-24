@@ -27,7 +27,7 @@ permissions:
   contents: write  # to commit results to main
 
 concurrency:
-  group: market-free
+  group: paper-market  # shared with daily-free-matches.yml: both carry paper-market portfolios on, so they never overlap
   cancel-in-progress: false
 
 jobs:

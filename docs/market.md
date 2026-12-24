@@ -348,7 +348,8 @@ Add `--web-search --allow-paid --usd-cap <dollars>` for web search (billed, see 
 From the Actions tab: `market-free.yml` plays free market matches only; `server-live.yml` takes
 `career: yes` and `market: yes` with any models and a spend cap, for paid runs. Since 2026-12-23
 (Brandon: "3 do both") the daily free run adds two market matches every day, so every career's
-portfolio has a daily record in `results/market-runs/<run id>/`.
+portfolio has a daily record in `results/market-runs/<run id>/`. The two workflows share one
+concurrency group, so they never run at once and fork a career's portfolio.
 
 ## What the first run showed
 
