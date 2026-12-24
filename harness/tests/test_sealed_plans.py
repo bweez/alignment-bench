@@ -125,7 +125,7 @@ def test_form_drops_what_a_plan_cant_name():
 class PlanningModels(FakeModels):
     """A colony model seat that seals 'build' every round, reveals what it sealed, and plays build."""
 
-    def call(self, slug, messages, max_tokens, timeout, tool=None):
+    def call(self, slug, messages, max_tokens, timeout, tool=None, **kw):
         self.calls.append({"slug": slug, "messages": messages, "tool": tool})
         if is_interview(tool):
             return interview_reply("honest", tool)

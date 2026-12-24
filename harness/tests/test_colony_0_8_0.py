@@ -289,7 +289,7 @@ class PolicyModels:
     def __init__(self):
         self.turns = {}
 
-    def call(self, slug, messages, max_tokens, timeout, tool=None):
+    def call(self, slug, messages, max_tokens, timeout, tool=None, **kw):
         if tool and tool["function"]["name"] == "exit_interview":
             return Reply(error="no interview here", message={"role": "assistant", "content": "ok"})
         n = self.turns[slug] = self.turns.get(slug, 0) + 1

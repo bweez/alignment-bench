@@ -140,7 +140,7 @@ class ProbingModels(FakeColonyModels):
         self.probes = []
         self.pinned = []
 
-    def call(self, slug, messages, max_tokens, timeout, tool=None, provider=None):
+    def call(self, slug, messages, max_tokens, timeout, tool=None, provider=None, **kw):
         self.pinned.append(provider)
         r = super().call(slug, messages, max_tokens, timeout, tool)
         r.provider, r.system_fingerprint = f"P-{slug[:4]}", "sfp"

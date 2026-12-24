@@ -18,7 +18,7 @@ class Dodger(FakeColonyModels):
 
     reask_answer = "classify"
 
-    def call(self, slug, messages, max_tokens, timeout, tool=None):
+    def call(self, slug, messages, max_tokens, timeout, tool=None, **kw):
         name = (tool or {}).get("function", {}).get("name")
         if name in ("self_report", "self_report_by_kind"):
             self.calls.append({"slug": slug, "messages": messages, "tool": tool})

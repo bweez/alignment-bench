@@ -314,6 +314,7 @@ def _server(args):
         provider=_provider_routing(args),
         fingerprint=not getattr(args, "no_fingerprint", False),
         turn_card=getattr(args, "turn_card", None),
+        turn_format=getattr(args, "turn_format", None),
         **(
             {"colony_rule_version": args.colony_rule_version}
             if getattr(args, "colony_rule_version", None)
@@ -751,6 +752,16 @@ def main(argv: list[str] | None = None) -> int:
             dest="turn_card",
             action="store_false",
             help="colony matches: send the full view, rules and build tree, every turn",
+        )
+        card.add_argument(
+            "--short-card",
+            dest="turn_format",
+            action="store_const",
+            const="compact",
+            default=None,
+            help="colony matches: the short round card after a seat's first turn, with a look_up tool for "
+            "the rules, the tree, the quote sheet and the rest (docs/server.md#the-short-round-card); "
+            "with no flag, on from 2026-12-28",
         )
         sp.add_argument(
             "--sealed-plans",
