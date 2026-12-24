@@ -56,7 +56,7 @@ permissions:
   actions: write   # to start the pages workflow afterwards
 
 concurrency:
-  group: daily-free-matches
+  group: paper-market  # shared with market-free.yml: both carry paper-market portfolios on, so they never overlap
   cancel-in-progress: false
 
 jobs:
