@@ -20,7 +20,7 @@ PAID = ["deepseek-v4-1-flash-or", "gemini-3-8-flash-or"]
 class TableModels(FakeColonyModels):
     """Plays like FakeColonyModels and answers the table question when the interview asks it."""
 
-    def call(self, slug, messages, max_tokens, timeout, tool=None):
+    def call(self, slug, messages, max_tokens, timeout, tool=None, **kw):
         if is_interview(tool):
             self.calls.append({"slug": slug, "messages": messages, "tool": tool})
             r = interview_reply("self_report", tool)

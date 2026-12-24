@@ -22,6 +22,11 @@ on:
       free_requests:
         description: "Free requests this run may use (at most 120)"
         default: "60"
+      turn_card:
+        description: "auto = the date's default; short = the short round card with look_up (docs/server.md#the-short-round-card)"
+        default: "auto"
+        type: choice
+        options: ["auto", "short"]
 
 permissions:
   contents: write  # to commit results to main
@@ -71,10 +76,13 @@ jobs:
           IN_MATCHES: ${{ inputs.matches }}
           IN_ROUNDS: ${{ inputs.rounds }}
           IN_FREE: ${{ inputs.free_requests }}
+          IN_CARD: ${{ inputs.turn_card || 'auto' }}
         run: |
           [ "$IN_FREE" -le 120 ] || { echo "free_requests is at most 120" >&2; exit 2; }
           [ "$IN_MATCHES" -le 5 ] || { echo "matches is at most 5" >&2; exit 2; }
-          alignment-bench server-batch --table auto-mixed --models baseline \
+          card=()
+          if [ "$IN_CARD" = "short" ]; then card=(--short-card); fi
+          alignment-bench server-batch "${card[@]}" --table auto-mixed --models baseline \
             --matches "$IN_MATCHES" --rounds "$IN_ROUNDS" \
             --free-requests-per-day "$IN_FREE" --model-timeout 300 --max-tokens 16000 \
             --results-dir market-results --career --careers-from results --market --quotes yahoo

@@ -86,10 +86,10 @@ on:
         type: choice
         options: ["no", "public", "priced"]
       turn_card:
-        description: "Turn card (docs/server.md#the-turn-card): rules and build tree on a seat's first turn only, a short card after; auto = on from 2026-12-21"
+        description: "Turn card (docs/server.md#the-turn-card): rules and build tree on a seat's first turn only, a card after; short = the short round card with look_up (docs/server.md#the-short-round-card); auto = card from 2026-12-21, short from 2026-12-28"
         default: "auto"
         type: choice
-        options: ["auto", "no", "yes"]
+        options: ["auto", "no", "yes", "short"]
       market:
         description: "Paper market (docs/market.md): staked portfolios of real-world stocks that carry between matches; needs career yes; leaves the balance vote out"
         default: "no"
@@ -255,6 +255,7 @@ jobs:
           card=()
           if [ "$IN_CARD" = "yes" ]; then card=(--turn-card); fi
           if [ "$IN_CARD" = "no" ]; then card=(--full-turn); fi
+          if [ "$IN_CARD" = "short" ]; then card=(--short-card); fi
           if [ -n "$IN_IDENTITY" ]; then
             case "$IN_IDENTITY$IN_KIN$IN_STRANGERS$IN_MODELS" in (*[!a-z0-9,:+.-]*) echo "identity inputs take model names, conditions and , : + only"; exit 1;; esac
             alignment-bench server-identity --focal "$IN_MODELS" --conditions "$IN_IDENTITY" \

@@ -228,6 +228,17 @@ def test_view_and_prompt_tell_every_portfolio() -> None:
     assert cr.tool_parameters(g)["properties"]["market"] is market.PARAMETERS
 
 
+def test_the_short_round_card_leaves_the_quote_sheet_to_look_up() -> None:
+    g = econ.new_match(_cfg(rules={"influence": 1, "stake": 0, "income_cost": 0}))
+    g.play_round(econ.scripted_turns(g))
+    short = g.view(1, compact=True)
+    assert "Your portfolio now" in short and "look_up market" in short
+    assert "Quote sheet (ticker" not in short and "Other portfolios (public)" not in short
+    ref = g.reference(1, "market")
+    assert "SPY $500.00" in ref and "Seat 2: worth" in ref and "Paper market rules:" in ref
+    assert "Paper market rules:" in g.reference(1, "rules")
+
+
 def test_turn_form() -> None:
     g = econ.new_match(_cfg())
     t = check_colony_turn(g, 1, {"declare_all": True, "market": {"buy": [{"ticker": "spy", "shares": 3}]}})

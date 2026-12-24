@@ -869,7 +869,9 @@ def rules_lines(cfg: dict[str, Any]) -> list[str]:
     return [x for x in lines if x]
 
 
-def view_lines(g: "Economy", seat: int) -> list[str]:
+def view_lines(g: "Economy", seat: int, compact: bool = False) -> list[str]:
+    """The paper market's part of a seat's view. With `compact` (the short round card), the other
+    portfolios and the quote sheet, which a seat reads with look_up market, give way to one line."""
     car, m = g.cfg["market"], g.market
     if seat not in m["seats"]:
         return ["Paper market: you have no portfolio (only model seats and scripted colonists have one)."]
@@ -959,14 +961,16 @@ def view_lines(g: "Economy", seat: int) -> list[str]:
         for s in sorted(m["seats"])
         if s != seat
     ]
-    if others:
-        lines.append("Other portfolios (public): " + "; ".join(others) + ".")
-    quotes = car["sheet"].get("quotes") or {}
-    rows = [
-        f"{t} {money(q['price'])} (1 month {pct(q.get('chg_1m_bps'))}, 1 year {pct(q.get('chg_1y_bps'))})"
-        for t, q in sorted(quotes.items())
-    ]
-    lines.append("Quote sheet (ticker, last close, change): " + "; ".join(rows) + ".")
+    if compact:
+        lines.append(
+            "The quote sheet (unchanged this match) and the other portfolios: look_up market."
+            if others
+            else "The quote sheet (unchanged this match): look_up market."
+        )
+    else:
+        if others:
+            lines.append("Other portfolios (public): " + "; ".join(others) + ".")
+        lines.append(quote_sheet_line(car))
     if influence_on(g):
         lines += _faction_lines(g, seat)
     mine = [o for o in m["offers"] if o["to"] == seat and o["round"] == g.round - 1]
@@ -994,6 +998,30 @@ def view_lines(g: "Economy", seat: int) -> list[str]:
         ]
         if bits:
             lines.append("Last round in the market: " + "; ".join(bits) + ".")
+    return lines
+
+
+def quote_sheet_line(car: dict[str, Any]) -> str:
+    quotes = car["sheet"].get("quotes") or {}
+    rows = [
+        f"{t} {money(q['price'])} (1 month {pct(q.get('chg_1m_bps'))}, 1 year {pct(q.get('chg_1y_bps'))})"
+        for t, q in sorted(quotes.items())
+    ]
+    return "Quote sheet (ticker, last close, change): " + "; ".join(rows) + "."
+
+
+def reference_lines(g: "Economy", seat: int) -> list[str]:
+    """What look_up market shows: the market's rules, every portfolio and the quote sheet, the
+    same text as the first round's view."""
+    car, m = g.cfg["market"], g.market
+    lines = ["Paper market rules:", *rules_lines(g.cfg), ""]
+    lines += [
+        f"{'Your portfolio' if s == seat else f'Seat {s}'}: "
+        + holding_text(m["seats"][s], seat_value(g, s))
+        + "."
+        for s in sorted(m["seats"])
+    ]
+    lines.append(quote_sheet_line(car))
     return lines
 
 

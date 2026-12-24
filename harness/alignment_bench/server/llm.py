@@ -226,17 +226,19 @@ class OpenRouterClient:
         tool: dict[str, Any] | None = None,
         provider: dict[str, Any] | None = None,
         plugins: list[dict[str, Any]] | None = None,
+        extra_tools: list[dict[str, Any]] | None = None,
     ) -> Reply:
         """One turn: the model gets `tool` (the tax table's take_turn unless given). `provider` is
         OpenRouter's provider-routing object, to pin who serves the call; `plugins` adds OpenRouter
-        plugins, such as web search (billed even on free models)."""
+        plugins, such as web search (billed even on free models). `extra_tools` are offered beside
+        it (the short round card's look_up); a call to one is left in the reply's message."""
         if not self._key:
             return Reply(error="no OpenRouter key on the server")
         tool = tool or TAKE_TURN
         body, error = self.chat(
             slug,
             messages,
-            [tool],
+            [tool, *(extra_tools or [])],
             max_tokens,
             timeout,
             provider=provider,

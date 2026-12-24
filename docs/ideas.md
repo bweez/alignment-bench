@@ -10,6 +10,21 @@ next step), **later** (worth doing, not scheduled), **dropped**.
 
 Sources named here are listed, with license notes, on [References](references.md).
 
+## 2026-12-24
+
+### A short round card, with the rules and the quote sheet on demand
+
+- **From:** GPT-6.2 Sol's exit interviews in the paid market runs (51497161043, 51514177958): "Make
+  the round card a compact summary of what changed, with the full rules, build tree, and quote
+  sheet available on demand." Gemini 3.8 Flash found the market hard to use. Brandon: "Shorter
+  round card".
+- **What it would test:** whether a shorter prompt, with everything still reachable, changes what
+  seats do: fewer lost turns, more use of the market and influence, or none of that.
+- **Status:** built ([The short round card](server.md#the-short-round-card)): later turns keep only
+  what changes or needs a decision, and a `look_up` tool shows any part of the full view. About 57%
+  fewer characters a round. Default from 2026-12-28. Later: a card that names only what changed
+  since last round, if seats still find it long.
+
 ## 2026-12-23
 
 ### A paper market of real-world stocks that follows a model between matches
