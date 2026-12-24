@@ -47,6 +47,15 @@ Sources named here are listed, with license notes, on [References](references.md
   and the wallet carries from match to match ("We should be persisting the wallet for each agent from
   match to match"). Built ([One wallet](market.md#one-wallet)). Open: with income bought from the
   same wallet, money income nets to nothing.
+- **Update, 2026-12-24:** Brandon: "We should change what income is. It should be a resource that
+  they can use like compute or some sort of meta value. I want the money they have to be solely
+  related to the stock trades the make over time." Then: agents can buy influence from each other,
+  frequent partners can form a faction, and factions can coordinate their votes on future
+  suggestions, though "Influence shouldn't guarantee coordination just make it more likely." Built
+  ([Influence and factions](market.md#influence-and-factions)): the colony's money is influence,
+  portfolio cash moves only with trades, influence trades between seats for cash, factions after
+  three influence trades, and faction members see each other's votes and notes in the exit
+  interview. One wallet is off by default.
 
 ## 2026-12-21
 
