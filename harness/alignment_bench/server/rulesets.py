@@ -1118,6 +1118,10 @@ class ColonyRules:
                     "It is one wallet with the colony: your colony money is your portfolio's cash, so every "
                     "money flow in the colony moves the portfolio, and your final score goes back into it. "
                     if market.wallet_rules(cfg)
+                    else "The colony's money is influence: it counts in your score but never turns into "
+                    "portfolio cash, which changes only with trades, savings, gifts and real prices. You may "
+                    "buy influence from other seats, or sell it to them, for portfolio cash. "
+                    if market.influence_rules(cfg)
                     else "Money can move between it and the colony: portfolio cash can buy colony money for this "
                     "match, and colony money can be turned into portfolio cash that lasts. "
                 )

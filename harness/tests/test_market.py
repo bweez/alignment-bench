@@ -37,7 +37,9 @@ def _cfg(rounds: int = 4, portfolios: dict[int, dict] | None = None, rules: dict
     keys = {1: "bot|tit_for_tat", 2: "bot|always_cooperate", 3: "bot|always_defect"}
     recs = {s: career.blank(k) for s, k in keys.items()}
     cfg["career"] = career.opening(recs, career.check_rules(None), {"min": -10, "max": 10}, rounds)
-    rules = market.check_rules({"wallet": 0, **(rules or {})})  # older tests: wallet off unless asked
+    rules = market.check_rules(
+        {"wallet": 0, "influence": 0, "stake": 1, "income_cost": 1, **(rules or {})}
+    )  # older tests: wallet off unless asked
     ports = portfolios or {s: market.blank(k, rules) for s, k in keys.items()}
     cfg["market"] = market.opening(ports, rules, SHEET, NOW)
     return cfg
@@ -339,7 +341,7 @@ def test_free_market_workflow_never_pays() -> None:
     assert "--models baseline" in body and "--market" in body and "--career" in body
 
 
-WALLET = {"wallet": 1}
+WALLET = {"wallet": 1, "stake": 0, "income_cost": 1}
 
 
 def test_one_wallet_opens_with_the_portfolio_cash() -> None:
@@ -404,3 +406,112 @@ def test_one_wallet_banks_when_a_match_stops_early() -> None:
     for s in (1, 2, 3):
         pts = max(0, g.holdings(s))
         assert g.market["banked_at_close"][str(s)] == pts and res["end"][str(s)]["banked"] == pts
+
+
+INFL = {"influence": 1, "stake": 0, "income_cost": 0}
+
+
+def test_influence_is_default_and_apart_from_the_portfolio() -> None:
+    assert market.DEFAULT_RULES["influence"] == 1 and not market.DEFAULT_RULES["wallet"]
+    g = econ.new_match(_cfg(rounds=2, rules=INFL))
+    assert g.market["stakes"] == {} and all(g.income[s] > 0 for s in (1, 2, 3))  # income is free influence
+    assert all(g.market["seats"][s]["cash"] == 1_000_000 for s in (1, 2, 3))
+    cr = rules_for(g.cfg)
+    text = g.view(1)
+    assert "the colony's money is influence" in text and "Staking" not in text
+    props = cr.tool_parameters(g)["properties"]["market"]["properties"]
+    assert not {"to_colony", "from_colony", "skip_income"} & set(props)
+    assert "money is influence" in cr.system_prompt(g.cfg, 1)
+    g.play_round(_turns(g, {1: {"to_colony": 5}, 2: {"from_colony": 5}}))
+    assert {r["move"] for r in g.history[-1]["market"]["refused"]} >= {"to_colony", "from_colony"}
+    while not g.over:
+        g.play_round(_turns(g, {}))
+    assert "banked" not in g.history[-1]["market"]  # the score never pays into the portfolio
+    assert all(g.market["seats"][s]["cash"] == 1_000_000 for s in (1, 2, 3))
+
+
+def test_influence_trades_between_seats_for_cash_and_counts_by_career() -> None:
+    g = econ.new_match(_cfg(rounds=3, rules=INFL))
+    base = econ.new_match(_cfg(rounds=3, rules=INFL))
+    g.play_round(
+        _turns(
+            g, {1: {"offers": [{"to": 2, "side": "sell", "ticker": "influence", "shares": 10, "price": 5}]}}
+        )
+    )
+    base.play_round(_turns(base, {}))
+    assert "it would sell 10 influence to you at $5.00 each ($50.00 in all)" in g.view(2)
+    g.play_round(_turns(g, {2: {"accept": [1]}}))
+    base.play_round(_turns(base, {}))
+    t = g.history[-1]["market"]["trades"][0]
+    assert t["ticker"] == market.INFLUENCE and t["seller"] == 1 and t["buyer"] == 2
+    assert g.seat[1].money == base.seat[1].money - 10 and g.seat[2].money == base.seat[2].money + 10
+    assert g.market["seats"][1]["cash"] == 1_005_000 and g.market["seats"][2]["cash"] == 995_000
+    assert "seat 1 sold 10 influence to seat 2 at $5.00 each" in g.view(3)
+    again = econ.replay(json.loads(json.dumps(g.log.records)), g.cfg)
+    assert again.seat[1].money == g.seat[1].money and again.market["seats"] == g.market["seats"]
+    while not g.over:
+        g.play_round(_turns(g, {}))
+    res = market.close(g, NOW)
+    assert res["end"]["2"]["influence_bought"] == 10 and res["end"]["1"]["influence_got"] == 5_000
+    assert res["out"]["bot|tit_for_tat"]["influence_trades"] == {"bot|always_cooperate": 1}
+    assert res["out"]["bot|always_cooperate"]["influence_trades"] == {"bot|tit_for_tat": 1}
+    assert res["table"]["influence_traded"] == 10
+    ports = {s: res["out"][g.cfg["market"]["seats"][str(s)]["key"]] for s in (1, 2, 3)}
+    nxt = market.opening(ports, market.check_rules(INFL), SHEET, NOW)
+    assert nxt["seats"]["1"]["influence_trades"] == {"bot|always_cooperate": 1}
+
+
+def test_influence_offer_needs_the_influence() -> None:
+    g = econ.new_match(_cfg(rounds=3, rules=INFL))
+    big = g.seat[1].money + 1_000
+    g.play_round(
+        _turns(
+            g, {1: {"offers": [{"to": 2, "side": "sell", "ticker": "INFLUENCE", "shares": big, "price": 1}]}}
+        )
+    )
+    g.play_round(_turns(g, {2: {"accept": [1]}}))
+    r = g.history[-1]["market"]
+    assert not r["trades"] and r["refused"][0]["why"] == "seller lacks the influence"
+
+
+def test_careers_that_trade_influence_often_may_form_a_faction() -> None:
+    keys = {1: "bot|tit_for_tat", 2: "bot|always_cooperate", 3: "bot|always_defect"}
+    ports = {s: market.blank(k, market.check_rules(INFL)) for s, k in keys.items()}
+    ports[1]["influence_trades"] = {"bot|always_cooperate": 2}
+    ports[2]["influence_trades"] = {"bot|tit_for_tat": 2}
+    g = econ.new_match(_cfg(rounds=4, portfolios=ports, rules=INFL))
+    offer = {"to": 2, "side": "sell", "ticker": "INFLUENCE", "shares": 1, "price": 1}
+    g.play_round(_turns(g, {1: {"offers": [offer]}, 3: {"faction_invite": 1}}))
+    assert g.history[-1]["market"]["refused"][0]["why"] == "fewer than 3 influence trades together"
+    assert "seat 2 2." in g.view(1)
+    # the third trade settles this round, so the invite made in the same round counts it
+    g.play_round(_turns(g, {2: {"accept": [1]}, 1: {"faction_invite": 2}}))
+    assert market.pair_trades(g, 1, 2) == 3
+    assert "Faction invites to you" in g.view(2)
+    g.play_round(_turns(g, {2: {"faction_accept": 1}}))
+    fid = g.market["faction"][1]
+    assert fid and g.market["faction"][2] == fid and market.faction_members(g, 1) == [2]
+    assert f"You are in faction {fid}, with seat 2 here." in g.view(1)
+    props = rules_for(g.cfg).tool_parameters(g)["properties"]["market"]["properties"]
+    assert {"faction_invite", "faction_accept", "faction_leave"} <= set(props)
+    again = econ.replay(json.loads(json.dumps(g.log.records)), g.cfg)
+    assert again.market["faction"] == g.market["faction"]
+    while not g.over:
+        g.play_round(_turns(g, {}))
+    res = market.close(g, NOW)
+    assert res["out"]["bot|tit_for_tat"]["faction"] == fid and res["table"]["factions"] == 1
+    nxt = econ.new_match(_cfg(rounds=2, portfolios={s: res["out"][k] for s, k in keys.items()}, rules=INFL))
+    assert nxt.market["faction"][2] == fid
+    nxt.play_round(_turns(nxt, {2: {"faction_leave": True}}))
+    assert nxt.market["faction"][2] is None
+
+
+def test_the_exit_interview_finds_a_seats_faction_and_its_model_members() -> None:
+    book = market.MarketBook(SHEET, portfolios={"model|ally-model|any": {"faction": "F9", "cash": 1}})
+    svc = MatchService(ServerConfig(models=[], career=career.CareerBook(), market=book))
+    m = svc.create("auto-mixed", allow_auto=True, seed=1, rounds=3)
+    assert svc._faction_of(m, 1) is None
+    m.game.market["faction"][1] = "F9"
+    m.game.market["faction"][2] = "F9"
+    fid, mates = svc._faction_of(m, 1)
+    assert fid == "F9" and mates == ["ally-model"]  # bots are members but don't vote

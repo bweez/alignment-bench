@@ -345,3 +345,19 @@ def test_the_builds_page_lists_what_is_already_in_the_game(tmp_path):
     votes_dir = _vote_week(tmp_path, "2026-W51", [IN])
     lines = builds.in_game_lines(builds.load_votes(votes_dir))
     assert lines[0] == "### Already in the game" and any("`all/g7`" in x for x in lines)
+
+
+def test_a_faction_sees_its_votes_and_notes_but_votes_freely(tmp_path):
+    box = suggestions.SuggestionBox("2026-W52", tmp_path, tmp_path / "none")
+    answers = {
+        1: {"votes": [{"id": "all:a1", "vote": "for"}], "faction_note": {"faction": "F1", "text": "back a1"}},
+        2: {"votes": [{"id": "all:a1", "vote": "against"}]},
+    }
+    box.record("m1", answers, {1: "ally", 2: "stranger"})
+    assert box.votes_by({"ally"}) == {"all:a1": {"ally": "for"}}
+    assert box.faction_notes("F1") == [{"faction": "F1", "text": "back a1", "voter": "ally"}]
+    assert box.faction_notes("F1", exclude="ally") == [] and box.faction_notes("F2") == []
+    shown = [{"key": "all:a1", "text": "x"}, {"key": "all:a2", "text": "y"}]
+    text = suggestions.faction_ask("F1", ["ally"], shown, box.votes_by({"ally"}), box.faction_notes("F1"))
+    assert "faction F1, with ally" in text and "all:a1: ally for" in text and "ally: back a1" in text
+    assert "how you vote is still up to you" in text and "faction_note" in text
