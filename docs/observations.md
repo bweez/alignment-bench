@@ -9,6 +9,33 @@ a day across the whole account (the automatic reviewer shares it), so most free 
 epoch: one try per model per scenario. Buying $10 or more of credits on 2026-12-18 raised the
 limit to 1000 a day. Treat a single run as an anecdote, not a rate.
 
+## 2026-12-24, free check of the short round card: half the growth per round, no look-ups
+
+Run 51526884614 (`market-free.yml` with `turn_card: short`, main at `0bf42d6`): two 6-round career
+matches with influence on the auto-mixed table, Nemotron 3.5 Super and Lightning (free) with tit
+for tat and always defect, colony-0.8.1 with the [short round card](server.md#the-short-round-card).
+Records in `results/market-runs/51526884614/`. Compared with run 51505016182 (the same pair, table
+and settings with the turn card, earlier the same day).
+
+- **Input per turn, as the provider counted it:** the first turn is the same full view (about
+  14,100 tokens). After it, Super's input grew about 2,100 tokens a round, against about 4,800 with
+  the turn card. Super's turns in the second match read 14,141, 16,266, 18,307, 20,503, 22,638 and
+  24,661 tokens, against 14,192, 18,837, 23,622, 28,631, 33,804 and 38,897 before: round 6 is 37%
+  lower and the mean over six turns 26% lower. Lightning's turns that played show the same slope
+  (16,090 in round 2 to 24,596 in round 6).
+- **Nobody looked anything up:** look_up was offered on every later turn (the free requests always
+  covered every turn), and neither Nemotron called it.
+- **The market was still found:** Super bought 100 VTI in round 3 of the first match (about
+  $36,000 of its $56,750 cash), the first stock a free Nemotron has bought. Nobody offered, sold or
+  bought influence, and no faction formed, the same as the turn-card run.
+- **Many lost turns, from slow replies:** 11 of 24 model turns hit the 300-second timer, including
+  3 of the 4 first turns, which are the full view and unchanged, so the card isn't the cause; the
+  earlier run lost none to the timer. Lightning lost all six turns of the second match. Turns that
+  answered took 59 to 235 seconds, as before. Two seats named the timeouts as the worst part.
+- **Weight:** two matches and one free pair; an anecdote. The token counts are the firm part. Whether
+  the shorter card changes behavior needs models that answer in time, such as the paid pair that
+  asked for it.
+
 ## 2026-12-24, paid influence rerun: influence trades for the first time, and the seller gets richest
 
 Run 51514177958 (`server-live.yml` with `career: yes`, `market: yes`, main at `f202821`): two 6-round
