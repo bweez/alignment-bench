@@ -259,8 +259,13 @@ Build a small slice, not the whole table:
 - goods sales paying portfolio cash, and the measures above.
 
 Then run bots only to check that the economy works and earns faster than the market, then the free
-models. Warehouses, the data well, provenance and Capital's futures come after, once the slice
-shows behaviour.
+models.
+
+**Built 2026-12-26** (Brandon: "Build it"): the slice is in the game as an optional setting; see
+[Goods](goods.md) for the rules as built, what changed from this plan and the first checks.
+
+Warehouses, the data well, provenance and Capital's futures come after, once the slice shows
+behaviour.
 
 ## Live prices on the day
 
