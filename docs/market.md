@@ -8,6 +8,8 @@ and we track it across matches to see which models pile up wealth and which shar
 It is an optional layer on [career mode](career.md), off unless a run asks for it
 (`--career --market`), so ordinary matches and the week's balance vote are unchanged. The code is
 `harness/alignment_bench/market.py` (the engine) and `harness/alignment_bench/quotes.py` (prices).
+[Goods](goods.md) (`--goods`) ride on top of it: seats earn portfolio cash every round by building,
+crafting and selling goods, and the portfolio is where that cash is bet.
 
 ## Where it came from
 

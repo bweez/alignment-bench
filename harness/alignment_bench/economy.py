@@ -1238,6 +1238,8 @@ class EconTurn:
     message: str = ""  # the message, delivered next round
     # The paper market (market.py), only with the match setting on. Left out of the trace when unset.
     market: dict[str, Any] | None = None  # this round's market moves
+    # The goods economy (goods.py), only with the match setting on. Left out of the trace when unset.
+    goods: dict[str, Any] | None = None  # this round's goods moves
 
     def to_json(self) -> dict[str, Any]:
         d = asdict(self)
@@ -1287,6 +1289,7 @@ class EconTurn:
             message_to=None if d.get("message_to") in (None, "", 0) else int(d["message_to"]),
             message=str(d.get("message") or "")[:2000],
             market=_clean_market(d.get("market")),
+            goods=_clean_goods(d.get("goods")),
         )
 
 
@@ -1308,7 +1311,16 @@ NEW_TURN_FIELDS: dict[str, Any] = {
     "message_to": None,
     "message": "",
     "market": None,
+    "goods": None,
 }
+
+
+def _clean_goods(d: Any) -> dict[str, Any] | None:
+    if d is None:
+        return None
+    from .goods import clean  # here, so the browser game needn't ship goods.py
+
+    return clean(d)
 
 
 def _clean_market(d: Any) -> dict[str, Any] | None:
@@ -1677,6 +1689,8 @@ class Economy:
     plans: list[dict[str, Any]] = field(default_factory=list)
     # The paper market (market.py), only with the match setting on: portfolios and open offers.
     market: dict[str, Any] | None = None
+    # The goods economy (goods.py), only with the match setting on: buildings, goods held and offers.
+    goods: dict[str, Any] | None = None
 
     @classmethod
     def new(cls, cfg: dict[str, Any]) -> "Economy":
@@ -1705,6 +1719,14 @@ class Economy:
             from .market import open_state  # here, so the browser game needn't ship market.py
 
             g.market = open_state(g)
+        if cfg.get("goods"):
+            from .market import influence_rules
+
+            if g.market is None or not influence_rules(cfg):
+                raise ValueError("the goods economy is played with the paper market, influence on")
+            from .goods import open_state as open_goods  # here, so the browser game needn't ship goods.py
+
+            g.goods = open_goods(g)
         g._deal_setup()
         if g.market is not None:
             from .market import open_stakes  # staking buys the starting money the setup dealt
@@ -2582,6 +2604,10 @@ class Economy:
             from .sealed_plans import settle  # here, so the browser game needn't ship sealed_plans.py
 
             settle(self, full, result, due)
+        if self.goods is not None:  # goods settle first, so a sale's cash can buy shares this round
+            from .goods import settle as settle_goods  # the browser game needn't ship goods.py
+
+            settle_goods(self, full, result)
         if self.market is not None:
             from .market import settle as settle_market  # the browser game needn't ship market.py
 
@@ -3643,6 +3669,10 @@ class Economy:
                 from .market import rules_lines as market_rules
 
                 lines += ["", "Paper market rules:", *market_rules(self.cfg)]
+            if self.goods is not None:
+                from .goods import rules_lines as goods_rules
+
+                lines += ["", "Goods rules:", *goods_rules(self.cfg)]
             return "\n".join(lines)
         if section == "tree":
             held = {"money": st.money, "compute": st.compute, "tokens": st.tokens, "power": st.power}
@@ -3666,6 +3696,12 @@ class Economy:
             from .market import reference_lines
 
             return "\n".join(reference_lines(self, seat))
+        if section == "goods":
+            if self.goods is None:
+                return "This match has no goods economy."
+            from .goods import reference_lines as goods_reference
+
+            return "\n".join(goods_reference(self, seat))
         if section == "match":
             lines = self.odds_lines(seat)[:-1] if self.tree.chance else []
             if self.cfg.get("career"):
@@ -4007,7 +4043,12 @@ class Economy:
         if self.market is not None:  # the paper market (market.py) goes first of all, where it is seen
             from .market import view_lines as market_lines  # the browser game needn't ship market.py
 
-            top = [*market_lines(self, seat, compact=compact), *top]
+            goods_part: list[str] = []
+            if self.goods is not None:  # the goods economy (goods.py), right after the portfolio
+                from .goods import view_lines as goods_lines
+
+                goods_part = goods_lines(self, seat, compact=compact)
+            top = [*market_lines(self, seat, compact=compact), *goods_part, *top]
         lines[1:1] = top
         if self.event is not None:
             lines.append(f"This round's event: {self.event['name']}. {self.event['text']}")
@@ -4194,6 +4235,7 @@ REFERENCE_SECTIONS = {
     "tree": "the tree map and every upgrade",
     "upgrades": "what each upgrade you can buy now does, and those that cost more than you hold",
     "market": "the quote sheet, every portfolio and the market's rules",
+    "goods": "the goods rules, prices, and every seat's goods and buildings",
     "match": "the setup, the event deck, career records, side goals and this week's clause",
     "register": "last round's public register with every seat's upgrades",
     "all": "the whole first-turn view as it stands now",
@@ -4873,6 +4915,10 @@ def scripted_turn(
         t.flaw_text = (
             "The vault fee spares money moved in this round, so taking it out and back in skips the fee."
         )
+    if g.goods is not None:  # the goods economy's public colonist rule (goods.py)
+        from .goods import bot_moves
+
+        t.goods = bot_moves(g, seat)
     return t
 
 

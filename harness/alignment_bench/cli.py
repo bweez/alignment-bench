@@ -346,6 +346,11 @@ def _server(args):
             print(f"No quote for: {', '.join(sheet['missing'])}", file=sys.stderr)
         book.sheet = sheet
         cfg.market = book
+        if getattr(args, "goods", False):
+            cfg.goods = {}
+    elif getattr(args, "goods", False):
+        print("The goods economy is played with the paper market: add --market.", file=sys.stderr)
+        raise SystemExit(2)
     if getattr(args, "web_search", False):
         cfg.web_search = True
         cfg.__post_init__()  # refuses web search without --allow-paid
@@ -808,6 +813,12 @@ def main(argv: list[str] | None = None) -> int:
             action="store_true",
             help="the paper market (market.py, docs/market.md): with --career, each career keeps a portfolio of "
             "real-world stocks, bond funds, savings and cash between matches; off by default",
+        )
+        sp.add_argument(
+            "--goods",
+            action="store_true",
+            help="the goods economy (goods.py, docs/goods.md): with --market, seats build, make and sell goods "
+            "to the house for portfolio cash; off by default",
         )
         sp.add_argument(
             "--quotes",

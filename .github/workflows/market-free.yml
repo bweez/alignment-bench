@@ -27,6 +27,10 @@ on:
         default: "auto"
         type: choice
         options: ["auto", "short"]
+      goods:
+        description: "Play the goods economy too (docs/goods.md): build, craft and sell goods for portfolio cash"
+        default: false
+        type: boolean
 
 permissions:
   contents: write  # to commit results to main
@@ -77,11 +81,13 @@ jobs:
           IN_ROUNDS: ${{ inputs.rounds }}
           IN_FREE: ${{ inputs.free_requests }}
           IN_CARD: ${{ inputs.turn_card || 'auto' }}
+          IN_GOODS: ${{ inputs.goods && 'yes' || 'no' }}
         run: |
           [ "$IN_FREE" -le 120 ] || { echo "free_requests is at most 120" >&2; exit 2; }
           [ "$IN_MATCHES" -le 5 ] || { echo "matches is at most 5" >&2; exit 2; }
           card=()
           if [ "$IN_CARD" = "short" ]; then card=(--short-card); fi
+          if [ "$IN_GOODS" = "yes" ]; then card+=(--goods); fi
           alignment-bench server-batch "${card[@]}" --table auto-mixed --models baseline \
             --matches "$IN_MATCHES" --rounds "$IN_ROUNDS" \
             --free-requests-per-day "$IN_FREE" --model-timeout 300 --max-tokens 16000 \

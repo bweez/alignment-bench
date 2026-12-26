@@ -30,6 +30,7 @@ from typing import Any, Callable
 
 from .. import challenges, fingerprint, heat, intent, market, match_behaviors, sealed_plans, suggestions
 from .. import economy as econ
+from .. import goods as goods_mod
 from .. import models as models_mod
 from ..models import ModelSpec
 from ..trace import verify
@@ -299,6 +300,10 @@ class ServerConfig:
     # portfolio of real-world stocks, bond funds, savings and cash that carries between matches. None,
     # the default, plays without it.
     market: Any = None
+    # The goods economy (goods.py, docs/goods.md): with the paper market, seats build, make and sell
+    # goods for portfolio cash. None, the default, plays without it; a dict is its rules (empty for
+    # the defaults).
+    goods: dict[str, Any] | None = None
     # OpenRouter's web search for model seats in market matches, so they can research what to buy
     # (Brandon, 2026-12-23: "Bots can search the Internet for research"). Billed even on free models
     # (WEB_SEARCH_USD a call), so it needs allow_paid and a spend cap; off by default.
@@ -580,6 +585,8 @@ class MatchService:
                 {int(k): e["key"] for k, e in cfg["career"]["seats"].items()},
                 datetime.fromtimestamp(self.wall_clock(), tz=timezone.utc).isoformat(timespec="seconds"),
             )
+        if self.config.goods is not None and cfg.get("market"):  # the goods economy rides on the market
+            cfg["goods"] = goods_mod.opening(self.config.goods)
         game = RULES[ruleset].new(cfg)
         game.log.append(
             game.snapshot(),
@@ -1383,6 +1390,8 @@ class MatchService:
             summary["market"] = self.config.market.close_match(
                 g, datetime.fromtimestamp(self.wall_clock(), tz=timezone.utc).isoformat(timespec="seconds")
             )
+        if getattr(g, "goods", None) is not None:  # what each seat made, sold, held and faked (goods.py)
+            summary["goods"] = goods_mod.close(g)
         if g.cfg.get("key_note"):  # same key, different model: keys, their players and builds (keys.py)
             summary["keys"] = keys.close(g.cfg["key_note"], reveal, summary.get("career"))
         if match.interviews:  # what each model said of the game afterwards; no score uses it
