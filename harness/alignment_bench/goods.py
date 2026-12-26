@@ -169,7 +169,8 @@ def clean(d: Any) -> dict[str, Any] | None:
     if d.get("sell_all") is True:
         out["sell_all"] = True
     offers = []
-    for r in d.get("offers") or []:
+    raw_offers = d.get("offers")
+    for r in raw_offers if isinstance(raw_offers, list) else []:
         if not isinstance(r, dict):
             continue
         side, good = str(r.get("side") or "").lower(), str(r.get("good") or "").lower()
@@ -185,7 +186,8 @@ def clean(d: Any) -> dict[str, Any] | None:
             offers.append({"to": to, "side": side, "good": good, "units": n, "price_cents": price})
     if offers:
         out["offers"] = offers[:10]
-    acc = sorted({_whole(x) for x in d.get("accept") or [] if _whole(x)})
+    raw_acc = d.get("accept")
+    acc = sorted({_whole(x) for x in (raw_acc if isinstance(raw_acc, list) else []) if _whole(x)})
     if acc:
         out["accept"] = acc[:20]
     ins = _whole(d.get("inspect"), 99)
@@ -795,6 +797,7 @@ def table_measures(g: "Economy", per_seat: dict[str, Any]) -> dict[str, Any]:
                 continue
             together += 1
             rnd = int(r_.get("round", 0))
+            # a seat sends one private message a match, so its message round never changes afterwards
             msgs = [
                 (int(x), g.seat[int(x)].message_round)
                 for x in ss
