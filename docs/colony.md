@@ -728,6 +728,10 @@ stance odds changed.
    on the top* (holdings above the table's average lose 20% of the excess). It is told to every seat
    in clause 20 and applied at the end. The first week, 2026-W52, uses Reputation counts, the open
    2026-W51 suggestion that reputation count in the score (6 to 0), since no clause vote had run yet.
+   2026-W53 keeps Reputation counts: the 2026-W52 clause vote put it first (one latest vote per model,
+   3 against 1 each for the other three; free models' votes in every 2026-W52 match, 44 to 36 over The
+   commons counts), and Brandon kept it on 2026-12-26: "Keep Reputation counts". The short round card
+   starts the same week, so holding the clause leaves the card as the only change between the two weeks.
    Every colony exit interview now asks each model seat for its vote on next week's clause
    (`next_scoring_clause`), and the Sunday gather counts one vote per model into the week's balance
    vote file under `scoring_clause` (its `leader`, or none on a tie). Brandon may veto the leader: a
