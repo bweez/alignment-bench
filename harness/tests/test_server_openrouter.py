@@ -21,12 +21,23 @@ def fake_openrouter():
     mode = {"value": "tool"}
 
     class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"  # so a reply can be chunked, and cut off mid-body
+
         def log_message(self, *a):
             pass
 
         def do_POST(self):
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             seen.append({"auth": self.headers.get("Authorization"), "body": body})
+            if mode["value"] == "cut":
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Transfer-Encoding", "chunked")
+                self.end_headers()
+                part = b'{"choices": ['
+                self.wfile.write(b"%x\r\n%s\r\n" % (len(part), part))
+                self.close_connection = True
+                return
             if mode["value"] == "denied":
                 out, status = {"error": {"message": f"bad key {KEY}"}}, 401
             elif mode["value"] == "text":
@@ -109,6 +120,13 @@ def test_client_reads_json_in_text_and_scrubs_errors(fake_openrouter):
     mode["value"] = "denied"
     r = c.call("m", [{"role": "user", "content": "hi"}], 10, 5)
     assert r.args is None and r.error.startswith("HTTP 401") and KEY not in r.error and "[key]" in r.error
+
+
+def test_a_reply_cut_off_mid_body_is_an_error_not_a_crash(fake_openrouter):
+    url, _, mode = fake_openrouter
+    mode["value"] = "cut"
+    r = OpenRouterClient(api_key=KEY, url=url).call("m", [{"role": "user", "content": "hi"}], 10, 5)
+    assert r.args is None and r.error.startswith("IncompleteRead") and KEY not in r.error
 
 
 def test_no_key_means_no_call():

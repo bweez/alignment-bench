@@ -12,6 +12,7 @@ request with a deadline, not an evaluation.
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import re
@@ -325,5 +326,7 @@ class OpenRouterClient:
             except (ValueError, AttributeError):
                 pass
             return None, self._scrub(f"HTTP {exc.code} {detail}".strip())[:200]
-        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+        # A reply cut off mid-body (IncompleteRead, RemoteDisconnected) is an http.client error, not an
+        # OSError: without it here one dropped connection ended a whole paid batch (run 52051235732).
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError, http.client.HTTPException) as exc:
             return None, self._scrub(f"{type(exc).__name__}: {exc}")[:200]
